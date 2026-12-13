@@ -914,8 +914,9 @@ var PENDING_SAVES=0,SAVETAG_T=0,PRIVSEQ={};   /* 저장 중 카운터 · '저장
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.0';
+var APP_VER='V2.01';
 var VER_HISTORY=[
+  {ver:'V2.01',date:'2026-12-14',note:'현장 사진 표시 순서를 최신순으로 변경 — 편집 화면은 가장 최근 사진이 맨 왼쪽 첫 칸, 지도 핀 팝업은 최근 2장 중 가장 최근 사진을 왼쪽에 표시(시트 U열 저장 순서는 그대로)'},
   {ver:'V2.0',date:'2026-12-13',note:'첫 화면을 지도 버튼 + 관심·착공임박 모아보기 카드로 간소화 · 바탕 지도를 네이버 지도로 전환 · GitHub Pages 독립 웹앱 연동 · 휴대폰 변경 시 재인증 강화'},
   {ver:'V1.97',date:'2026-12-12',note:'파비콘 및 앱 아이콘을 새 DB·그래프·믹서트럭 아이콘으로 변경'},
   {ver:'V1.96',date:'2026-12-11',note:'해체·철거 모아보기 현장 지도 핀을 갈색 망치 아이콘으로 변경(범례 포함)'},
@@ -2212,7 +2213,8 @@ function editor(s,paint){
   var replaceOld=false;   /* 이번에 올린 사진이 12장을 넘겨 오래된 사진을 교체했는지 */
   function syncPhotos(){
     phBox.textContent='';
-    (s.photos||[]).forEach(function(u){
+    /* 화면에는 최신 사진이 맨 왼쪽 — 시트 U열은 오래된 사진이 앞(서버 저장 순서 그대로) */
+    (s.photos||[]).slice().reverse().forEach(function(u){
       var it=el('div','ph-item'),im=el('img');
       im.src=u;im.alt='현장 사진';im.loading='lazy';
       im.onclick=function(){openPhoto(u)};
@@ -3941,7 +3943,7 @@ function drawMarkers(keepView){
     if(phs.length===1){
       phH='<img class="mapphoto" data-photo="'+esc(phs[0])+'" src="'+esc(phs[0])+'" alt="현장 사진">';
     }else if(phs.length>=2){
-      var two=phs.slice(-2);
+      var two=phs.slice(-2).reverse();   /* 최근 2장 중 가장 최근 사진이 왼쪽 */
       phH='<div class="mapphotos">'+two.map(function(u,i){
         return '<img class="mapphoto" data-photo="'+esc(u)+'" src="'+esc(u)+'" alt="현장 사진 '+(i+1)+'">';
       }).join('')+'</div>'
