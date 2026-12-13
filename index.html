@@ -141,9 +141,12 @@ section[hidden]{display:none!important}
 .reg-go:active{background:var(--panel2)}
 .reg-go>div{flex:1;min-width:0}
 .reg-idx{font-size:15px;color:var(--accent);font-weight:700}
-/* ⭐🔥 관심·착공임박 1줄 카드 — 아이콘 칸을 두 이모지가 들어갈 만큼 넓힌다 */
+/* ⭐🔥 관심·착공임박 1줄 카드 — 아이콘 칸을 두 이모지가 들어갈 만큼 넓히고 상단 카드만 살짝 강조 */
 .reg.prio .reg-go{grid-template-columns:38px 1fr}
 .reg.prio .reg-idx{font-size:14px;letter-spacing:-1px}
+#prioTop .reg.prio{background:linear-gradient(135deg,#fffaf3 0%,#fff3e4 100%);border:1.5px solid #f59e0b;box-shadow:0 2px 8px rgba(245,158,11,.14)}
+#prioTop .reg.prio .reg-name{color:#9a3412;font-weight:800}
+#prioTop .reg.prio .reg-go:active{background:rgba(245,158,11,.1)}
 .reg-name{font-size:16px;font-weight:700}
 .reg-sub{font-size:13px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
 .reg-sub b{color:var(--ink)}
@@ -705,7 +708,7 @@ section[hidden]{display:none!important}
 <main>
   <section id="vHome">
     <div class="kpi">
-      <div class="kpi-foot"><button class="score-btn" id="mapBtn" type="button">🗺️ 권역현장</button><button class="score-btn" id="mapBtnDaejang" type="button">🏙️ 부천대장</button><button class="score-btn" id="mapBtnGyeyang" type="button">🏙️ 인천계양</button></div>
+      <div class="kpi-foot"><button class="score-btn" id="mapBtn" type="button">🗺️ 권역지도</button><button class="score-btn" id="mapBtnDaejang" type="button">🏙️ 부천대장</button><button class="score-btn" id="mapBtnGyeyang" type="button">🏙️ 인천계양</button></div>
     </div>
     <div class="regions" id="prioTop" style="margin-top:10px"></div>
     <div class="search"><input id="q" type="search" placeholder="현장명·주소·시공사·비고 검색 (전 권역)" autocomplete="off"></div>
@@ -751,8 +754,8 @@ section[hidden]{display:none!important}
 
   <section id="vMap" hidden>
     <button class="navback" id="mapBack" type="button">← 뒤로</button>
-    <div class="mapswitch" id="mapSwitch"><button type="button" data-mode="sites">🗺️ 권역현장</button><button type="button" data-mode="daejang" class="nt-d">🏙️ 부천대장</button><button type="button" data-mode="gyeyang" class="nt-g">🏙️ 인천계양</button></div>
-    <div class="rhead maphead" style="padding:10px 2px 0"><div class="mh-txt"><div class="rn" id="mapTitle">🗺️ 권역현장</div><div class="subline"><div class="rs" id="mapSub"></div><button class="leg-tgl" id="legBtn" type="button" aria-expanded="false" aria-controls="legWrap">ⓘ 범례</button></div></div></div>
+    <div class="mapswitch" id="mapSwitch"><button type="button" data-mode="sites">🗺️ 권역지도</button><button type="button" data-mode="daejang" class="nt-d">🏙️ 부천대장</button><button type="button" data-mode="gyeyang" class="nt-g">🏙️ 인천계양</button></div>
+    <div class="rhead maphead" style="padding:10px 2px 0"><div class="mh-txt"><div class="rn" id="mapTitle">🗺️ 권역지도</div><div class="subline"><div class="rs" id="mapSub"></div><button class="leg-tgl" id="legBtn" type="button" aria-expanded="false" aria-controls="legWrap">ⓘ 범례</button></div></div></div>
     <div class="mapwrap">
       <div id="legWrap" hidden>
       <div class="maplegend" id="legSites">
@@ -3755,7 +3758,7 @@ function setMapChrome(mode){
   var pb=$('prioOnlyBtn');if(pb)pb.hidden=!!d;
   var rb=$('mapRegBar');if(rb)rb.hidden=!!d;
   if(!d){
-    $('mapTitle').textContent='🗺️ 권역현장';
+    $('mapTitle').textContent='🗺️ 권역지도';
     $('legSites').hidden=false;$('legNewtown').hidden=true;
     $('mapNote').textContent='관리제외(1군현장·타사계약·준공·관급)는 검은 점으로 6개월 유지 뒤 지도·목록에서 빠집니다(시트 기록 유지). 핀을 누르면 현장 사진과 정보, 편집 버튼이 열립니다.';
     renderMapRegBar();
@@ -4320,6 +4323,13 @@ function startApp(){
     try{history.replaceState(null,'',location.pathname+(location.hash||''))}catch(e){}
     return true;
   }
+  /* 일반 브라우저(GitHub Pages 등)의 URL 파라미터 ?k= 도 읽어 토큰을 적용한다 */
+  try{
+    var m=location.search&&location.search.match(/[?&]k=([^&#]+)/);
+    if(m&&m[1]){
+      applyUrl({parameter:{k:m[1]}});
+    }
+  }catch(e){}
   try{
     if(window.google&&google.script&&google.script.url&&google.script.url.getLocation){
       var answered=false;
@@ -4330,7 +4340,7 @@ function startApp(){
   }catch(e){}
   restore();
 }
-/* 📌 아이폰 자동로그인 링크 = 이 앱 주소 + ?k=현재 토큰 */
+/* 📌 아이폰 자동로그인 링크 = 현재 웹앱 주소 + ?k=현재 토큰 */
 var APP_EXEC_URL='https://script.google.com/macros/s/AKfycbwKSNcpkhlOCIB80C0whxG408GDNBQoWOCICzXzxmcGd55BXM2KRPNBinCSzqLMIKlJ/exec';
 function legacyCopyText(t){
   try{
@@ -4352,7 +4362,8 @@ function copyText(t,cb){
 }
 $('kCopy').onclick=function(){
   if(!PW){toast('먼저 로그인해 주세요');return}
-  var url=APP_EXEC_URL+'?k='+encodeURIComponent(PW);
+  var base=(location.origin&&location.origin!=='null') ? (location.href.split('?')[0].split('#')[0]) : APP_EXEC_URL;
+  var url=base+'?k='+encodeURIComponent(PW);
   copyText(url,function(ok){
     if(ok)toast('아이폰 사파리에서 이 주소로 열어 홈 화면에 추가하세요 (타인 공유 금지)');
     else toast('주소를 복사하지 못했습니다. 잠시 후 다시 눌러 주세요');
