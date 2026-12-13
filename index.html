@@ -502,6 +502,10 @@ section[hidden]{display:none!important}
 .mapswitch{display:flex;gap:6px;margin:8px 0 2px}
 .mapswitch button{flex:1 1 0;min-width:0;font-size:12.5px;font-weight:800;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:38px}
 .mapswitch button.on,.mapswitch button.on.nt-d,.mapswitch button.on.nt-g{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.mapregbar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.mapregbar[hidden]{display:none!important}
+.mapregbar button{font-size:12px;font-weight:800;border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.mapregbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .maphead{display:flex;align-items:flex-start;gap:8px}
 .maphead .mh-txt{flex:1 1 auto;min-width:0}
 .maphead .rn{word-break:keep-all}
@@ -783,6 +787,7 @@ section[hidden]{display:none!important}
         <button class="maploc-btn" id="mapLocBtn" type="button" aria-label="현재 내 위치로 이동" title="현재 내 위치로 이동">📍 내 위치</button>
       </div>
     </div>
+    <div class="mapregbar" id="mapRegBar" hidden></div>
     <p class="note" id="mapNote">관리제외(1군현장·타사계약·준공·관급)는 검은 점으로 6개월 유지 뒤 지도·목록에서 빠집니다(시트 기록 유지). 핀을 누르면 현장 사진과 정보, 편집 버튼이 열립니다.</p>
   </section>
 
@@ -3750,10 +3755,12 @@ function setMapChrome(mode){
   syncMapSwitch(mode);
   var d=(mode&&mode!=='sites')?NEWTOWN[mode]:null;
   var pb=$('prioOnlyBtn');if(pb)pb.hidden=!!d;
+  var rb=$('mapRegBar');if(rb)rb.hidden=!!d;
   if(!d){
     $('mapTitle').textContent='🗺️ 권역현장';
     $('legSites').hidden=false;$('legNewtown').hidden=true;
     $('mapNote').textContent='관리제외(1군현장·타사계약·준공·관급)는 검은 점으로 6개월 유지 뒤 지도·목록에서 빠집니다(시트 기록 유지). 핀을 누르면 현장 사진과 정보, 편집 버튼이 열립니다.';
+    renderMapRegBar();
     return;
   }
   var u=0;d.blocks.forEach(function(b){u+=(b.units||0)});
@@ -3888,9 +3895,12 @@ function drawMarkers(keepView){
   FIXEDLL={};USEDLL={};
   all.forEach(function(s){FIXEDLL[s.id]=fixedPinLL(s)});
   var shown=GOVON?all:all.filter(function(s){return !isGovSite(s)});
+  var regKeys=Object.keys(MAP_REGS);
+  if(regKeys.length)shown=shown.filter(function(s){return !!MAP_REGS[s._tab]});
   if(PRIO_ONLY)shown=shown.filter(function(s){return !isStruck(s)&&(hasPrio(s,'관심')||hasPrio(s,'착공임박'))});
   var pendN=shown.filter(isPendingExclude).length;
-  $('mapSub').textContent='표시 '+nf(shown.length)+'곳'+(GOVON?'':' · 관급 제외')+(PRIO_ONLY?' · 관심·착공임박만':'')+(pendN?' · 5분 뒤 제외 '+nf(pendN)+'곳':'')+' · 회색은 확인·수정 후 14일 초과';
+  var regLbl=regKeys.length?((DATA&&DATA.regions?DATA.regions.filter(function(r){return !!MAP_REGS[r.tab]}).map(function(r){return r.name}):regKeys).join('·')+' · '):'';
+  $('mapSub').textContent=regLbl+'표시 '+nf(shown.length)+'곳'+(GOVON?'':' · 관급 제외')+(PRIO_ONLY?' · 관심·착공임박만':'')+(pendN?' · 5분 뒤 제외 '+nf(pendN)+'곳':'')+' · 회색은 확인·수정 후 14일 초과';
   var bounds=[],rb=[];
   shown.forEach(function(s){
     var c=pinColor(s);if(!c)return;
@@ -4020,9 +4030,28 @@ function applyPendingFocus(rb){
   }
   return false;
 }
+var MAP_REGS={};
+function renderMapRegBar(){
+  var bar=$('mapRegBar');if(!bar||!DATA||!DATA.regions)return;
+  bar.textContent='';
+  var hasSel=Object.keys(MAP_REGS).length>0;
+  var allBtn=el('button',hasSel?'':'on','전체');allBtn.type='button';
+  allBtn.onclick=function(){MAP_REGS={};renderMapRegBar();if(LMAP&&MAPMODE==='sites')drawMarkers(false)};
+  bar.appendChild(allBtn);
+  DATA.regions.forEach(function(r){
+    var b=el('button',MAP_REGS[r.tab]?'on':'',r.name);b.type='button';
+    b.onclick=function(){
+      if(MAP_REGS[r.tab])delete MAP_REGS[r.tab];else MAP_REGS[r.tab]=true;
+      renderMapRegBar();
+      if(LMAP&&MAPMODE==='sites')drawMarkers(false);
+    };
+    bar.appendChild(b);
+  });
+}
 function openRegionMap(){
   if(!DATA||!cur)return;
   if(cur.mode==='prio'){
+    MAP_REGS={};
     setPrioOnly(true,true);
     MAPFOCUS={kind:'prio'};
     openMap('sites');
@@ -4030,6 +4059,7 @@ function openRegionMap(){
     return;
   }
   if(!cur.tab)return;
+  MAP_REGS={};MAP_REGS[cur.tab]=true;
   if(PRIO_ONLY)setPrioOnly(false,true);
   MAPFOCUS={kind:'region',tab:cur.tab};
   openMap('sites');
@@ -4140,7 +4170,7 @@ function openSiteFromMap(s){
   applyNav(NAV);
 }
 $('regMapBtn').onclick=openRegionMap;
-$('mapBtn').onclick=function(){if(!DATA)return;openMap('sites');pushNav({v:'map',mode:'',arg:'',layer:'',pk:''})};
+$('mapBtn').onclick=function(){if(!DATA)return;MAP_REGS={};openMap('sites');pushNav({v:'map',mode:'',arg:'',layer:'',pk:''})};
 $('mapBtnDaejang').onclick=function(){openMap('daejang');pushNav({v:'map',mode:'daejang',arg:'',layer:'',pk:''})};
 $('mapBtnGyeyang').onclick=function(){openMap('gyeyang');pushNav({v:'map',mode:'gyeyang',arg:'',layer:'',pk:''})};
 $('mapBack').onclick=goBack;
