@@ -564,16 +564,14 @@ section[hidden]{display:none!important}
 .nv-dot{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.38);box-sizing:content-box;color:#fff;font-size:9.5px;font-weight:900;line-height:1;user-select:none}
 .nv-dot.gosi{color:#1a1e22}
 .nv-dot.pend{border:2.5px solid #dc2626;box-shadow:0 0 0 1.5px rgba(220,38,38,.35)}
-.nv-pin-wrap .govpin{position:absolute;top:-5px;right:-6px;z-index:3}
-.nv-pin-wrap .firepin{position:absolute;top:-6px;left:-6px;z-index:3}
-.nv-pin-wrap .lovepin{position:absolute;top:-6px;right:-6px;z-index:3}
-.nv-pin-wrap .dem-sym{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;justify-content:center;width:10px;height:10px;border-radius:50%;border:1.2px solid #fff;color:#fff;font-size:7.5px;font-weight:900;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.35);pointer-events:none}
+.nv-pin-wrap .pin-badges{position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:1.5px;z-index:3;pointer-events:none;white-space:nowrap}
+.nv-pin-wrap .pin-badges .govpin,.nv-pin-wrap .pin-badges .firepin,.nv-pin-wrap .pin-badges .lovepin{position:static;transform:none}
+.nv-pin-wrap .dem-sym{display:inline-flex;align-items:center;justify-content:center;width:10px;height:10px;border-radius:50%;border:1.2px solid #fff;color:#fff;font-size:7.5px;font-weight:900;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.35);pointer-events:none}
 .nv-pin-wrap .dem-sym.cfm{background:#e23b2e}
 .nv-pin-wrap .dem-sym.un{background:#2563eb}
 .nv-pin-wrap .pin-new-tip{visibility:hidden;position:absolute;left:calc(100% + 1px);top:50%;transform:translateY(-50%);background:var(--danger);color:#fff;font-size:8.5px;font-weight:900;padding:1px 3.5px;border-radius:999px;border:1px solid #fff;line-height:1.15;box-shadow:0 1px 2px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;z-index:4}
-.nv-pin-wrap.has-gov .pin-new-tip{top:calc(50% + 4px)}
 #map.zoom-new .nv-pin-wrap .pin-new-tip{visibility:visible}
-.nv-pin-wrap .pin-excl-tip{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--danger);color:#fff;font-size:9.5px;font-weight:900;padding:1px 5px;border-radius:999px;border:1px solid #fff;line-height:1.25;box-shadow:0 1px 3px rgba(0,0,0,.3);pointer-events:none;white-space:nowrap;z-index:5}
+.nv-pin-wrap .pin-excl-tip{position:absolute;bottom:calc(100% + 13px);left:50%;transform:translateX(-50%);background:var(--danger);color:#fff;font-size:9.5px;font-weight:900;padding:1px 5px;border-radius:999px;border:1px solid #fff;line-height:1.25;box-shadow:0 1px 3px rgba(0,0,0,.3);pointer-events:none;white-space:nowrap;z-index:5}
 .nv-iw{background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.22);padding:10px 12px;border:1px solid #e2e8f0;max-width:265px;min-width:190px;position:relative}
 .nv-iw-x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:15px;line-height:1;color:#64748b;cursor:pointer;padding:2px 4px}
 
@@ -3923,9 +3921,10 @@ function drawMarkers(keepView){
     var fire=(hasPrio(s,'착공임박')&&!isStruck(s))?'<span class="firepin">🔥</span>':'';
     var love=(hasPrio(s,'관심')&&!isStruck(s))?'<span class="lovepin">⭐</span>':'';
     var demSym=(isDem&&!isAged)?'<span class="dem-sym '+(isConfirmed?'cfm':'un')+'">'+sym+'</span>':'';
+    var badgesH=demSym+gov+fire+love;
     var tip=pend?('<span class="pin-excl-tip">'+esc(pendLabel(s))+'</span>')
       :(isNew(s)?'<span class="pin-new-tip">NEW</span>':'');
-    var html='<div class="nv-pin-wrap'+(gov?' has-gov':'')+'">'+core+demSym+gov+fire+love+tip+'</div>';
+    var html='<div class="nv-pin-wrap">'+(badgesH?'<div class="pin-badges">'+badgesH+'</div>':'')+core+tip+'</div>';
     var zi=isMgmt?800:(isDem?750:(isStruck(s)?50:300));
     var mk=new naver.maps.Marker({
       position:new naver.maps.LatLng(latlng[0],latlng[1]),
