@@ -546,8 +546,8 @@ section[hidden]{display:none!important}
 .ntpop .nt-row{display:block;font-size:12px;color:#374151;margin-top:2px}
 .ntpop .nt-row i{font-style:normal;color:#6b7280;font-weight:700;margin-right:4px}
 .mgmtpin-wrap{background:none;border:0}
-.mgmtpin{position:relative;display:inline-flex;align-items:center;justify-content:center;width:10px;height:10px;background:#7c3aed;border:1.5px solid #fff;border-radius:1.5px;transform:rotate(45deg);box-shadow:0 1px 2px rgba(0,0,0,.45)}
-.mgmtpin>span{transform:rotate(-45deg);color:#fff;font-size:7.5px;font-weight:900;line-height:1;user-select:none}
+.mgmtpin{position:relative;display:inline-flex;align-items:center;justify-content:center;width:11px;height:11px;background:#7c3aed;border:1.5px solid #fff;border-radius:1.5px;transform:rotate(45deg);box-shadow:0 1px 2px rgba(0,0,0,.45)}
+.mgmtpin>span{display:inline-flex;align-items:center;justify-content:center;transform:rotate(-45deg);color:#fff;font-size:8.5px;font-weight:900;line-height:1;user-select:none}
 .fac-pin{background:none;border:0}
 .fac-pin svg{display:block;filter:drop-shadow(0 1px 2px rgba(20,24,30,.35))}
 .facmini-wrap{background:none;border:0}
@@ -557,14 +557,14 @@ section[hidden]{display:none!important}
 .faclbl.facown{background:#1e3a8a;font-size:9.5px}
 #map.zoom-fac .faclbl{visibility:visible}
 .nv-pin-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.nv-dot{display:inline-flex;align-items:center;justify-content:center;width:11px;height:11px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.38);box-sizing:content-box;color:#fff;font-size:8px;font-weight:900;line-height:1;user-select:none}
+.nv-dot{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.38);box-sizing:content-box;color:#fff;font-size:9px;font-weight:900;line-height:1;user-select:none}
 .nv-dot.gosi{color:#1a1e22}
 .nv-dot.pend{border:2.5px solid #dc2626;box-shadow:0 0 0 1.5px rgba(220,38,38,.35)}
-.nv-pin-wrap .govpin{position:absolute;top:-5px;right:-5px;z-index:3}
+.nv-pin-wrap .govpin{position:absolute;top:-6px;right:-6px;z-index:3}
 .nv-pin-wrap .firepin{position:absolute;top:-6px;left:-6px;z-index:3}
 .nv-pin-wrap .lovepin{position:absolute;top:-6px;right:-6px;z-index:3}
-.nv-pin-wrap .pin-new-tip{visibility:hidden;position:absolute;left:18px;top:50%;transform:translateY(-50%);background:var(--danger);color:#fff;font-size:9px;font-weight:900;padding:1px 4px;border-radius:999px;border:1px solid #fff;line-height:1.2;box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;z-index:4}
-.nv-pin-wrap.has-gov .pin-new-tip{top:calc(50% + 5px)}
+.nv-pin-wrap .pin-new-tip{visibility:hidden;position:absolute;left:calc(100% + 1px);top:50%;transform:translateY(-50%);background:var(--danger);color:#fff;font-size:8.5px;font-weight:900;padding:1px 3.5px;border-radius:999px;border:1px solid #fff;line-height:1.15;box-shadow:0 1px 2px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;z-index:4}
+.nv-pin-wrap.has-gov .pin-new-tip{top:calc(50% + 4px)}
 #map.zoom-new .nv-pin-wrap .pin-new-tip{visibility:visible}
 .nv-pin-wrap .pin-excl-tip{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--danger);color:#fff;font-size:9.5px;font-weight:900;padding:1px 5px;border-radius:999px;border:1px solid #fff;line-height:1.25;box-shadow:0 1px 3px rgba(0,0,0,.3);pointer-events:none;white-space:nowrap;z-index:5}
 .nv-iw{background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.22);padding:10px 12px;border:1px solid #e2e8f0;max-width:265px;min-width:190px;position:relative}
@@ -585,12 +585,12 @@ section[hidden]{display:none!important}
 .leaflet-tooltip.pin-excl-tip{visibility:visible;background:var(--danger);color:#fff;font-size:9.5px;font-weight:900;padding:1px 5px;border-radius:999px;border:1px solid #fff;line-height:1.25;box-shadow:0 1px 3px rgba(0,0,0,.3);pointer-events:none;white-space:nowrap}
 .leaflet-tooltip.pin-excl-tip:before{display:none!important}
 .govpin-wrap{background:none;border:0}
-.govpin{display:flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:50%;background:var(--steel);color:#fff;font-size:7.5px;font-weight:900;line-height:1;letter-spacing:0;border:1.5px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.35);pointer-events:none}
+.govpin{display:flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;background:var(--steel);color:#fff;font-size:8px;font-weight:900;line-height:1;letter-spacing:0;border:1.5px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.35);pointer-events:none}
 /* 🔥 착공임박 '불' 배지 — '관' 배지와 짝이 되게 같은 원형 칩으로 만들되, 주황 테두리+흰 링에 불(🔥)을 넣어 색만 다르게 읽히게 한다(V1.85) */
 .firepin-wrap{background:none;border:0}
-.firepin{display:flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:50%;background:#fff8f1;font-size:8.5px;line-height:1;letter-spacing:0;border:1.5px solid #f97316;box-shadow:0 0 0 1px #fff,0 1px 2px rgba(0,0,0,.35);pointer-events:none;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.firepin{display:flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;background:#fff8f1;font-size:9px;line-height:1;letter-spacing:0;border:1.5px solid #f97316;box-shadow:0 0 0 1px #fff,0 1px 2px rgba(0,0,0,.35);pointer-events:none;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
 .maplegend i.lfire{background:#fff8f1;border:1.5px solid #f97316;font-size:8px;line-height:8px;text-align:center;font-style:normal;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
-.lovepin{display:flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:50%;background:#fefce8;font-size:8px;line-height:1;letter-spacing:0;border:1.5px solid #eab308;box-shadow:0 0 0 1px #fff,0 1px 2px rgba(0,0,0,.35);pointer-events:none;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.lovepin{display:flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;background:#fefce8;font-size:8.5px;line-height:1;letter-spacing:0;border:1.5px solid #eab308;box-shadow:0 0 0 1px #fff,0 1px 2px rgba(0,0,0,.35);pointer-events:none;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
 .maplegend i.lheart{background:#fefce8;border:1.5px solid #eab308;font-size:8px;line-height:8px;text-align:center;font-style:normal;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
 .leaflet-popup-content{color:#111827;font-size:12.5px;line-height:1.55;margin:10px 12px}
 .leaflet-popup-content-wrapper{color:#111827}
@@ -3823,7 +3823,7 @@ function loadNaverMaps(cb){
 }
 function demolishSVG(pend){
   var st=pend?'#dc2626':'#ffffff',sw=pend?'2.4':'1.8';
-  return '<svg width="16" height="16" viewBox="0 0 24 24" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))">'
+  return '<svg width="18" height="18" viewBox="0 0 24 24" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))">'
     +'<circle cx="12" cy="12" r="10.2" fill="#b45309" stroke="'+st+'" stroke-width="'+sw+'"/>'
     +'<rect x="6" y="13.5" width="9" height="3.6" rx="1.8" fill="#fff"/>'
     +'<rect x="6.8" y="9" width="6.5" height="4.5" rx="1" fill="#fff"/>'
@@ -3894,7 +3894,7 @@ function drawMarkers(keepView){
     var latlng=fixedPinLL(s);
     var pend=isPendingExclude(s);
     var isConfirmed=!!(s.owner||s.chk||s.prio);
-    var sym=isConfirmed?'!':'?';
+    var sym=isConfirmed?'<svg width="8" height="9" viewBox="0 0 8 10" style="display:block"><rect x="3" y="0.8" width="2" height="5" rx="1" fill="currentColor"/><circle cx="4" cy="8.3" r="1.2" fill="currentColor"/></svg>':'?';
     var dChk=ymd(s.chk),isAged=!!(dChk&&diffDays(dChk)>14);
     var isMgmt=(s.gb==='관리처분인가'&&!isStruck(s));
     var isDem=(isDemolish(s)&&!isStruck(s));
@@ -3915,7 +3915,7 @@ function drawMarkers(keepView){
     var mk=new naver.maps.Marker({
       position:new naver.maps.LatLng(latlng[0],latlng[1]),
       map:LMAP,
-      icon:{content:html,anchor:new naver.maps.Point(isDem?8:7,isDem?8:7)},
+      icon:{content:html,anchor:new naver.maps.Point(isDem?9:8,isDem?9:8)},
       title:(s.nm||s.ad),
       zIndex:zi
     });
