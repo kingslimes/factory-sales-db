@@ -606,7 +606,7 @@ section[hidden]{display:none!important}
 .mappop b{display:block;font-size:14px;margin-bottom:3px}
 .mappop b{color:#111827;font-size:13.5px}
 .mappop .mappop-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
-.mappop a.naver{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#0f3d63;background:#eef4f9;border:1px solid #d5e3f0;padding:5px 9px;border-radius:8px;text-decoration:none}
+.mappop .naver{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#0f3d63;background:#eef4f9;border:1px solid #d5e3f0;padding:5px 9px;border-radius:8px;text-decoration:none;cursor:pointer;font-family:inherit;line-height:1.2}
 .mappop button{margin-top:0;font-size:11.5px;font-weight:800;border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:5px 9px;background:var(--panel)}
 .mappop br+span,.mappop .sub{color:#374151}
 .mappop img.mapphoto{display:block;max-width:180px;border-radius:8px;margin:6px 0 4px;cursor:zoom-in}
@@ -895,7 +895,7 @@ section[hidden]{display:none!important}
 
 <div class="modal" id="verModal" hidden>
   <div class="mbox vermbox" id="verBox">
-    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.01</h2>
+    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.02</h2>
     <ul class="verlist" id="verList"></ul>
     <div class="verfoot"><button class="btn acc" id="verClose" type="button">닫기</button></div>
   </div>
@@ -914,8 +914,9 @@ var PENDING_SAVES=0,SAVETAG_T=0,PRIVSEQ={};   /* 저장 중 카운터 · '저장
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.01';
+var APP_VER='V2.02';
 var VER_HISTORY=[
+  {ver:'V2.02',date:'2026-12-14',note:'지도 버튼을 길안내 없이 위치만 열도록 원복 — 현장 카드 메뉴·지도 핀 팝업 버튼 이름을 ‘📍 네이버 지도’로 바꾸고, 네이버 지도 앱으로 좌표를 먼저 연 뒤 앱이 없으면 웹 지도 검색으로 폴백(두 곳 모두 같은 동작)'},
   {ver:'V2.01',date:'2026-12-14',note:'현장 사진 표시 순서를 최신순으로 변경 — 편집 화면은 가장 최근 사진이 맨 왼쪽 첫 칸, 지도 핀 팝업은 최근 2장 중 가장 최근 사진을 왼쪽에 표시(시트 U열 저장 순서는 그대로)'},
   {ver:'V2.0',date:'2026-12-13',note:'첫 화면을 지도 버튼 + 관심·착공임박 모아보기 카드로 간소화 · 바탕 지도를 네이버 지도로 전환 · GitHub Pages 독립 웹앱 연동 · 휴대폰 변경 시 재인증 강화'},
   {ver:'V1.97',date:'2026-12-12',note:'파비콘 및 앱 아이콘을 새 DB·그래프·믹서트럭 아이콘으로 변경'},
@@ -1917,7 +1918,7 @@ function card(s){
   var mP2=mi('🔥 착공임박',function(){setPrio(s,togglePrio(s,'착공임박'),paint)});
   var mu=(s.memo||'').match(/https?:\/\/[^\s]+/);
   if((s.gb==='사업계획승인'||s.gb==='관리처분인가')&&mu)mi('🔗 고시 원문',function(){window.open(mu[0],'_blank','noopener')});
-  mi('🚗 내비로 길안내',function(){openNaverMap(s)});
+  mi('📍 네이버 지도',function(){openNaverMap(s)});
   function paintMenu(){mP1.className='mitem'+(hasPrio(s,'관심')?' on':'');mP2.className='mitem'+(hasPrio(s,'착공임박')?' on':'');mb.className='sact pri'+(menu.hidden?'':' on')}
   function paint(){
     c.className=cardClass(s,!!c.querySelector('.editor'));
@@ -3949,13 +3950,13 @@ function drawMarkers(keepView){
       }).join('')+'</div>'
         +(phs.length>2?('<div class="mapphotos-more">외 '+nf(phs.length-2)+'장 · 전체 사진은 현장 상세/편집</div>'):'');
     }
-    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+'<div class="mappop-act"><a class="naver" target="_blank" rel="noopener" href="https://map.naver.com/p/search/'+encodeURIComponent(s.ad||s.nm||'')+'">🚗 내비로 길안내</a><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
+    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+'<div class="mappop-act"><button type="button" class="naver" data-naver="'+esc(String(s.id))+'">📍 네이버 지도</button><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
     mk._openPop=function(){
       openInfoWin(mk,pop,function(root){
         var b=root.querySelector('button[data-pk]');
         if(b)b.onclick=function(){openSiteFromMap(s)};
-        var na=root.querySelector('a.naver');
-        if(na)na.onclick=function(ev){ev.preventDefault();openNaverMap(s)};
+        var nb=root.querySelector('[data-naver]');
+        if(nb)nb.onclick=function(ev){ev.preventDefault();openNaverMap(s)};
         [].forEach.call(root.querySelectorAll('img[data-photo]'),function(im){
           im.onclick=function(){openPhoto(im.getAttribute('data-photo'))};
         });
@@ -3974,12 +3975,12 @@ function openNaverMap(s){
   s=s||{};
   var ll=(s.lat&&s.lng)?[s.lat,s.lng]:(typeof siteLL==='function'?siteLL(s):null);
   var dname=encodeURIComponent(s.nm||s.ad||'목적지');
-  var webUrl=ll
-    ? 'https://map.naver.com/p/directions/-/'+ll[1]+','+ll[0]+','+dname+'/-/car'
-    : 'https://map.naver.com/p/search/'+encodeURIComponent(s.ad||s.nm||'');
+  var q=encodeURIComponent(s.ad||s.nm||'');
+  /* 길안내 없이 위치만: 앱(nmap)으로 좌표를 먼저 열고, 앱이 없으면 웹 지도 검색으로 폴백 */
+  var webUrl='https://map.naver.com/p/search/'+q;
   var path=ll
-    ? 'route/car?dlat='+ll[0]+'&dlng='+ll[1]+'&dname='+dname+'&appname=hanil'
-    : 'search?query='+encodeURIComponent(s.ad||s.nm||'')+'&appname=hanil';
+    ? 'place?lat='+ll[0]+'&lng='+ll[1]+'&name='+dname+'&appname=hanil'
+    : 'search?query='+q+'&appname=hanil';
   var ua=navigator.userAgent||'';
   if(/Android/i.test(ua)){
     var intentUrl='intent://'+path+'#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url='+encodeURIComponent(webUrl)+';end';
