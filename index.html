@@ -524,6 +524,7 @@ section[hidden]{display:none!important}
 .pin-blue{background:#2563eb}
 .pin-gray{background:#9ca3af}
 .pin-excl{background:#111827}
+.maplegend i.pin-sym{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;color:#fff;font-size:9px;font-weight:900;line-height:1;font-style:normal;vertical-align:-2px}
 /* 📍 내 위치 핀 — 파란 점 + 퍼지는 링 + '내 위치' 라벨 (현장 핀과 구분) */
 .myloc-wrap{background:none;border:0}
 .myloc-pin{position:relative;display:block;width:30px;height:30px}
@@ -545,7 +546,8 @@ section[hidden]{display:none!important}
 .ntpop .nt-row{display:block;font-size:12px;color:#374151;margin-top:2px}
 .ntpop .nt-row i{font-style:normal;color:#6b7280;font-weight:700;margin-right:4px}
 .mgmtpin-wrap{background:none;border:0}
-.mgmtpin{display:block;width:12px;height:12px;background:#7c3aed;border:2px solid #fff;border-radius:1px;transform:rotate(45deg);box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.mgmtpin{position:relative;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;background:#7c3aed;border:2px solid #fff;border-radius:2px;transform:rotate(45deg);box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.mgmtpin>span{transform:rotate(-45deg);color:#fff;font-size:9.5px;font-weight:900;line-height:1;user-select:none}
 .fac-pin{background:none;border:0}
 .fac-pin svg{display:block;filter:drop-shadow(0 1px 2px rgba(20,24,30,.35))}
 .facmini-wrap{background:none;border:0}
@@ -555,7 +557,8 @@ section[hidden]{display:none!important}
 .faclbl.facown{background:#1e3a8a;font-size:9.5px}
 #map.zoom-fac .faclbl{visibility:visible}
 .nv-pin-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.nv-dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.38);box-sizing:content-box}
+.nv-dot{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.38);box-sizing:content-box;color:#fff;font-size:10px;font-weight:900;line-height:1;user-select:none}
+.nv-dot.gosi{color:#1a1e22}
 .nv-dot.pend{border:3px solid #dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.35)}
 .nv-pin-wrap .govpin{position:absolute;top:-7px;right:-7px;z-index:3}
 .nv-pin-wrap .firepin{position:absolute;top:-8px;left:-8px;z-index:3}
@@ -748,8 +751,8 @@ section[hidden]{display:none!important}
 
         <span><i class="pin-mgmt"></i>◆ 관리처분인가</span>
         <span><i class="pin-fac" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#b45309" stroke="#fff" stroke-width="1.8"/><rect x="6" y="13.5" width="9" height="3.6" rx="1.8" fill="#fff"/><rect x="6.8" y="9" width="6.5" height="4.5" rx="1" fill="#fff"/><path d="M13.3 11.2L17 6.5l2.4 4.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>해체·철거</span>
-        <span><i class="pin-red"></i>담당·확인</span>
-        <span><i class="pin-blue"></i>미확인</span>
+        <span><i class="pin-red pin-sym">!</i>담당·확인</span>
+        <span><i class="pin-blue pin-sym">?</i>미확인</span>
         <span><i class="pin-gray"></i>방문 14일 경과</span>
         <span><i class="pin-excl"></i>관리제외(6개월)</span>
         <span><i class=lgov>관</i>관급</span>
@@ -1664,8 +1667,8 @@ function renderRegion(){
   syncTopH();   /* 제목을 그리기 전에 헤더 높이(--topH)를 다시 잰다 — '← 뒤로' 바가 제목을 덮지 않게 */
   var isAll=!cur.tab;
   refreshCurSites();
-  /* 🗺️ 권역 지도 — 01~06 권역 리스트에서만. 모아보기(고시·관리처분·당사계약·관리제외·담당)·전체 검색에서는 숨긴다 */
-  var rmb=$('regMapBtn');if(rmb)rmb.hidden=!(cur.mode==='tab'&&!!cur.tab);
+  /* 🗺️ 권역 지도 — 01~06 권역 리스트 및 관심·착공임박 모아보기에서 표시 */
+  var rmb=$('regMapBtn');if(rmb)rmb.hidden=!((cur.mode==='tab'&&!!cur.tab)||cur.mode==='prio');
   $('rName').textContent=cur.name;
   $('rSub').textContent=subText();
   /* 🚫 관리제외 보관함에서만 제외 기준 안내 줄을 보여 준다(권역 리스트·다른 모아보기에서는 숨김) */
@@ -3887,13 +3890,18 @@ function drawMarkers(keepView){
     var ak=normAd(s.ad),pre=!!PRE_GEO[ak];
     var latlng=fixedPinLL(s);
     var pend=isPendingExclude(s);
+    var isConfirmed=!!(s.owner||s.chk||s.prio);
+    var sym=isConfirmed?'!':'?';
+    var dChk=ymd(s.chk),isAged=!!(dChk&&diffDays(dChk)>14);
     var isMgmt=(s.gb==='관리처분인가'&&!isStruck(s));
     var isDem=(isDemolish(s)&&!isStruck(s));
+    var isGosi=(s.gb==='사업계획승인'&&!isStruck(s)&&!isAged);
+    var showSym=!isStruck(s)&&!isDem&&!isAged;
     var core=isMgmt
-      ? '<span class="mgmtpin" style="'+(pend?'border-color:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.35)':'')+'"></span>'
+      ? '<span class="mgmtpin" style="'+(pend?'border-color:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.35)':'')+'">'+(showSym?'<span>'+sym+'</span>':'')+'</span>'
       : isDem
         ? demolishSVG(pend)
-        : '<span class="nv-dot'+(pend?' pend':'')+'" style="background:'+c+'"></span>';
+        : '<span class="nv-dot'+(pend?' pend':'')+(isGosi?' gosi':'')+'" style="background:'+c+'">'+(showSym?sym:'')+'</span>';
     var gov=isGovSite(s)?'<span class="govpin">관</span>':'';
     var fire=(hasPrio(s,'착공임박')&&!isStruck(s))?'<span class="firepin">🔥</span>':'';
     var tip=pend?('<span class="pin-excl-tip">'+esc(pendLabel(s))+'</span>')
@@ -3932,7 +3940,7 @@ function drawMarkers(keepView){
     };
     naver.maps.Event.addListener(mk,'click',mk._openPop);
     LMARKS.push(mk);bounds.push(latlng);LMKPK[s.id]=mk;
-    if(MAPFOCUS&&MAPFOCUS.kind==='region'&&s._tab===MAPFOCUS.tab)rb.push(latlng);
+    if(MAPFOCUS&&((MAPFOCUS.kind==='region'&&s._tab===MAPFOCUS.tab)||(MAPFOCUS.kind==='prio'&&!isStruck(s)&&(hasPrio(s,'관심')||hasPrio(s,'착공임박')))))rb.push(latlng);
     if(!pre)queueGeocode(s.ad,dongKey(s.ad),mk);
   });
   if(bounds.length&&!keepView){if(!applyPendingFocus(rb))fitNaverBounds(bounds,13,28)}
@@ -3984,12 +3992,12 @@ function focusMarker(mk,ll,z){
 function applyPendingFocus(rb){
   var f=MAPFOCUS;if(!f)return false;
   MAPFOCUS=null;
-  if(f.kind==='region'){
+  if(f.kind==='region'||f.kind==='prio'){
     var b=rb||[];
     if(b.length){
       var fit=function(){fitNaverBounds(b,15,28)};
       fit();setTimeout(fit,180);setTimeout(fit,480);
-    }else if(CENTERS[f.tab]){
+    }else if(f.kind==='region'&&CENTERS[f.tab]){
       var tc=tabCenter(f.tab);
       LMAP.setCenter(new naver.maps.LatLng(tc[0],tc[1]));
       LMAP.setZoom(13,false);
@@ -4004,7 +4012,15 @@ function applyPendingFocus(rb){
   return false;
 }
 function openRegionMap(){
-  if(!DATA||!cur||!cur.tab)return;
+  if(!DATA||!cur)return;
+  if(cur.mode==='prio'){
+    setPrioOnly(true,true);
+    MAPFOCUS={kind:'prio'};
+    openMap('sites');
+    pushNav({v:'map',mode:'',arg:'',layer:'',pk:''});
+    return;
+  }
+  if(!cur.tab)return;
   if(PRIO_ONLY)setPrioOnly(false,true);
   MAPFOCUS={kind:'region',tab:cur.tab};
   openMap('sites');
