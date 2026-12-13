@@ -600,8 +600,9 @@ section[hidden]{display:none!important}
 .mappop{color:#1f2937;font-size:12.5px;line-height:1.55}
 .mappop b{display:block;font-size:14px;margin-bottom:3px}
 .mappop b{color:#111827;font-size:13.5px}
-.mappop a.naver{color:var(--steel);font-weight:700}
-.mappop button{margin-top:6px;font-size:12px;font-weight:800;border:1px solid var(--accent);color:var(--accent);border-radius:7px;padding:5px 8px;background:var(--panel)}
+.mappop .mappop-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.mappop a.naver{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#0f3d63;background:#eef4f9;border:1px solid #d5e3f0;padding:5px 9px;border-radius:8px;text-decoration:none}
+.mappop button{margin-top:0;font-size:11.5px;font-weight:800;border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:5px 9px;background:var(--panel)}
 .mappop br+span,.mappop .sub{color:#374151}
 .mappop img.mapphoto{display:block;max-width:180px;border-radius:8px;margin:6px 0 4px;cursor:zoom-in}
 .mappop .mapphotos{display:flex;gap:5px;margin:6px 0 4px}
@@ -3934,7 +3935,7 @@ function drawMarkers(keepView){
       }).join('')+'</div>'
         +(phs.length>2?('<div class="mapphotos-more">외 '+nf(phs.length-2)+'장 · 전체 사진은 현장 상세/편집</div>'):'');
     }
-    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+'<br><a class="naver" target="_blank" rel="noopener" href="https://map.naver.com/p/search/'+encodeURIComponent(s.ad||s.nm||'')+'">네이버 지도 열기</a><br><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div>';
+    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+'<div class="mappop-act"><a class="naver" target="_blank" rel="noopener" href="https://map.naver.com/p/search/'+encodeURIComponent(s.ad||s.nm||'')+'">📍 네이버 지도로 보기</a><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
     mk._openPop=function(){
       openInfoWin(mk,pop,function(root){
         var b=root.querySelector('button[data-pk]');
