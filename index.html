@@ -563,6 +563,9 @@ section[hidden]{display:none!important}
 .nv-pin-wrap .govpin{position:absolute;top:-6px;right:-6px;z-index:3}
 .nv-pin-wrap .firepin{position:absolute;top:-6px;left:-6px;z-index:3}
 .nv-pin-wrap .lovepin{position:absolute;top:-6px;right:-6px;z-index:3}
+.nv-pin-wrap .dem-sym{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;justify-content:center;width:11px;height:11px;border-radius:50%;border:1.2px solid #fff;color:#fff;font-size:8px;font-weight:900;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.35);pointer-events:none}
+.nv-pin-wrap .dem-sym.cfm{background:#e23b2e}
+.nv-pin-wrap .dem-sym.un{background:#2563eb}
 .nv-pin-wrap .pin-new-tip{visibility:hidden;position:absolute;left:calc(100% + 1px);top:50%;transform:translateY(-50%);background:var(--danger);color:#fff;font-size:8.5px;font-weight:900;padding:1px 3.5px;border-radius:999px;border:1px solid #fff;line-height:1.15;box-shadow:0 1px 2px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;z-index:4}
 .nv-pin-wrap.has-gov .pin-new-tip{top:calc(50% + 4px)}
 #map.zoom-new .nv-pin-wrap .pin-new-tip{visibility:visible}
@@ -3908,9 +3911,10 @@ function drawMarkers(keepView){
     var gov=(isGovSite(s)&&!isStruck(s))?'<span class="govpin">관</span>':'';
     var fire=(hasPrio(s,'착공임박')&&!isStruck(s))?'<span class="firepin">🔥</span>':'';
     var love=(hasPrio(s,'관심')&&!isStruck(s))?'<span class="lovepin">⭐</span>':'';
+    var demSym=(isDem&&!isAged)?'<span class="dem-sym '+(isConfirmed?'cfm':'un')+'">'+sym+'</span>':'';
     var tip=pend?('<span class="pin-excl-tip">'+esc(pendLabel(s))+'</span>')
       :(isNew(s)?'<span class="pin-new-tip">NEW</span>':'');
-    var html='<div class="nv-pin-wrap'+(gov?' has-gov':'')+'">'+core+gov+fire+love+tip+'</div>';
+    var html='<div class="nv-pin-wrap'+(gov?' has-gov':'')+'">'+core+demSym+gov+fire+love+tip+'</div>';
     var zi=isMgmt?800:(isDem?750:(isStruck(s)?50:300));
     var mk=new naver.maps.Marker({
       position:new naver.maps.LatLng(latlng[0],latlng[1]),
