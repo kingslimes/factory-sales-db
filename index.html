@@ -524,6 +524,8 @@ section[hidden]{display:none!important}
 .maplegend i.ntdot-lg{width:12px;height:12px;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(17,24,39,.22)}
 .maplegend i.pin-fac{background:none;width:11px;height:11px;border-radius:0;vertical-align:-1px}
 .maplegend i.pin-fac svg{display:block;width:11px;height:11px}
+.maplegend i.pin-smile{background:none;width:13px;height:13px;border-radius:0;vertical-align:-2px}
+.maplegend i.pin-smile svg{display:block;width:13px;height:13px}
 .maplegend i.lgov{background:var(--steel);color:#fff;font-size:8px;font-weight:900;line-height:11px;text-align:center;border:1px solid #fff;box-shadow:0 0 0 1px var(--line);font-style:normal}
 /* 핀 범례 점: 실제 핀 색(JS 인라인)과 일치시켜야 하므로 색상은 유지, 크기는 11px로 통일 */
 .pin-gosi{background:#ffd23f}
@@ -613,6 +615,7 @@ section[hidden]{display:none!important}
 .mappop .mapphotos{display:flex;gap:5px;margin:6px 0 4px}
 .mappop .mapphotos img.mapphoto{width:100px;height:76px;max-width:100px;object-fit:cover;margin:0;flex:0 0 auto}
 .mappop .mapphotos-more{font-size:11px;color:#6b7280;line-height:1.35;margin:0 0 2px}
+.mappop-memo{margin-top:5px;padding-top:5px;border-top:1px dashed #e5e7eb;font-size:12px;color:#374151;line-height:1.4;white-space:pre-line;word-break:break-word;max-height:110px;overflow-y:auto}
 .mc-b{background:rgba(223,85,24,.85);border:1px solid #fff;color:#fff;font-weight:900}
 .mc-b div{background:transparent!important;box-shadow:none!important}
 .maploc-btn{position:absolute;right:12px;bottom:34px;z-index:500;display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--steel);font-size:14px;font-weight:800;line-height:1;box-shadow:var(--shadow);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -759,6 +762,7 @@ section[hidden]{display:none!important}
     <div class="mapwrap">
       <div id="legWrap" hidden>
       <div class="maplegend" id="legSites">
+        <span><i class="pin-smile" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2" fill="#facc15" stroke="#854d0e" stroke-width="1.8"/><circle cx="8.7" cy="9.6" r="1.45" fill="#713f12"/><circle cx="15.3" cy="9.6" r="1.45" fill="#713f12"/><path d="M7.4 13.5Q12 18.4 16.6 13.5" fill="none" stroke="#713f12" stroke-width="2" stroke-linecap="round"/></svg></i>한일·한일+타사 계약</span>
         <span><i class="pin-gosi"></i>사업계획승인</span>
 
         <span><i class="pin-mgmt"></i>◆ 관리처분인가</span>
@@ -895,7 +899,7 @@ section[hidden]{display:none!important}
 
 <div class="modal" id="verModal" hidden>
   <div class="mbox vermbox" id="verBox">
-    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.02</h2>
+    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.03</h2>
     <ul class="verlist" id="verList"></ul>
     <div class="verfoot"><button class="btn acc" id="verClose" type="button">닫기</button></div>
   </div>
@@ -914,8 +918,9 @@ var PENDING_SAVES=0,SAVETAG_T=0,PRIVSEQ={};   /* 저장 중 카운터 · '저장
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.02';
+var APP_VER='V2.03';
 var VER_HISTORY=[
+  {ver:'V2.03',date:'2026-12-14',note:'지도 핀 팝업 수정 및 계약 현장 핀 — 핀 팝업 ‘확인일’ 아래에 비고 내용을 표시(📝), 수집한 ‘고시 원문’ UI 정리(카드 ⋯ 메뉴의 🔗 고시 원문 제거 · 편집 화면 버튼을 ‘메모 전체 보기/메모 접기’로 변경), 한일·한일+타사 계약 현장은 노란 스마일 SVG 핀(범례 포함)'},
   {ver:'V2.02',date:'2026-12-14',note:'지도 버튼을 길안내 없이 위치만 열도록 원복 — 현장 카드 메뉴·지도 핀 팝업 버튼 이름을 ‘📍 네이버 지도’로 바꾸고, 네이버 지도 앱으로 좌표를 먼저 연 뒤 앱이 없으면 웹 지도 검색으로 폴백(두 곳 모두 같은 동작)'},
   {ver:'V2.01',date:'2026-12-14',note:'현장 사진 표시 순서를 최신순으로 변경 — 편집 화면은 가장 최근 사진이 맨 왼쪽 첫 칸, 지도 핀 팝업은 최근 2장 중 가장 최근 사진을 왼쪽에 표시(시트 U열 저장 순서는 그대로)'},
   {ver:'V2.0',date:'2026-12-13',note:'첫 화면을 지도 버튼 + 관심·착공임박 모아보기 카드로 간소화 · 바탕 지도를 네이버 지도로 전환 · GitHub Pages 독립 웹앱 연동 · 휴대폰 변경 시 재인증 강화'},
@@ -1911,13 +1916,11 @@ function card(s){
   var mb=el('button','sact pri','⋯');mb.type='button';mb.setAttribute('aria-label','더보기 메뉴');
   acts.appendChild(eb);acts.appendChild(ok2);acts.appendChild(mb);
   ft.appendChild(acts);c.appendChild(ft);
-  /* ⋯ 더보기 — ⭐관심 · 🔥착공임박 · 고시 원문 · 지도 */
+  /* ⋯ 더보기 — ⭐관심 · 🔥착공임박 · 지도 */
   var menu=el('div','site-menu');menu.hidden=true;c.appendChild(menu);
   function mi(txt,fn){var b=el('button','mitem',txt);b.type='button';b.onclick=function(e){e.stopPropagation();fn()};menu.appendChild(b);return b}
   var mP1=mi('⭐ 관심',function(){setPrio(s,togglePrio(s,'관심'),paint)});
   var mP2=mi('🔥 착공임박',function(){setPrio(s,togglePrio(s,'착공임박'),paint)});
-  var mu=(s.memo||'').match(/https?:\/\/[^\s]+/);
-  if((s.gb==='사업계획승인'||s.gb==='관리처분인가')&&mu)mi('🔗 고시 원문',function(){window.open(mu[0],'_blank','noopener')});
   mi('📍 네이버 지도',function(){openNaverMap(s)});
   function paintMenu(){mP1.className='mitem'+(hasPrio(s,'관심')?' on':'');mP2.className='mitem'+(hasPrio(s,'착공임박')?' on':'');mb.className='sact pri'+(menu.hidden?'':' on')}
   function paint(){
@@ -2194,13 +2197,13 @@ function editor(s,paint){
   }
   /* 제외사유가 바뀌면(기타 체크·해제) 비고 칸의 본문 표시도 다시 맞춘다 — 입력 중이면 건드리지 않는다 */
   function syncMemoBox(){if(mtxt&&document.activeElement!==mtxt)mtxt.value=memoNoTag(s.memo)}
-  /* 비고에 수집한 고시 원문이 길게 들어 있으면 접어 두고 「고시 원문 보기」로 펼친다 */
+  /* 비고가 길면 접어 두고 「메모 전체 보기」로 펼친다 */
   var mtxt=memoTxt();
   if(String(memoNoTag(s.memo)).length>90){
     mtxt.rows=2;
     var mwrap=el('div','e-memo');mwrap.appendChild(mtxt);
-    var mtgl=el('button','memo-tgl','고시 원문 보기');mtgl.type='button';
-    mtgl.onclick=function(){var big=mtxt.rows<8;mtxt.rows=big?12:2;mtgl.textContent=big?'고시 원문 접기':'고시 원문 보기';if(big)mtxt.scrollIntoView({block:'center'})};
+    var mtgl=el('button','memo-tgl','메모 전체 보기');mtgl.type='button';
+    mtgl.onclick=function(){var big=mtxt.rows<8;mtxt.rows=big?12:2;mtgl.textContent=big?'메모 접기':'메모 전체 보기';if(big)mtxt.scrollIntoView({block:'center'})};
     mwrap.appendChild(mtgl);row('비고',mwrap);
   }else row('비고',mtxt);
   /* 📷 현장 사진 — 찍거나 고른 사진을 브라우저에서 줄여 올리고, U열 목록과 맞춘다 */
@@ -3845,6 +3848,15 @@ function demolishSVG(pend){
     +'<path d="M13.3 11.2L17 6.5l2.4 4.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
     +'</svg>';
 }
+function smileySVG(pend){
+  var st=pend?'#dc2626':'#854d0e',sw=pend?'2.4':'1.8';
+  return '<svg width="20" height="20" viewBox="0 0 24 24" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))'+(pend?';filter:drop-shadow(0 0 2px rgba(220,38,38,.55)) drop-shadow(0 1px 2px rgba(0,0,0,.35))':'')+'">'
+    +'<circle cx="12" cy="12" r="10.2" fill="#facc15" stroke="'+st+'" stroke-width="'+sw+'"/>'
+    +'<circle cx="8.7" cy="9.6" r="1.45" fill="#713f12"/>'
+    +'<circle cx="15.3" cy="9.6" r="1.45" fill="#713f12"/>'
+    +'<path d="M7.4 13.5Q12 18.4 16.6 13.5" fill="none" stroke="#713f12" stroke-width="2" stroke-linecap="round"/>'
+    +'</svg>';
+}
 function pinColor(s){
   if(isExpiredExclude(s))return '';
   if(isStruck(s))return '#111827';
@@ -3917,8 +3929,11 @@ function drawMarkers(keepView){
     var isMgmt=(s.gb==='관리처분인가'&&!isStruck(s));
     var isDem=(isDemolish(s)&&!isStruck(s));
     var isGosi=(s.gb==='사업계획승인'&&!isStruck(s)&&!isAged);
+    var isCt=!isStruck(s)&&(s.ct==='한일'||s.ct==='한일+타사');   /* 계약 현장 — 노란 스마일 핀 */
     var showSym=!isStruck(s)&&!isDem&&!isAged;
-    var core=isMgmt
+    var core=isCt
+      ? smileySVG(pend)
+      : isMgmt
       ? '<span class="mgmtpin" style="'+(pend?'border-color:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.35)':'')+'">'+(showSym?'<span>'+sym+'</span>':'')+'</span>'
       : isDem
         ? demolishSVG(pend)
@@ -3926,20 +3941,21 @@ function drawMarkers(keepView){
     var gov=(isGovSite(s)&&!isStruck(s))?'<span class="govpin">관</span>':'';
     var fire=(hasPrio(s,'착공임박')&&!isStruck(s))?'<span class="firepin">🔥</span>':'';
     var love=(hasPrio(s,'관심')&&!isStruck(s))?'<span class="lovepin">⭐</span>':'';
-    var demSym=(isDem&&!isAged)?'<span class="dem-sym '+(isConfirmed?'cfm':'un')+'">'+sym+'</span>':'';
+    var demSym=(isDem&&!isAged&&!isCt)?'<span class="dem-sym '+(isConfirmed?'cfm':'un')+'">'+sym+'</span>':'';
     var badgesH=demSym+gov+fire+love;
     var tip=pend?('<span class="pin-excl-tip">'+esc(pendLabel(s))+'</span>')
       :(isNew(s)?'<span class="pin-new-tip">NEW</span>':'');
     var html='<div class="nv-pin-wrap">'+(badgesH?'<div class="pin-badges">'+badgesH+'</div>':'')+core+tip+'</div>';
-    var zi=isMgmt?800:(isDem?750:(isStruck(s)?50:300));
+    var zi=isCt?780:(isMgmt?800:(isDem?750:(isStruck(s)?50:300)));
     var mk=new naver.maps.Marker({
       position:new naver.maps.LatLng(latlng[0],latlng[1]),
       map:LMAP,
-      icon:{content:html,anchor:new naver.maps.Point(isDem?10:8,isDem?10:8)},
+      icon:{content:html,anchor:new naver.maps.Point((isDem||isCt)?10:8,(isDem||isCt)?10:8)},
       title:(s.nm||s.ad),
       zIndex:zi
     });
     var d=ymd(s.chk),el2=d?('확인일: '+s.chk+' ('+diffDays(d)+'일 경과)'):'확인일 없음';
+    var memoTxt=String(memoNoTag(s.memo)||'').trim();   /* 비고 — 확인일 아래에 표시 */
     var phs=(s.photos||[]),phH='';
     if(phs.length===1){
       phH='<img class="mapphoto" data-photo="'+esc(phs[0])+'" src="'+esc(phs[0])+'" alt="현장 사진">';
@@ -3950,7 +3966,7 @@ function drawMarkers(keepView){
       }).join('')+'</div>'
         +(phs.length>2?('<div class="mapphotos-more">외 '+nf(phs.length-2)+'장 · 전체 사진은 현장 상세/편집</div>'):'');
     }
-    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+'<div class="mappop-act"><button type="button" class="naver" data-naver="'+esc(String(s.id))+'">📍 네이버 지도</button><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
+    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+(memoTxt?('<div class="mappop-memo">📝 '+esc(memoTxt)+'</div>'):'')+'<div class="mappop-act"><button type="button" class="naver" data-naver="'+esc(String(s.id))+'">📍 네이버 지도</button><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
     mk._openPop=function(){
       openInfoWin(mk,pop,function(root){
         var b=root.querySelector('button[data-pk]');
