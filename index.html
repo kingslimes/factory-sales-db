@@ -899,7 +899,7 @@ section[hidden]{display:none!important}
 
 <div class="modal" id="verModal" hidden>
   <div class="mbox vermbox" id="verBox">
-    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.04</h2>
+    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.05</h2>
     <ul class="verlist" id="verList"></ul>
     <div class="verfoot"><button class="btn acc" id="verClose" type="button">닫기</button></div>
   </div>
@@ -918,8 +918,9 @@ var PENDING_SAVES=0,SAVETAG_T=0,PRIVSEQ={};   /* 저장 중 카운터 · '저장
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.04';
+var APP_VER='V2.05';
 var VER_HISTORY=[
+  {ver:'V2.05',date:'2026-12-14',note:'사진 첨부 문구 정리 및 현장 담당자(확인자) 라벨 변경 — 편집 화면 사진 버튼을 ‘📷 사진 첨부’로, 안내 문구를 ‘사진을 첨부하면 긴 변 1024px·JPEG로 줄여 저장합니다 …’로 다듬고, 담당자 라벨을 ‘현장 담당자(확인자)’로 바꿈(저장·잠금·인수인계 동작은 그대로) · 사진 첨부 시 느낌표(!) 표시 추가 — 사진이 1장 이상 있으면 담당·확인 핀(!·빨강)으로 표시'}, 
   {ver:'V2.04',date:'2026-12-14',note:'📍 내 위치 버튼 클릭 시 자동 팝업창 제거 — 파란 내 위치 핀 표시와 지도 이동/줌은 그대로 두고, ‘현재 내 위치 · 지금 이 자리입니다’ 창은 핀을 눌렀을 때만 뜬다'},
   {ver:'V2.03',date:'2026-12-14',note:'지도 핀 팝업 수정 및 계약 현장 핀 — 핀 팝업 ‘확인일’ 아래에 비고 내용을 표시(📝), 수집한 ‘고시 원문’ UI 정리(카드 ⋯ 메뉴의 🔗 고시 원문 제거 · 편집 화면 버튼을 ‘메모 전체 보기/메모 접기’로 변경), 한일·한일+타사 계약 현장은 노란 스마일 SVG 핀(범례 포함)'},
   {ver:'V2.02',date:'2026-12-14',note:'지도 버튼을 길안내 없이 위치만 열도록 원복 — 현장 카드 메뉴·지도 핀 팝업 버튼 이름을 ‘📍 네이버 지도’로 바꾸고, 네이버 지도 앱으로 좌표를 먼저 연 뒤 앱이 없으면 웹 지도 검색으로 폴백(두 곳 모두 같은 동작)'},
@@ -2183,7 +2184,7 @@ function editor(s,paint){
     b.onclick=function(){saveCt(o[0]);if(o[0]==='한일+타사')rv.focus()};cc.appendChild(b)});
   row('계약구분',cc);rvRow=row('타사 업체명',rv);syncCtChips();showRivalRow();
   var two=el('div','two');var a1=el('div');a1.appendChild(el('div','e-lbl','시공사'));a1.appendChild(txt('con','시공사 이름'));
-  var a2=el('div');a2.appendChild(el('div','e-lbl','현장 담당'));a2.appendChild(repPick('owner'));
+  var a2=el('div');a2.appendChild(el('div','e-lbl','현장 담당자(확인자)'));a2.appendChild(repPick('owner'));
   two.appendChild(a1);two.appendChild(a2);var tw=el('div','e-row');tw.appendChild(two);ed.appendChild(tw);
   /* 비고 — 시트에는 기타 제외사유 태그('[제외사유: …]')가 맨 앞에 함께 저장되지만,
      입력창에는 순수 비고만 보여 준다. 저장할 때 지금 태그를 앞에 다시 붙여 보낸다(V1.78). */
@@ -2210,10 +2211,10 @@ function editor(s,paint){
   /* 📷 현장 사진 — 찍거나 고른 사진을 브라우저에서 줄여 올리고, U열 목록과 맞춘다 */
   var phRow=el('div','e-row');phRow.appendChild(el('div','e-lbl','📷 현장 사진'));
   var phBox=el('div','photos');phRow.appendChild(phBox);
-  var phAdd=el('label','ph-add','📷 사진 찍기 / 첨부');
+  var phAdd=el('label','ph-add','📷 사진 첨부');
   var phFile=el('input');phFile.type='file';phFile.accept='image/*';
   phAdd.appendChild(phFile);phRow.appendChild(phAdd);
-  phRow.appendChild(el('div','ph-note','휴대폰 카메라로 찍거나 앨범에서 고르면 긴 변 1024px·JPEG로 줄여 저장합니다. 최대 '+PHOTO_MAX+'장까지 저장되며, 넘으면 가장 오래된 사진부터 목록에서 바뀝니다. 사진 파일은 구글 드라이브 「개인현장_사진」 폴더에 남습니다.'));
+  phRow.appendChild(el('div','ph-note','사진을 첨부하면 긴 변 1024px·JPEG로 줄여 저장합니다. 최대 '+PHOTO_MAX+'장까지 저장되며, 넘으면 가장 오래된 사진부터 목록에서 바뀝니다. 사진 파일은 구글 드라이브 「개인현장_사진」 폴더에 남습니다.'));
   ed.appendChild(phRow);
   var replaceOld=false;   /* 이번에 올린 사진이 12장을 넘겨 오래된 사진을 교체했는지 */
   function syncPhotos(){
@@ -3868,7 +3869,7 @@ function pinColor(s){
   if(s.gb==='관리처분인가')return '#7c3aed';
   if(s.gb==='사업계획승인')return '#ffd23f';
   if(s.owner)return '#e23b2e';
-  if(s.chk||s.prio)return '#e23b2e';
+  if(s.chk||s.prio||(s.photos&&s.photos.length))return '#e23b2e';
   return '#2563eb';
 }
 function applyNewTips(){
@@ -3925,7 +3926,7 @@ function drawMarkers(keepView){
     var ak=normAd(s.ad),pre=!!PRE_GEO[ak];
     var latlng=fixedPinLL(s);
     var pend=isPendingExclude(s);
-    var isConfirmed=!!(s.owner||s.chk||s.prio);
+    var isConfirmed=!!(s.owner||s.chk||s.prio||(s.photos&&s.photos.length));
     var sym=isConfirmed?'<svg width="8" height="9" viewBox="0 0 8 10" style="display:block"><rect x="3" y="0.8" width="2" height="5" rx="1" fill="currentColor"/><circle cx="4" cy="8.3" r="1.2" fill="currentColor"/></svg>':'?';
     var dChk=ymd(s.chk),isAged=!!(dChk&&diffDays(dChk)>14);
     var isMgmt=(s.gb==='관리처분인가'&&!isStruck(s));
