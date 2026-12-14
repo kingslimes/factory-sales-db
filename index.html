@@ -1579,7 +1579,7 @@ function topAfterPaint(){
   setTimeout(pin,90);                                      /* 늦게 되살아나는 스크롤 */
   setTimeout(function(){syncTopH();pin()},260);
 }
-function show(v){preRestoreOff();view=v;syncTopH();$('vHome').hidden=v!=='home';$('vRegion').hidden=v!=='region';$('vNt').hidden=v!=='nt';$('vScore').hidden=v!=='score';$('vMap').hidden=v!=='map';window.scrollTo(0,0);topAfterPaint()}
+function show(v){preRestoreOff();view=v;syncTopH();$('vHome').hidden=v!=='home';$('vRegion').hidden=v!=='region';$('vNt').hidden=v!=='nt';$('vScore').hidden=v!=='score';$('vMap').hidden=v!=='map';window.scrollTo(0,0);topAfterPaint();syncNewTop()}
 function openRegion(tab){cur=DATA.regions.find(function(r){return r.tab===tab});if(cur)cur.mode='tab';F={q:'',sg:'',st:'',ct:'',size:'',pr:''};FPANEL=false;$('q2').value='';$('addArea').textContent='';renderRegion();show('region');pushNav({v:'region',mode:'tab',arg:tab,layer:'',pk:''})}
 function openGosi(){
   if(!DATA)return;
