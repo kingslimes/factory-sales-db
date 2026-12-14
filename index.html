@@ -611,7 +611,7 @@ section[hidden]{display:none!important}
 .mappop .naver{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#0f3d63;background:#eef4f9;border:1px solid #d5e3f0;padding:5px 9px;border-radius:8px;text-decoration:none;cursor:pointer;font-family:inherit;line-height:1.2}
 .mappop button{margin-top:0;font-size:11.5px;font-weight:800;border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:5px 9px;background:var(--panel)}
 .mappop br+span,.mappop .sub{color:#374151}
-.mappop img.mapphoto{display:block;max-width:180px;border-radius:8px;margin:6px 0 4px;cursor:zoom-in}
+.mappop img.mapphoto{display:block;width:160px;height:105px;max-width:180px;object-fit:cover;border-radius:8px;margin:6px 0 4px;cursor:zoom-in}
 .mappop .mapphotos{display:flex;gap:5px;margin:6px 0 4px}
 .mappop .mapphotos img.mapphoto{width:100px;height:76px;max-width:100px;object-fit:cover;margin:0;flex:0 0 auto}
 .mappop .mapphotos-more{font-size:11px;color:#6b7280;line-height:1.35;margin:0 0 2px}
@@ -902,7 +902,7 @@ section[hidden]{display:none!important}
 
 <div class="modal" id="verModal" hidden>
   <div class="mbox vermbox" id="verBox">
-    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.10</h2>
+    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.11</h2>
     <ul class="verlist" id="verList"></ul>
     <div class="verfoot"><button class="btn acc" id="verClose" type="button">닫기</button></div>
   </div>
@@ -923,8 +923,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.10';
+var APP_VER='V2.11';
 var VER_HISTORY=[
+  {ver:'V2.11',date:'2026-12-14',note:'지도 핀 팝업 1장 현장 사진 높이 제한(105px·object-fit:cover) — 세로 사진이 팝업창을 길게 늘리는 현상 개선'},
   {ver:'V2.10',date:'2026-12-14',note:'지도 핀 팝업·리스트 카드·편집 화면에 ‘최종 확인자’(현장 담당자) 표기 반영 — 핀 팝업에 최종 확인자를 확인일 아래·비고 위에 표시 · 관심·착공임박 현장 7일 경과 시 회색 핀 전환'},
   {ver:'V2.09',date:'2026-12-14',note:'편집 중 백그라운드 데이터(getAll) 겹침 방지 및 저장 후 로컬 캐시 즉시 갱신 — 입력 중이던 값이 초기화되거나 새로고침 시 예전 값으로 돌아가는 현상 방지'},
   {ver:'V2.08',date:'2026-12-14',note:'권역현장 지도에 「계약현장 제외 ↔ 계약현장 포함」 토글 버튼 추가 — 기본은 계약 완료 현장을 숨기고(「계약현장 제외」), 누르면 계약 현장(노란 스마일 핀)까지 함께 표시. 목록에서 계약 현장을 지도로 열면 자동으로 포함 상태로 전환'},
