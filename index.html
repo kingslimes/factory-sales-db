@@ -900,7 +900,7 @@ section[hidden]{display:none!important}
 
 <div class="modal" id="verModal" hidden>
   <div class="mbox vermbox" id="verBox">
-    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.08</h2>
+    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.09</h2>
     <ul class="verlist" id="verList"></ul>
     <div class="verfoot"><button class="btn acc" id="verClose" type="button">닫기</button></div>
   </div>
@@ -916,11 +916,14 @@ var PHOTO_MAX=12;                           /* 현장 사진 최대 장수 — C
 var DATA=null, cur=null, view='home', F={q:'',sg:'',st:'',ct:'',size:'',pr:''}, shown=0, PAGE=50, rows=[], REPS=[];
 var PW=(function(){try{return localStorage.getItem('hanilTok')||''}catch(e){return ''}})();   /* 30일 기기 토큰 */
 var PENDING_SAVES=0,SAVETAG_T=0,PRIVSEQ={};   /* 저장 중 카운터 · '저장 중' 표시 타이머 · 블록별 민간발주 연타 순번 */
+/* V2.09 — 편집 중 백그라운드 getAll 보류(PENDING_DATA) · 방금 저장한 현장 표시(DIRTY_SITES) */
+var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.08';
+var APP_VER='V2.09';
 var VER_HISTORY=[
+  {ver:'V2.09',date:'2026-12-14',note:'편집 중 백그라운드 데이터(getAll) 겹침 방지 및 저장 후 로컬 캐시 즉시 갱신 — 입력 중이던 값이 초기화되거나 새로고침 시 예전 값으로 돌아가는 현상 방지'},
   {ver:'V2.08',date:'2026-12-14',note:'권역현장 지도에 「계약현장 제외 ↔ 계약현장 포함」 토글 버튼 추가 — 기본은 계약 완료 현장을 숨기고(「계약현장 제외」), 누르면 계약 현장(노란 스마일 핀)까지 함께 표시. 목록에서 계약 현장을 지도로 열면 자동으로 포함 상태로 전환'},
   {ver:'V2.07',date:'2026-12-14',note:'담당자 잠금 기간 완화(7일 → 당일 1일) — 계약 완료(한일·한일+타사) 외 현장은 지정 당일에만 변경을 막고, 이틀째(다음 날)부터 다른 담당자로 바꿀 수 있음'},
   {ver:'V2.06',date:'2026-12-14',note:'권역현장 지도 상단 버튼을 「관리제외 제외 ↔ 관리제외 포함」 토글로 변경 — 기본은 관리제외 현장을 숨기고(「관리제외 제외」), 누르면 관리제외 현장까지 모두 표시(「관리제외 포함」). 목록·보관함에서 관리제외 현장을 지도로 열면 자동으로 포함 상태로 바뀝니다. 신도시(부천대장·인천계양) 지도는 기존 「관급 포함/제외」 그대로'},
@@ -1302,15 +1305,47 @@ function editingNow(){
   var ad=$('admin');if(ad&&!ad.hidden)return true;
   return false;
 }
-/* 서버에서 받은 최신 데이터 반영 — 편집 중이면 DATA만 바꾸고 화면은 그대로 둔다 */
+/* ---------- 편집 중 백그라운드 getAll 보류·방금 저장한 값 보호 (V2.09) ----------
+   앱을 열면 캐시로 화면을 먼저 띄우고 서버 getAll 이 뒤따라온다. 그 응답이 편집창(현장 편집·새 현장
+   추가·관리자 창)을 열고 입력하는 도중에 도착하면, 예전에는 DATA 를 통째로 갈아끼워 편집창이 들고 있던
+   현장 객체가 새 DATA 와 끊기고 입력 중이던 값이 초기화됐다. 이제는 편집 중이면 DATA·캐시를 건드리지 않고
+   PENDING_DATA 에 담아 두었다가 편집이 끝날 때 반영하고, 그 사이 저장한 현장(DIRTY_SITES)은 서버 자료보다
+   로컬 값을 남겨 저장 직후 옛 값으로 되돌아가 보이지 않게 한다. */
+function markDirty(s){if(s&&s.id)DIRTY_SITES[s.id]=s}   /* 편집창에서 저장이 시작·완료된 현장 */
+function mergeDirtySites(d){
+  var ids=Object.keys(DIRTY_SITES);
+  if(!ids.length||!d||!d.regions)return d;
+  d.regions.forEach(function(r){
+    (r.sites||[]).forEach(function(ns,i){
+      var ls=DIRTY_SITES[ns.id];
+      if(ls)r.sites[i]=Object.assign({},ns,ls);   /* 서버 값 위에 방금 저장한 로컬 값을 얹는다 */
+    });
+  });
+  DIRTY_SITES={};
+  return d;
+}
+/* 편집이 끝난 뒤(완료·닫기·뒤로) 보류해 둔 서버 자료를 반영한다 */
+function flushPendingData(){
+  if(!PENDING_DATA||editingNow())return;
+  var pd=PENDING_DATA;PENDING_DATA=null;
+  var keepShown=shown,keepY=window.scrollY||0;
+  applyData(pd);
+  /* 편집을 닫으며 목록을 다시 그리면 '더 보기'가 접혀 보던 자리가 사라진다 — 보던 만큼 다시 펼친다 */
+  if(view==='region'&&shown<keepShown&&shown<rows.length){
+    var guard=0;while(shown<keepShown&&shown<rows.length&&guard++<50)more();
+    if(keepY>0)setTimeout(function(){try{window.scrollTo(0,keepY)}catch(e){}},30);
+  }
+}
+/* 서버에서 받은 최신 데이터 반영 — 편집 중이면 DATA 를 갈아끼우지 않고 보류한다 */
 function applyData(d){
   if(!d||!d.regions){lockClose();return}
+  if(editingNow()){PENDING_DATA=d;return}   /* 편집 중 — 화면·DATA·캐시 그대로 두고 나중에 반영 */
+  d=mergeDirtySites(d);
   DATA=d;REPS=d.reps||[];ntIndex();fillRepList();cacheSave(d);lockClose();
   if(view==='home'){renderHome();return}
   if(view==='nt'){renderNt();return}
   if(view==='score'){renderScore();return}
   if(view==='region'&&cur){
-    if(editingNow())return;
     /* 권역 리스트만 새 자료의 같은 권역으로 갈아 끼운다. 모아보기(사업계획승인·관리처분·상태·계약·보관함)는
        모드를 그대로 두고 다시 고른다 — 예전엔 늦게 온 자료가 모아보기를 권역 리스트로 바꿔 버렸다. */
     if(cur.mode==='tab')cur=DATA.regions.find(function(r){return r.tab&&r.tab===cur.tab})||cur;
@@ -1477,7 +1512,7 @@ function mgrBadge(r){
   b.onclick=function(){
     var inp=el('input','mgr-input');inp.value=r.mgr||'';inp.placeholder='이름';b.replaceWith(inp);inp.focus();var done=false;
     function save(){if(done)return;done=true;var v=inp.value.trim();
-      if(v!==(r.mgr||'')){call('saveManager',[r.tab,v],function(){toast(r.name+' 담당자 저장')});r.mgr=v}
+      if(v!==(r.mgr||'')){call('saveManager',[r.tab,v],function(){r.mgr=v;cacheSave(DATA);toast(r.name+' 담당자 저장')});r.mgr=v}
       inp.replaceWith(mgrBadge(r))}
     inp.onblur=save;inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();save()}};
   };
@@ -1580,7 +1615,7 @@ function goBack(){
   else{closeOverlays();if(DATA)renderHome();show('home')}
 }
 function closeOverlays(){$('admin').hidden=true;var a=$('addArea');if(a)a.textContent='';closeEditors()}
-function closeEditors(){[].forEach.call(document.querySelectorAll('.editor'),function(x){var p=x.parentNode;if(p&&p.classList)p.classList.remove('editing');x.remove()})}
+function closeEditors(){[].forEach.call(document.querySelectorAll('.editor'),function(x){var p=x.parentNode;if(p&&p.classList)p.classList.remove('editing');x.remove()});flushPendingData()}
 function applyNav(st){
   NAV=st||{v:'home'};closeOverlays();
   /* 편집창이 열린 카드로 가는 화면 전환이면 show()의 맨 위 고정을 미리 비켜 둔다(V1.77) */
@@ -1841,7 +1876,7 @@ function runRegionSearch(){F.q=$('q2').value.trim();if(!cur.tab&&!F.q){show('hom
 bindSearch('q2',runRegionSearch);
 $('back').onclick=function(){$('q').value='';goBack()};
 $('rReload').onclick=function(){var t=cur.tab;call('getRegion',[t],function(r){var i=DATA.regions.findIndex(function(x){return x.tab===t});DATA.regions[i]=r;cur=r;cur.mode='tab';renderRegion();toast('시트에서 다시 읽었습니다')})};
-var mgt;$('rMgr').oninput=function(){clearTimeout(mgt);var v=$('rMgr').value.trim(),r=cur;mgt=setTimeout(function(){$('rMgrState').textContent='저장 중…';call('saveManager',[r.tab,v],function(){r.mgr=v;$('rMgrState').textContent='저장됨'},function(){$('rMgrState').textContent='저장 실패'})},600)};
+var mgt;$('rMgr').oninput=function(){clearTimeout(mgt);var v=$('rMgr').value.trim(),r=cur;mgt=setTimeout(function(){$('rMgrState').textContent='저장 중…';call('saveManager',[r.tab,v],function(){r.mgr=v;cacheSave(DATA);$('rMgrState').textContent='저장됨'},function(){$('rMgrState').textContent='저장 실패'})},600)};
 
 /* ---------- 현장 카드 ---------- */
 function tabOf(s){return s._tab||cur.tab}
@@ -1853,8 +1888,8 @@ function prioVal(g,c){return g&&c?'관심,착공임박':(c?'착공임박':(g?'�
 function togglePrio(s,key){var g=hasPrio(s,'관심'),c=hasPrio(s,'착공임박');if(key==='관심')g=!g;else c=!c;return prioVal(g,c)}
 function prioLabel(v){return v==='관심,착공임박'?'관심·착공임박':(v||'')}
 function setPrio(s,val,paint){
-  var old=s.prio||'',ou=s.upd;s.prio=val||'';if(paint)paint();
-  call('saveField',[tabOf(s),s.id,'prio',val||''],function(res){s.upd=(res&&res.upd)||stampEdit();if(paint)paint();toast(val?('우선표시 '+prioLabel(val)+' · 리스트 맨 위'):'우선표시 해제');if(view==='region'){renderList();scrollToCard(s.id)}},
+  var old=s.prio||'',ou=s.upd;s.prio=val||'';markDirty(s);if(paint)paint();
+  call('saveField',[tabOf(s),s.id,'prio',val||''],function(res){s.upd=(res&&res.upd)||stampEdit();markDirty(s);cacheSave(DATA);if(paint)paint();toast(val?('우선표시 '+prioLabel(val)+' · 리스트 맨 위'):'우선표시 해제');if(view==='region'){renderList();scrollToCard(s.id)}},
     function(){s.prio=old;s.upd=ou;if(paint)paint()});
 }
 /* ⭐관심·🔥착공임박은 리스트 맨 위(착공임박 → 관심 → 사업계획승인 → 일반) */
@@ -1948,7 +1983,7 @@ function card(s){
     itxt.textContent=[(!cur.tab&&s.sg?s.sg:''),s.us||'',s.con?('시공사 '+s.con):'',s.owner?('담당 '+s.owner):'담당 미정',s.chk?('확인 '+s.chk):''].filter(Boolean).join(' · ');
     paintMenu();
   }
-  function openEd(){var ed=c.querySelector('.editor');if(ed){ed.remove();c.classList.remove('editing');paint();return}c.classList.add('editing');c.appendChild(editor(s,paint));pushNav({layer:'editor',pk:s.id});paint()}
+  function openEd(){var ed=c.querySelector('.editor');if(ed){ed.remove();c.classList.remove('editing');paint();flushPendingData();return}c.classList.add('editing');c.appendChild(editor(s,paint));pushNav({layer:'editor',pk:s.id});paint()}
   top.onclick=openEd;eb.onclick=function(e){e.stopPropagation();openEd()};
   mb.onclick=function(e){e.stopPropagation();menu.hidden=!menu.hidden;paintMenu()};
   /* NEW ✕ — 편집창 없이 배지만 지운다(현장상태·비고·담당자 등 다른 값은 건드리지 않는다) */
@@ -1958,7 +1993,7 @@ function card(s){
     if(!PW){toast('접속 비밀번호를 입력해야 저장됩니다.');return}
     ok2.className='sact new busy';
     call('clearSiteNew',[tabOf(s),s.id],function(){
-      s.upd=stampEdit();ok2.className='sact new';paint();rSubRefresh();toast('NEW 배지를 지웠습니다');
+      s.upd=stampEdit();markDirty(s);cacheSave(DATA);ok2.className='sact new';paint();rSubRefresh();toast('NEW 배지를 지웠습니다');
     },function(){
       ok2.className='sact new';toast('NEW 지우기 실패 — 다시 시도해 주세요');
     });
@@ -1997,7 +2032,7 @@ function editor(s,paint){
   /* 상단 고정 바 — ← 뒤로 · 자동 저장 안내 · 완료 */
   var bar=el('div','editbar'),bk=el('button','btn','← 뒤로');bk.type='button';bk.onclick=function(){goBack()};
   var dn=el('button','btn acc','완료');dn.type='button';
-  dn.onclick=function(){var c=ed.parentNode;ed.remove();if(c&&c.classList)c.classList.remove('editing');if(typeof paint==='function')paint()};
+  dn.onclick=function(){var c=ed.parentNode;ed.remove();if(c&&c.classList)c.classList.remove('editing');if(typeof paint==='function')paint();flushPendingData()};
   var hdEl=document.querySelector('.top');if(hdEl)bar.style.top=hdEl.offsetHeight+'px';
   bar.appendChild(bk);bar.appendChild(stt);bar.appendChild(dn);ed.appendChild(bar);
   /* 📍 지도에서 보기 — 이 현장 핀으로 지도를 옮기고 팝업까지 연다(좌표 없음·관리제외는 안내만) */
@@ -2005,9 +2040,10 @@ function editor(s,paint){
   mapBtn.type='button';mapBtn.onclick=function(){showSiteOnMap(s)};
   mapRow.appendChild(mapBtn);ed.appendChild(mapRow);
   function save(field,val){
-    if(s[field]===val)return;var old=s[field],ou=s.upd;s[field]=val;syncChips();paint();stt.className='state';stt.textContent='저장 중…';
+    if(s[field]===val)return;var old=s[field],ou=s.upd;s[field]=val;markDirty(s);syncChips();paint();stt.className='state';stt.textContent='저장 중…';
     call('saveField',[tabOf(s),s.id,field,val],function(res){
       s.upd=(res&&res.upd)||stampEdit();if(res&&res.st)s.st=res.st;
+      markDirty(s);cacheSave(DATA);   /* 저장 직후 로컬 캐시도 최신 값으로 — 새로고침해도 방금 값이 남는다 */
       syncChips();syncOwnerLock();syncExcl();paint();stt.textContent='시트에 저장됨';
       if(view==='region'&&cur&&cur.mode==='excl'&&!rawExclude(s))renderList();   /* 제외가 풀리면 관리제외 리스트에서 바로 빠진다 */
       if(view==='region'&&cur&&cur.mode==='status'&&s.st!==cur.arg)renderList();  /* 상태를 바꾸면 지금 모아보기에서 빠진다 */
@@ -2022,11 +2058,12 @@ function editor(s,paint){
      O열을 '관리제외 > 타사계약' 체크와 함께 쓰므로, '타사'로 저장돼 있던 현장은 여기서 다른 값을 고르면
      타사계약이 풀리며 원래 리스트로 돌아온다(서버도 같은 규칙). '한일+타사'는 제외 대상이 아니다. */
   function saveCt(val){
-    var oldCt=s.ct,oldSt=s.st,ou=s.upd;s.ct=val;
+    var oldCt=s.ct,oldSt=s.st,ou=s.upd;s.ct=val;markDirty(s);
     if(oldCt==='타사'&&oldSt==='관리제외')s.st='미착공(허가)';
     syncChips();syncCtChips();showRivalRow();syncExcl();paint();stt.className='state';stt.textContent='저장 중…';
     call('saveField',[tabOf(s),s.id,'ct',val],function(res){
       s.upd=(res&&res.upd)||stampEdit();if(res&&res.st)s.st=res.st;
+      markDirty(s);cacheSave(DATA);
       syncChips();syncCtChips();showRivalRow();syncExcl();paint();stt.textContent='시트에 저장됨';
       if(view==='region'){if(cur&&cur.mode==='excl'&&!rawExclude(s))renderList();else if(cur&&cur.mode==='contract'&&!(s.ct==='한일'||s.ct==='한일+타사'))renderList();else if(cur&&cur.mode==='ct'&&!ctMatch(s,cur.arg))renderList()}
     },function(){
@@ -2038,6 +2075,7 @@ function editor(s,paint){
     if(view!=='region'||!cur)return;
     var cel=ed.parentNode;
     if(cel&&cel.classList){cel.classList.remove('editing');ed.remove()}
+    flushPendingData();
     renderList();scrollToCard(s.id);
   }
   function txt(field,ph,area){var i=el(area?'textarea':'input','e-text');if(area)i.rows=2;else i.type='text';i.placeholder=ph;i.value=s[field]||'';var t;
@@ -2139,12 +2177,14 @@ function editor(s,paint){
     else if(s.st==='준공'||s.st==='관리제외')s.st=preSt||'미착공(허가)';
     var body=memoNoTag(old.memo);
     s.memo=o.etc?(etcTag(o.etcText)+(body?' '+body:'')):body;   /* 화면 먼저 — 배지·비고가 바로 맞춰진다 */
+    markDirty(s);
     syncChips();syncCtChips();showRivalRow();syncExcl();paint();syncMemoBox();
     stt.className='state';stt.textContent=rawExclude(s)?'저장 중… (5분 유예)':'저장 중…';
     call('saveExclusion',[tabOf(s),s.id,o],function(res){
       if(res){s.ct=res.ct;s.st=res.st;s.tier1=res.tier1;if(res.gov!=null)s.gov=!!res.gov;if(res.memo!=null)s.memo=res.memo}
       s.upd=(res&&res.upd)||stampNow();
       if(!(s.st==='준공'||s.st==='관리제외'))preSt=s.st||'미착공(허가)';
+      markDirty(s);cacheSave(DATA);
       syncChips();syncCtChips();showRivalRow();syncExcl();paint();syncMemoBox();
       stt.textContent=(res&&res.excl)?('관리제외로 저장 · '+pendLabel(s)):'관리제외 해제 — 원래 리스트·지도로 돌아왔습니다';
       toast((res&&res.excl)?('관리제외 저장 · '+pendLabel(s)):'관리제외를 풀었습니다');
@@ -2238,7 +2278,7 @@ function editor(s,paint){
     if(!confirm('이 사진을 현장 사진 목록에서 지울까요?\n(드라이브에 있는 사진 파일은 그대로 남습니다)'))return;
     btn.disabled=true;stt.className='state';stt.textContent='사진 삭제 중…';
     call('deleteSitePhoto',[tabOf(s),s.id,u],function(res){
-      s.photos=(res&&res.photos)||[];s.upd=stampEdit();syncPhotos();paint();stt.textContent='사진을 목록에서 지웠습니다';
+      s.photos=(res&&res.photos)||[];s.upd=stampEdit();markDirty(s);cacheSave(DATA);syncPhotos();paint();stt.textContent='사진을 목록에서 지웠습니다';
     },function(){btn.disabled=false;stt.className='state err';stt.textContent='사진을 지우지 못했습니다 — 다시 시도해 주세요'});
   }
   phFile.onchange=function(){
@@ -2257,7 +2297,7 @@ function editor(s,paint){
         phAdd.classList.remove('busy');phFile.value='';
         if(res&&res.photos)s.photos=res.photos;
         else if(res&&res.url)s.photos=(s.photos||[]).concat([res.url]);
-        s.upd=stampEdit();syncPhotos();paint();
+        s.upd=stampEdit();markDirty(s);cacheSave(DATA);syncPhotos();paint();
         stt.className='state';
         stt.textContent=(res&&res.warning)?('사진 저장됨 · '+res.warning):(replaceOld?'사진 저장됨 · 가장 오래된 사진 1장이 목록에서 빠졌습니다':'사진을 시트에 저장했습니다');
         toast('현장 사진 저장'+(res&&res.warning?' (공유 설정 확인 필요)':''));
@@ -2314,8 +2354,8 @@ function openAddForm(){
   f.onsubmit=function(e){e.preventDefault();if(!nm.value.trim()||!ad.value.trim()){toast('현장명과 주소를 입력해 주세요');return}
     ok.disabled=true;ok.textContent='추가 중…';var t=cur.tab;
     call('addSite',[t,{nm:nm.value,ad:ad.value,sg:sg.value,ar:ar.value,us:us.value,pd:pd.value,con:con.value}],function(){
-      area.textContent='';NAV.layer='';try{history.replaceState(NAV,'')}catch(e){};toast('시트에 추가했습니다');
-      call('getRegion',[t],function(r){var i=DATA.regions.findIndex(function(x){return x.tab===t});DATA.regions[i]=r;cur=r;renderRegion()})},
+      area.textContent='';flushPendingData();NAV.layer='';try{history.replaceState(NAV,'')}catch(e){};toast('시트에 추가했습니다');
+      call('getRegion',[t],function(r){var i=DATA.regions.findIndex(function(x){return x.tab===t});DATA.regions[i]=r;cur=r;cacheSave(DATA);renderRegion()})},
       function(){ok.disabled=false;ok.textContent='시트에 추가'})};
   area.appendChild(f);nm.focus();
 };
