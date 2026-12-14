@@ -899,7 +899,7 @@ section[hidden]{display:none!important}
 
 <div class="modal" id="verModal" hidden>
   <div class="mbox vermbox" id="verBox">
-    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.03</h2>
+    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.04</h2>
     <ul class="verlist" id="verList"></ul>
     <div class="verfoot"><button class="btn acc" id="verClose" type="button">닫기</button></div>
   </div>
@@ -918,8 +918,9 @@ var PENDING_SAVES=0,SAVETAG_T=0,PRIVSEQ={};   /* 저장 중 카운터 · '저장
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.03';
+var APP_VER='V2.04';
 var VER_HISTORY=[
+  {ver:'V2.04',date:'2026-12-14',note:'📍 내 위치 버튼 클릭 시 자동 팝업창 제거 — 파란 내 위치 핀 표시와 지도 이동/줌은 그대로 두고, ‘현재 내 위치 · 지금 이 자리입니다’ 창은 핀을 눌렀을 때만 뜬다'},
   {ver:'V2.03',date:'2026-12-14',note:'지도 핀 팝업 수정 및 계약 현장 핀 — 핀 팝업 ‘확인일’ 아래에 비고 내용을 표시(📝), 수집한 ‘고시 원문’ UI 정리(카드 ⋯ 메뉴의 🔗 고시 원문 제거 · 편집 화면 버튼을 ‘메모 전체 보기/메모 접기’로 변경), 한일·한일+타사 계약 현장은 노란 스마일 SVG 핀(범례 포함)'},
   {ver:'V2.02',date:'2026-12-14',note:'지도 버튼을 길안내 없이 위치만 열도록 원복 — 현장 카드 메뉴·지도 핀 팝업 버튼 이름을 ‘📍 네이버 지도’로 바꾸고, 네이버 지도 앱으로 좌표를 먼저 연 뒤 앱이 없으면 웹 지도 검색으로 폴백(두 곳 모두 같은 동작)'},
   {ver:'V2.01',date:'2026-12-14',note:'현장 사진 표시 순서를 최신순으로 변경 — 편집 화면은 가장 최근 사진이 맨 왼쪽 첫 칸, 지도 핀 팝업은 최근 2장 중 가장 최근 사진을 왼쪽에 표시(시트 U열 저장 순서는 그대로)'},
@@ -4152,7 +4153,6 @@ function locateMe(){
     drawMyLoc();
     LMAP.setCenter(new naver.maps.LatLng(lat,lng));
     LMAP.setZoom(Math.max(LMAP.getZoom(),15),true);
-    if(MYLOC_MK&&MYLOC_MK._openPop)setTimeout(function(){MYLOC_MK._openPop()},120);
     toast('현재 위치를 지도에 핀으로 표시했습니다.');
   },function(err){
     btn.classList.remove('busy');btn.textContent='📍 내 위치';
