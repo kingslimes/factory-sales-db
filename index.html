@@ -263,6 +263,12 @@ section[hidden]{display:none!important}
 .newok.busy{opacity:.45;pointer-events:none}
 .newmini{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--muted);background:var(--panel2);border:1px solid var(--line2);border-radius:999px;padding:1px 7px;white-space:nowrap;flex-shrink:0}
 .newmini::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--danger)}
+/* 🆕 헤더 NEW 총계 배지 — 홈·관리 스코어·관리자 버튼 바로 위에 권역 카드의 .newmini 와 같은 모양·크기로 두고, 누르면 미확인 NEW 현장을 모아 본다(V2.12) */
+.acts-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-top:6px;min-width:0;flex-shrink:0}
+.acts-wrap .acts{margin-top:0}
+.newtop-btn{font-family:inherit;cursor:pointer;line-height:1.2;padding:1px 7px}
+.newtop-btn:active{background:var(--line2)}
+@media (max-width:520px){.acts-wrap{margin-top:0}}
 .xbadge{flex:0 0 auto;font-size:11.5px;font-weight:800;padding:3px 7px;border-radius:6px;background:var(--panel);color:var(--danger);border:1px solid var(--danger-line);white-space:nowrap}
 .xbadge[hidden]{display:none!important}
 .ctag{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:5px;background:var(--panel2);border:1px solid var(--line2);color:var(--muted)}
@@ -701,10 +707,13 @@ section[hidden]{display:none!important}
     <div><div class="kicker">한일시멘트 부천공장</div><h1>레미콘 영업지도</h1></div>
     <div class="when-wrap">
       <div class="when"><span id="topAt">불러오는 중</span></div>
-      <div class="acts">
-        <button class="adm homebtn-top" id="homeBtn" type="button" title="첫 화면으로">🏠 홈</button>
-        <button class="adm" id="scoreBtn" type="button">🏆 관리 스코어</button>
-        <button class="adm" id="adminBtn" type="button">⚙️ 관리자</button>
+      <div class="acts-wrap">
+        <button class="newmini newtop-btn" id="newTopBtn" type="button" title="미확인 NEW 현장 모아보기" hidden>NEW <span id="newTopN">0</span></button>
+        <div class="acts">
+          <button class="adm homebtn-top" id="homeBtn" type="button" title="첫 화면으로">🏠 홈</button>
+          <button class="adm" id="scoreBtn" type="button">🏆 관리 스코어</button>
+          <button class="adm" id="adminBtn" type="button">⚙️ 관리자</button>
+        </div>
       </div>
     </div>
   </div>
@@ -902,7 +911,7 @@ section[hidden]{display:none!important}
 
 <div class="modal" id="verModal" hidden>
   <div class="mbox vermbox" id="verBox">
-    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.11</h2>
+    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.12</h2>
     <ul class="verlist" id="verList"></ul>
     <div class="verfoot"><button class="btn acc" id="verClose" type="button">닫기</button></div>
   </div>
@@ -923,8 +932,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.11';
+var APP_VER='V2.12';
 var VER_HISTORY=[
+  {ver:'V2.12',date:'2026-12-14',note:'리스트에서 미확인 NEW 현장을 최상단으로(관심·착공임박보다 위) · 상단 헤더 3버튼(홈·관리 스코어·관리자) 위에 권역 카드와 같은 모양의 「NEW N」 배지로 미확인 NEW 총계를 표시 — 누르면 전 권역 미확인 NEW 현장을 한 리스트로 모아 보고 바로 ✓ 확인·편집'},
   {ver:'V2.11',date:'2026-12-14',note:'지도 핀 팝업 1장 현장 사진 높이 제한(105px·object-fit:cover) — 세로 사진이 팝업창을 길게 늘리는 현상 개선'},
   {ver:'V2.10',date:'2026-12-14',note:'지도 핀 팝업·리스트 카드·편집 화면에 ‘최종 확인자’(현장 담당자) 표기 반영 — 핀 팝업에 최종 확인자를 확인일 아래·비고 위에 표시 · 관심·착공임박 현장 7일 경과 시 회색 핀 전환'},
   {ver:'V2.09',date:'2026-12-14',note:'편집 중 백그라운드 데이터(getAll) 겹침 방지 및 저장 후 로컬 캐시 즉시 갱신 — 입력 중이던 값이 초기화되거나 새로고침 시 예전 값으로 돌아가는 현상 방지'},
@@ -1157,6 +1167,7 @@ function lock(msg){
   cacheClear();   /* 보안: 잠금 상태에서는 저장해 둔 현장 데이터(localStorage)도 함께 지운다 */
   viewClear();    /* 마지막에 보던 화면 기록도 지운다 — 로그아웃·만료 뒤에는 첫 화면부터 */
   DATA=null;cur=null;show('home');$('regions').textContent='';
+  syncNewTop();   /* 잠금 화면에서는 헤더 NEW 배지를 감춘다(V2.12) */
   $('lock').hidden=false;$('pwInput').value='';$('codeInput').value='';$('pwBtn').disabled=false;CHAL='';
   pendClear();setupPwClear();stopResendTick();
   lockStep(1);
@@ -1224,6 +1235,8 @@ function refreshCurSites(){
   /* 🟤 해체·철거 모아보기 — 관리제외(5분 유예가 지난) 현장은 빼고, 첫 화면 건수와 같은 셈법으로 고른다 */
   else if(cur.mode==='demolish')cur.sites=all.filter(function(x){return !isStruck(x)&&isDemolish(x)});
   else if(cur.mode==='excl')cur.sites=all.filter(function(x){return isStruck(x)});
+  /* 🆕 미확인 NEW 모아보기 — 헤더 「NEW N」 배지 총계와 똑같은 셈법으로 고른다(V2.12) */
+  else if(cur.mode==='new')cur.sites=all.filter(function(x){return !isStruck(x)&&isNew(x)});
 }
 
 /* ---------- 즉시 띄우기용 localStorage 캐시 ----------
@@ -1346,6 +1359,7 @@ function applyData(d){
   if(editingNow()){PENDING_DATA=d;return}   /* 편집 중 — 화면·DATA·캐시 그대로 두고 나중에 반영 */
   d=mergeDirtySites(d);
   DATA=d;REPS=d.reps||[];ntIndex();fillRepList();cacheSave(d);lockClose();
+  syncNewTop();   /* 화면을 다시 그리기 전에 헤더 NEW 총계부터 맞춘다(V2.12) */
   if(view==='home'){renderHome();return}
   if(view==='nt'){renderNt();return}
   if(view==='score'){renderScore();return}
@@ -1498,6 +1512,7 @@ function renderHome(){
     var parts=[];['1군현장','타사계약','준공','관급','기타','관리제외'].forEach(function(k){if(c[k])parts.push(k+' '+nf(c[k]))});
     if(parts.length)sub.appendChild(el('span',null,parts.join(' / ')));
   },openExcl);
+  syncNewTop();   /* 헤더 「NEW N」 배지도 같은 자료로 맞춘다(V2.12) */
   $('note').textContent='데이터: 구글 시트(매일 공공데이터포털 건축인허가정보 + 5개 권역 사업계획승인·관리처분인가 고시로 자동 갱신, 기타 지역은 수기 입력) · 신축·사업계획승인 표시 · '+(DATA.info[0]||'')+' · 입력값은 시트에 바로 저장되어 전 직원이 함께 봅니다.';
 }
 /* 첫 화면 맨 아래 1줄 카드 — 부천대장/인천계양 카드와 같은 모양 */
@@ -1611,6 +1626,9 @@ function openExcl(){openVirtual('excl','🚫 관리제외')}
 function openDemolish(){openVirtual('demolish','🟤 해체·철거')}
 /* ⭐🔥 관심·착공임박 모아보기 — 우선표시(관심·착공임박)가 하나라도 켜진 현장만 모은다 */
 function openPrio(){openVirtual('prio','⭐🔥 관심·착공임박')}
+/* 🆕 미확인 NEW 모아보기 — 아직 아무도 입력·확인하지 않은 현장(NEW)만 전 권역에서 모은다(V2.12) */
+function openNewSites(){openVirtual('new','🆕 미확인 NEW')}
+$('newTopBtn').onclick=function(){if(!DATA)return;openNewSites()};
 /* ---------- 화면 내비게이션(뒤로가기) ---------- */
 var NAV={v:'home',mode:'',arg:'',layer:'',pk:''};
 function pushNav(p){NAV=Object.assign({},NAV,p);try{history.pushState(NAV,'')}catch(e){}viewSaveSoon()}
@@ -1642,6 +1660,7 @@ function applyNav(st){
     else if(NAV.mode==='excl'){cur={name:'🚫 관리제외',tab:'',sgg:[],mgr:'',sites:[],mode:'excl',arg:''}}
     else if(NAV.mode==='demolish'){cur={name:'🟤 해체·철거',tab:'',sgg:[],mgr:'',sites:[],mode:'demolish',arg:''}}
     else if(NAV.mode==='prio'){cur={name:'⭐🔥 관심·착공임박',tab:'',sgg:[],mgr:'',sites:[],mode:'prio',arg:''}}
+    else if(NAV.mode==='new'){cur={name:'🆕 미확인 NEW',tab:'',sgg:[],mgr:'',sites:[],mode:'new',arg:''}}
     else{cur=DATA.regions.find(function(r){return r.tab===NAV.arg})||cur;if(cur)cur.mode='tab'}
     if(cur){renderRegion();show('region')}
     if(NAV.layer==='editor'&&NAV.pk){openEditorByPk(NAV.pk);scrollToCard(NAV.pk)}
@@ -1776,6 +1795,8 @@ function subText(){
     var cex=(cur.arg==='타사')?cur.sites.filter(function(s){return isStruck(s)&&!isExpiredExclude(s)}).length:0;
     return (cur.arg||'')+' '+nf(cur.sites.length)+'곳'+(cex?' · 관리제외 '+nf(cex):'')+(rnn?' · NEW '+rnn:'');
   }
+  /* 🆕 미확인 NEW 모아보기 — 헤더 「NEW N」 배지와 같은 숫자가 나오도록 건수만 또렷하게 */
+  if(cur.mode==='new')return '미확인 신규 현장 '+nf(newCountTop())+'곳';   /* 헤더 NEW 배지와 같은 숫자 */
   if(cur.mode==='contract'){
     var a=0,b=0;cur.sites.forEach(function(x){if(x.ct==='한일')a++;else if(x.ct==='한일+타사')b++});
     return nf(cur.sites.length)+'곳 · 한일 '+nf(a)+(b?' / 한일+타사 '+nf(b):'')+(rnn?' · NEW '+rnn:'');
@@ -1798,7 +1819,20 @@ function subText(){
   return t;
 }
 /* 카드에서 NEW 배지만 지웠을 때 목록을 다시 그리지 않고 상단 'NEW n' 숫자만 맞춘다 */
-function rSubRefresh(){$('rSub').textContent=subText()}
+function rSubRefresh(){$('rSub').textContent=subText();syncNewTop()}
+/* 🆕 헤더 「NEW N」 배지(V2.12) — 권역 카드의 'NEW n' 과 같은 셈법(6개월 지난 제외·5분 지난 관리제외 제외)으로 전 권역 미확인 NEW 총계.
+   0곳이면 배지를 숨기고, 누르면 openNewSites() 로 미확인 NEW 현장 전체를 한 리스트에 모아 본다. */
+function newCountTop(){
+  if(!DATA||!DATA.regions)return 0;
+  return allSites().filter(function(s){return !isExpiredExclude(s)&&!isStruck(s)&&isNew(s)}).length;
+}
+function syncNewTop(){
+  var b=$('newTopBtn');if(!b)return;
+  var n=newCountTop(),s=$('newTopN');
+  if(s)s.textContent=nf(n);
+  b.hidden=!n;
+  b.title='미확인 NEW 현장 '+nf(n)+'곳 — 누르면 한 번에 모아 봅니다';
+}
 function match(s){
   if(F.sg&&s.sg!==F.sg)return false;
   if(F.pr&&(!s.prio||(F.pr!=='P'&&!hasPrio(s,F.pr))))return false;   /* 'P'=⭐관심·🔥착공임박 둘 중 하나라도 */
@@ -1810,6 +1844,7 @@ function match(s){
 }
 function rank(s){
   if(isStruck(s))return 5;              /* 관리제외(5분 지난) 현장 — '관리제외' 리스트에서만 보인다 */
+  if(isNew(s))return -1;                /* 🆕 미확인 NEW 현장은 리스트 최상단 — 관심·착공임박보다도 위(V2.12) */
   if(hasPrio(s,'착공임박'))return 0;     /* ⭐관심·🔥착공임박은 리스트 맨 위로(둘 다면 착공임박 우선) */
   if(hasPrio(s,'관심'))return 1;
   if(s.gb==='사업계획승인')return 2;     /* 사업계획승인 고시 현장 */
@@ -1997,7 +2032,10 @@ function card(s){
     if(!PW){toast('접속 비밀번호를 입력해야 저장됩니다.');return}
     ok2.className='sact new busy';
     call('clearSiteNew',[tabOf(s),s.id],function(){
-      s.upd=stampEdit();markDirty(s);cacheSave(DATA);ok2.className='sact new';paint();rSubRefresh();toast('NEW 배지를 지웠습니다');
+      s.upd=stampEdit();markDirty(s);cacheSave(DATA);ok2.className='sact new';paint();rSubRefresh();
+      /* 🆕 미확인 NEW 모아보기에서 확인하면 그 현장은 목록에서 빠진다(V2.12) */
+      if(view==='region'&&cur&&cur.mode==='new')renderList();
+      toast('NEW 배지를 지웠습니다');
     },function(){
       ok2.className='sact new';toast('NEW 지우기 실패 — 다시 시도해 주세요');
     });
