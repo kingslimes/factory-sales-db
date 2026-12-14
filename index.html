@@ -930,7 +930,7 @@ var PENDING_DATA=null,DIRTY_SITES={};
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
 var APP_VER='V2.14';
 var VER_HISTORY=[
-  {ver:'V2.14',date:'2026-12-14',note:'미확인 NEW 총계 「NEW N」 배지를 「권역별 현장」 줄 오른쪽에서 제목 바로 옆으로 이동 — 권역 카드와 같은 6px 간격으로 제목에 바짝 붙이고, 새로고침은 줄 오른쪽 끝에 그대로'},
+  {ver:'V2.14',date:'2026-12-14',note:'미확인 NEW 총계 「NEW N」 배지를 「권역별 현장」 줄 오른쪽에서 제목 바로 옆으로 이동 — 권역 카드와 같은 6px 간격으로 제목에 바짝 붙이고, 새로고침은 줄 오른쪽 끝에 그대로 · 권역·모아보기 카드 및 리스트 부제의 NEW 건수에서 관급 등 관리제외 현장을 제외해 실제 목록 개수와 일치시킴(권역 카드 NEW 2 ↔ 리스트 1 불일치 수정)'},
   {ver:'V2.13',date:'2026-12-14',note:'미확인 NEW 총계 「NEW N」 배지를 상단 헤더에서 첫 화면 「권역별 현장」 줄 오른쪽(새로고침 왼쪽)으로 이동 — 헤더는 원래 2줄로 돌아가고, 배지는 권역 카드의 NEW 배지와 같은 모양·크기 그대로 누르면 전 권역 미확인 NEW 목록'},
   {ver:'V2.12',date:'2026-12-14',note:'리스트에서 미확인 NEW 현장을 최상단으로(관심·착공임박보다 위) · 상단 헤더 3버튼(홈·관리 스코어·관리자) 위에 권역 카드와 같은 모양의 「NEW N」 배지로 미확인 NEW 총계를 표시 — 누르면 전 권역 미확인 NEW 현장을 한 리스트로 모아 보고 바로 ✓ 확인·편집'},
   {ver:'V2.11',date:'2026-12-14',note:'지도 핀 팝업 1장 현장 사진 높이 제한(105px·object-fit:cover) — 세로 사진이 팝업창을 길게 늘리는 현상 개선'},
@@ -1418,7 +1418,8 @@ function renderHome(){
     var card=el('div','reg'),go=el('button','reg-go');
     go.appendChild(el('span','reg-idx num',('0'+(i+1)).slice(-2)));
     var mid=el('div'),head=el('div','reg-head');head.appendChild(el('div','reg-name',r.name));
-    var nn=r.sites.filter(function(s){return isNew(s)&&!isExpiredExclude(s)}).length;
+    /* NEW 배지는 아래 권역 리스트에 실제로 보이는 현장만 센다 — 관급·1군·준공 등 관리제외(isStruck)는 빼야 카드 숫자와 리스트 개수가 맞는다(V2.14) */
+    var nn=r.sites.filter(function(s){return isNew(s)&&!isExpiredExclude(s)&&!isStruck(s)}).length;
     if(nn)head.appendChild(el('span','newmini','NEW '+nn));
     mid.appendChild(head);
     var sub=el('div','reg-sub');sub.appendChild(el('b',null,nf(rn-exn)+'곳'));
@@ -1440,7 +1441,7 @@ function renderHome(){
   var ghh=0,gxx=0,gex=0;
   gs.forEach(function(x){if(isStruck(x)){gex++;return}if(x.ct==='한일')ghh++;else if(x.ct==='한일+타사')gxx++});
   var gsb=el('div','reg-sub');gsb.appendChild(el('b',null,nf(gs.length-gex)+'곳'));
-  var gn=gs.filter(isNew).length;
+  var gn=gs.filter(function(x){return isNew(x)&&!isStruck(x)}).length;   /* 관리제외 현장은 모아보기 리스트에 없으므로 NEW 에서도 뺀다(V2.14) */
   if(gn)ghd.appendChild(el('span','newmini','NEW '+gn));
   gm.appendChild(ghd);
   gsb.appendChild(el('span',null,'전 권역'));
@@ -1456,7 +1457,7 @@ function renderHome(){
   var mhh=0,mxx=0,mex=0;
   ms.forEach(function(x){if(isStruck(x)){mex++;return}if(x.ct==='한일')mhh++;else if(x.ct==='한일+타사')mxx++});
   var msb=el('div','reg-sub');msb.appendChild(el('b',null,nf(ms.length-mex)+'곳'));
-  var mn=ms.filter(isNew).length;
+  var mn=ms.filter(function(x){return isNew(x)&&!isStruck(x)}).length;   /* 관리제외 현장은 모아보기 리스트에 없으므로 NEW 에서도 뺀다(V2.14) */
   if(mn)mhd.appendChild(el('span','newmini','NEW '+mn));
   mm.appendChild(mhd);
   msb.appendChild(el('span',null,'전 권역'));
@@ -1782,7 +1783,10 @@ function toggleFilters(){FPANEL=!FPANEL;fbarSync()}
 $('fBtn').onclick=toggleFilters;
 /* 목록 부제 — 권역은 '신축 N곳 · 관리제외 M', 모아보기 리스트는 구성 요약 */
 function subText(){
-  var isAll=!cur.tab,rnn=cur.sites.filter(isNew).length,occ=(cur.sgg||[]).join(' · ');
+  var isAll=!cur.tab,occ=(cur.sgg||[]).join(' · ');
+  /* 부제의 NEW 건수도 리스트에 실제로 보이는 현장만 센다 — 관리제외를 함께 보여 주는 관리제외·담당·타사 목록에서만 그대로 센다(V2.14) */
+  var keepStruck=(cur.mode==='excl'||cur.mode==='owner'||(cur.mode==='ct'&&cur.arg==='타사'));
+  var rnn=cur.sites.filter(keepStruck?isNew:function(s){return isNew(s)&&!isStruck(s)}).length;
   var exn=cur.sites.filter(function(s){return isStruck(s)&&!isExpiredExclude(s)}).length;
   if(cur.mode==='excl')return nf(cur.sites.length)+'곳'+(rnn?' · NEW '+rnn:'');
   if(cur.mode==='owner')return nf(cur.sites.length)+'곳'+(exn?' · 관리제외 '+nf(exn):'')+(rnn?' · NEW '+rnn:'');
