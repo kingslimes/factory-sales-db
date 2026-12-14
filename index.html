@@ -786,14 +786,14 @@ section[hidden]{display:none!important}
       <div class="mapbox">
         <div id="map"></div>
         <div class="mapgov" id="mapGov" role="group" aria-label="지도 현장 표시 필터">
-          <button class="mapgov-btn" id="govToggleBtn" type="button" aria-pressed="false" title="관급 현장까지 모두 표시 (누르면 관급 제외)">관급 포함</button>
+          <button class="mapgov-btn on" id="govToggleBtn" type="button" aria-pressed="true" title="관리제외 현장 숨김 (누르면 관리제외 포함)">관리제외 제외</button>
         </div>
         <button class="mapgov-btn mapprio-btn" id="prioOnlyBtn" type="button" aria-pressed="false" title="관심·착공임박 현장만 표시">⭐🔥 관심·착공임박</button>
         <button class="maploc-btn" id="mapLocBtn" type="button" aria-label="현재 내 위치로 이동" title="현재 내 위치로 이동">📍 내 위치</button>
       </div>
     </div>
     <div class="mapregbar" id="mapRegBar" hidden></div>
-    <p class="note" id="mapNote">관리제외(1군현장·타사계약·준공·관급)는 검은 점으로 6개월 유지 뒤 지도·목록에서 빠집니다(시트 기록 유지). 핀을 누르면 현장 사진과 정보, 편집 버튼이 열립니다.</p>
+    <p class="note" id="mapNote">관리제외(1군현장·타사계약·준공·관급)는 기본으로 지도에서 숨기고, 위 「관리제외 포함」을 누르면 검은 점으로 보입니다(6개월 유지 뒤 지도·목록에서 빠지고 시트 기록은 남습니다). 핀을 누르면 현장 사진과 정보, 편집 버튼이 열립니다.</p>
   </section>
 
   <section id="vNt" hidden>
@@ -3772,7 +3772,7 @@ function setMapChrome(mode){
   if(!d){
     $('mapTitle').textContent='🗺️ 권역지도';
     $('legSites').hidden=false;$('legNewtown').hidden=true;
-    $('mapNote').textContent='관리제외(1군현장·타사계약·준공·관급)는 검은 점으로 6개월 유지 뒤 지도·목록에서 빠집니다(시트 기록 유지). 핀을 누르면 현장 사진과 정보, 편집 버튼이 열립니다.';
+    $('mapNote').textContent='관리제외(1군현장·타사계약·준공·관급)는 기본으로 지도에서 숨기고, 「관리제외 포함」을 누르면 검은 점으로 보입니다(6개월 유지 뒤 지도·목록에서 빠지고 시트 기록은 남습니다). 핀을 누르면 현장 사진과 정보, 편집 버튼이 열립니다.';
     renderMapRegBar();
     return;
   }
