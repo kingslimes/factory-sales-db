@@ -899,7 +899,7 @@ section[hidden]{display:none!important}
 
 <div class="modal" id="verModal" hidden>
   <div class="mbox vermbox" id="verBox">
-    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.06</h2>
+    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.07</h2>
     <ul class="verlist" id="verList"></ul>
     <div class="verfoot"><button class="btn acc" id="verClose" type="button">닫기</button></div>
   </div>
@@ -918,8 +918,9 @@ var PENDING_SAVES=0,SAVETAG_T=0,PRIVSEQ={};   /* 저장 중 카운터 · '저장
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.06';
+var APP_VER='V2.07';
 var VER_HISTORY=[
+  {ver:'V2.07',date:'2026-12-14',note:'담당자 잠금 기간 완화(7일 → 당일 1일) — 계약 완료(한일·한일+타사) 외 현장은 지정 당일에만 변경을 막고, 이틀째(다음 날)부터 다른 담당자로 바꿀 수 있음'},
   {ver:'V2.06',date:'2026-12-14',note:'권역현장 지도 상단 버튼을 「관리제외 제외 ↔ 관리제외 포함」 토글로 변경 — 기본은 관리제외 현장을 숨기고(「관리제외 제외」), 누르면 관리제외 현장까지 모두 표시(「관리제외 포함」). 목록·보관함에서 관리제외 현장을 지도로 열면 자동으로 포함 상태로 바뀝니다. 신도시(부천대장·인천계양) 지도는 기존 「관급 포함/제외」 그대로'},
   {ver:'V2.05',date:'2026-12-14',note:'사진 첨부 문구 정리 및 현장 담당자(확인자) 라벨 변경 — 편집 화면 사진 버튼을 ‘📷 사진 첨부’로, 안내 문구를 ‘사진을 첨부하면 긴 변 1024px·JPEG로 줄여 저장합니다 …’로 다듬고, 담당자 라벨을 ‘현장 담당자(확인자)’로 바꿈(저장·잠금·인수인계 동작은 그대로) · 사진 첨부 시 느낌표(!) 표시 추가 — 사진이 1장 이상 있으면 담당·확인 핀(!·빨강)으로 표시'}, 
   {ver:'V2.04',date:'2026-12-14',note:'📍 내 위치 버튼 클릭 시 자동 팝업창 제거 — 파란 내 위치 핀 표시와 지도 이동/줌은 그대로 두고, ‘현재 내 위치 · 지금 이 자리입니다’ 창은 핀을 눌렀을 때만 뜬다'},
@@ -2056,7 +2057,7 @@ function editor(s,paint){
     sel.value=v;
     sel.onchange=function(){save(field,sel.value)};
     if(field==='owner'){
-      /* 잠겨 있으면 select 를 잠그고 왜 잠겼는지(계약 완료 / 지정 후 7일)를 그 아래 적는다 */
+      /* 잠겨 있으면 select 를 잠그고 왜 잠겼는지(계약 완료 / 지정 당일)를 그 아래 적는다 */
       ownerSel=sel;ownerNote=el('div','locknote','');
       syncOwnerLock();
       var box=el('div');box.appendChild(sel);box.appendChild(ownerNote);
@@ -2736,15 +2737,16 @@ $('adRepsSave').onclick=function(){
 
 
 /* ---------- 담당자 잠금 ----------
-   계약 완료 현장(계약구분 '한일'·'한일+타사')은 담당자가 한 번 정해지면 7일이 지나도 바꿀 수 없다.
-   그 밖(미정·빈값 등)은 예전처럼 담당자 지정 후 7일간만 잠근다(마지막 확인·수정일 기준).
+   계약 완료 현장(계약구분 '한일'·'한일+타사')은 담당자가 한 번 정해지면 기간과 상관없이 바꿀 수 없다.
+   그 밖(미정·빈값 등)은 담당자 지정 당일 하루만 잠그고, 이틀째(다음 날)부터 변경할 수 있다.
+   (V2.07 — 예전 '지정 후 7일 잠금'을 당일 하루로 완화. 마지막 확인·수정일 기준.)
    담당자가 비어 있으면 최초 1회 지정은 언제나 허용한다. */
 function ownerLockReason(s){
   if(!s||!s.owner)return '';
   if(s.ct==='한일'||s.ct==='한일+타사')return '계약 완료 현장('+s.ct+')은 담당자를 변경할 수 없습니다.';
   var d=ymd(s.chk)||ymd(s.upd);
   if(!d)return '';
-  if(diffDays(d)<=7)return '담당자 지정 후 7일간은 변경할 수 없습니다. (마지막 확인·수정일 기준)';
+  if(diffDays(d)<1)return '담당자 지정 당일에는 변경할 수 없습니다. (내일부터 변경 가능)';
   return '';
 }
 function ownerLocked(s){return !!ownerLockReason(s)}
