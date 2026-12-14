@@ -267,6 +267,7 @@ section[hidden]{display:none!important}
 .acts-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-top:6px;min-width:0;flex-shrink:0}
 .acts-wrap .acts{margin-top:0}
 .newtop-btn{font-family:inherit;cursor:pointer;line-height:1.2;padding:1px 7px}
+#newTopBtn[hidden]{display:none}   /* .newmini 의 display:inline-flex 가 [hidden] 을 이기지 않게 — NEW 0 이면 감춘다 */
 .newtop-btn:active{background:var(--line2)}
 @media (max-width:520px){.acts-wrap{margin-top:0}}
 .xbadge{flex:0 0 auto;font-size:11.5px;font-weight:800;padding:3px 7px;border-radius:6px;background:var(--panel);color:var(--danger);border:1px solid var(--danger-line);white-space:nowrap}
