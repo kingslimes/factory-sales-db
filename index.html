@@ -391,6 +391,27 @@ section[hidden]{display:none!important}
 .ph-add input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .ph-add.busy{opacity:.6;pointer-events:none}
 .ph-note{font-size:12px;color:var(--dim);margin-top:7px;line-height:1.5}
+/* ---------- 🔒 사진 개인정보 가리기 (V2.15) ---------- */
+.pm{position:fixed;inset:0;z-index:2100;background:rgba(8,10,13,.82);display:flex;align-items:center;justify-content:center;padding:8px}
+.pm[hidden]{display:none!important}
+.pm-box{display:flex;flex-direction:column;width:100%;max-width:520px;max-height:calc(100dvh - 16px);max-height:calc(100vh - 16px);background:var(--panel);border-radius:var(--r-lg);box-shadow:0 10px 40px rgba(0,0,0,.45);overflow:hidden}
+.pm-head{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line2);background:var(--panel)}
+.pm-title{flex:1;min-width:0;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.pm-x{flex:0 0 auto;width:34px;height:34px;border-radius:999px;background:var(--panel2);color:var(--muted);font-size:14px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center}
+.pm-stat{padding:8px 13px;font-size:12px;line-height:1.45;color:var(--muted);background:var(--panel2);border-bottom:1px solid var(--line2);word-break:keep-all}
+.pm-stat.ok{color:var(--ok);font-weight:800}
+.pm-stat.warn{color:var(--warn);font-weight:800}
+.pm-stage{display:flex;align-items:center;justify-content:center;background:#0b0d10;padding:6px;overflow:hidden}
+#pmCanvas{display:block;max-width:100%;max-height:min(56vh,460px);border-radius:6px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pm-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--line2);background:var(--panel)}
+.pm-lbl{font-size:12px;font-weight:700;color:var(--dim)}
+.pm-sz{display:flex;flex:1 1 130px;gap:4px;min-width:0}
+.pm-sz button{flex:1;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);font-size:12.5px;font-weight:700;padding:0 4px}
+.pm-sz button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.pm-tool{flex:0 0 auto;min-height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);font-size:12.5px;font-weight:700;white-space:nowrap}
+.pm-tool[disabled]{opacity:.42}
+.pm-foot{display:flex;gap:8px;padding:10px 12px 13px;border-top:1px solid var(--line2);background:var(--panel)}
+.pm-foot .btn{flex:1;min-height:46px;font-size:14.5px;font-weight:800}
 .lightbox{position:fixed;inset:0;z-index:2000;background:rgba(8,10,13,.9);display:flex;align-items:center;justify-content:center;padding:14px}
 .lightbox[hidden]{display:none!important}
 .lightbox img{max-width:100%;max-height:88vh;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.55)}
@@ -905,6 +926,29 @@ section[hidden]{display:none!important}
 <div class="savetag" id="saveTag" hidden></div>
 <div class="lightbox" id="lightbox" hidden><button class="lb-x" id="lbClose" type="button">닫기 ✕</button><img id="lbImg" alt="현장 사진"></div>
 
+<!-- 🔒 사진 개인정보 가리기 — 업로드 전 이 브라우저 안에서만 얼굴·번호판을 가린다(V2.15) -->
+<div class="pm" id="pmModal" hidden>
+  <div class="pm-box" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="pm-head">
+      <div class="pm-title" id="pmTitle">🔒 사진 개인정보 가리기</div>
+      <button class="pm-x" id="pmClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="pm-stat" id="pmStat">사진 준비 중…</div>
+    <div class="pm-stage"><canvas id="pmCanvas" width="1" height="1"></canvas></div>
+    <div class="pm-tools">
+      <span class="pm-lbl">브러시</span>
+      <div class="pm-sz" id="pmSz"><button type="button" data-r="18">작게</button><button type="button" data-r="30" class="on">보통</button><button type="button" data-r="46">크게</button></div>
+      <button class="pm-tool" id="pmUndo" type="button" disabled>↩ 되돌리기</button>
+      <button class="pm-tool" id="pmReset" type="button">⟲ 원본</button>
+      <button class="pm-tool" id="pmRetry" type="button">🔍 얼굴 다시 찾기</button>
+    </div>
+    <div class="pm-foot">
+      <button class="btn" id="pmCancel" type="button">취소</button>
+      <button class="btn acc" id="pmDone" type="button">모자이크 완료 · 첨부</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="verModal" hidden>
   <div class="mbox vermbox" id="verBox">
     <h2 id="verTitle">🥚 레미콘 영업지도 · V2.12</h2>
@@ -928,8 +972,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.14';
+var APP_VER='V2.15';
 var VER_HISTORY=[
+  {ver:'V2.15',date:'2026-12-15',note:'현장 사진 첨부 전 「🔒 사진 개인정보 가리기」 화면 추가 — 사진을 고르면 업로드 전에 긴 변 1024px 캔버스를 띄우고, 휴대폰 브라우저 안에서만 얼굴을 자동 감지해 모자이크(원본 사진은 서버로 전송하지 않음) · 번호판 등은 손가락 브러시(작게·보통·크게)로 문질러 가림 · 되돌리기·원본 복원·얼굴 다시 찾기 · 자동 인식이 안 되면 수동 브러시로 바로 전환'},
   {ver:'V2.14',date:'2026-12-14',note:'미확인 NEW 총계 「NEW N」 배지를 「권역별 현장」 줄 오른쪽에서 제목 바로 옆으로 이동 — 권역 카드와 같은 6px 간격으로 제목에 바짝 붙이고, 새로고침은 줄 오른쪽 끝에 그대로 · 권역·모아보기 카드 및 리스트 부제의 NEW 건수에서 관급 등 관리제외 현장을 제외해 실제 목록 개수와 일치시킴(권역 카드 NEW 2 ↔ 리스트 1 불일치 수정)'},
   {ver:'V2.13',date:'2026-12-14',note:'미확인 NEW 총계 「NEW N」 배지를 상단 헤더에서 첫 화면 「권역별 현장」 줄 오른쪽(새로고침 왼쪽)으로 이동 — 헤더는 원래 2줄로 돌아가고, 배지는 권역 카드의 NEW 배지와 같은 모양·크기 그대로 누르면 전 권역 미확인 NEW 목록'},
   {ver:'V2.12',date:'2026-12-14',note:'리스트에서 미확인 NEW 현장을 최상단으로(관심·착공임박보다 위) · 상단 헤더 3버튼(홈·관리 스코어·관리자) 위에 권역 카드와 같은 모양의 「NEW N」 배지로 미확인 NEW 총계를 표시 — 누르면 전 권역 미확인 NEW 현장을 한 리스트로 모아 보고 바로 ✓ 확인·편집'},
@@ -1159,6 +1204,206 @@ function shrinkPhoto(file,ok,bad){
   im.onerror=function(){URL.revokeObjectURL(u);bad(new Error('decode'))};
   im.src=u;
 }
+/* ---------- 🔒 사진 개인정보 가리기 (V2.15) ----------
+   사진을 고르면 곧바로 올리지 않고, 긴 변 1024px로 줄인 캔버스를 이 창에 띄운다.
+   얼굴은 브라우저 안에서만 도는 모델(CDN face-api TinyFaceDetector)로 찾아 모자이크하고,
+   번호판처럼 모델이 모르는 것은 손가락·마우스로 문질러 가린다. 원본 사진은 어디로도 나가지 않고
+   「모자이크 완료 · 첨부」를 눌렀을 때 가려진 JPEG 한 장만 업로드된다.
+   모델을 못 받아오거나 감지가 늦으면 아무것도 막지 않고 수동 브러시로 넘어간다. */
+var FACE_LIB_URL='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js';
+var FACE_MODEL_URL='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
+var PM={cv:null,cx:null,w:0,h:0,orig:null,undo:[],radius:30,busy:false,seq:0,onDone:null,onCancel:null,lx:null,ly:null,down:false};
+var PM_SCRATCH=null,PM_MODEL_P=null;
+function pmStat(txt,cls){var e=$('pmStat');if(!e)return;e.className='pm-stat'+(cls?' '+cls:'');e.textContent=txt}
+function pmTools(){
+  var u=$('pmUndo'),r=$('pmRetry');
+  if(u)u.disabled=!PM.undo.length;
+  if(r){r.disabled=PM.busy;r.textContent=PM.busy?'🔍 찾는 중…':'🔍 얼굴 다시 찾기'}
+}
+/* 모자이크 한 덩어리를 그리는 데 쓰는 작은 캔버스 — 매번 만들지 않고 크기만 맞춰 재사용한다 */
+function pmScratch(sw,sh){
+  if(!PM_SCRATCH)PM_SCRATCH=document.createElement('canvas');
+  if(PM_SCRATCH.width!==sw)PM_SCRATCH.width=sw;
+  if(PM_SCRATCH.height!==sh)PM_SCRATCH.height=sh;
+  var sc=PM_SCRATCH.getContext('2d');
+  sc.imageSmoothingEnabled=true;sc.clearRect(0,0,sw,sh);
+  return sc;
+}
+/* 브러시 한 번 — 문지른 자리의 픽셀을 k픽셀 블록으로 뭉갠다(원형으로 잘라 그린다) */
+function pmStamp(x,y){
+  if(!PM.cv||!PM.cx)return;
+  var r=PM.radius,k=Math.max(6,Math.round(r/2.2));
+  var x0=Math.max(0,Math.floor(x-r)),y0=Math.max(0,Math.floor(y-r));
+  var x1=Math.min(PM.w,Math.ceil(x+r)),y1=Math.min(PM.h,Math.ceil(y+r));
+  var rw=x1-x0,rh=y1-y0;if(rw<2||rh<2)return;
+  var sw=Math.max(1,Math.round(rw/k)),sh=Math.max(1,Math.round(rh/k));
+  var sc=pmScratch(sw,sh);
+  sc.drawImage(PM.cv,x0,y0,rw,rh,0,0,sw,sh);          /* 줄여서 평균색 덩어리로 */
+  PM.cx.save();
+  PM.cx.beginPath();PM.cx.arc(x,y,r,0,Math.PI*2);PM.cx.clip();
+  PM.cx.imageSmoothingEnabled=false;
+  PM.cx.drawImage(PM_SCRATCH,0,0,sw,sh,x0,y0,sw*k,sh*k);   /* 블록으로 되살림 */
+  PM.cx.restore();
+  PM.cx.imageSmoothingEnabled=true;
+}
+/* 얼굴 상자 하나 — 여백을 조금 두고 통째로 뭉갠다 */
+function pmFaceMosaic(b){
+  if(!PM.cv||!PM.cx||!b)return;
+  var bx=Math.floor(b.x-b.width*0.16),by=Math.floor(b.y-b.height*0.2);
+  var bxx=Math.ceil(b.x+b.width*1.16),byy=Math.ceil(b.y+b.height*1.2);
+  var x0=Math.max(0,bx),y0=Math.max(0,by),x1=Math.min(PM.w,bxx),y1=Math.min(PM.h,byy);
+  var rw=x1-x0,rh=y1-y0;if(rw<4||rh<4)return;
+  var k=Math.max(6,Math.round(Math.min(rw,rh)/5));
+  var sw=Math.max(1,Math.round(rw/k)),sh=Math.max(1,Math.round(rh/k));
+  var sc=pmScratch(sw,sh);
+  sc.drawImage(PM.cv,x0,y0,rw,rh,0,0,sw,sh);
+  PM.cx.imageSmoothingEnabled=false;
+  PM.cx.drawImage(PM_SCRATCH,0,0,sw,sh,x0,y0,sw*k,sh*k);
+  PM.cx.imageSmoothingEnabled=true;
+}
+function pmWithTimeout(p,ms,what){
+  return new Promise(function(res,rej){
+    var t=setTimeout(function(){rej(new Error('timeout'))},ms);
+    p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)});
+  });
+}
+function pmLoadLib(url,ms){
+  return new Promise(function(res,rej){
+    var s=document.createElement('script'),t=setTimeout(function(){rej(new Error('timeout'))},ms);
+    s.src=url;s.async=true;s.setAttribute('crossorigin','anonymous');
+    s.onload=function(){clearTimeout(t);res()};
+    s.onerror=function(){clearTimeout(t);rej(new Error('load'))};
+    document.head.appendChild(s);
+  });
+}
+/* 모델은 한 번만 받아 두고 다음 사진부터 재사용한다(실패하면 다시 시도할 수 있게 비운다) */
+function pmModel(){
+  if(PM_MODEL_P)return PM_MODEL_P;
+  PM_MODEL_P=pmLoadLib(FACE_LIB_URL,9000).then(function(){
+    var fa=window.faceapi;
+    if(!fa||!fa.nets||!fa.nets.tinyFaceDetector)throw new Error('nofaceapi');
+    return fa.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL).then(function(){return fa});
+  });
+  return PM_MODEL_P;
+}
+function pmAutoDetect(){
+  if(!PM.cv||PM.busy)return;
+  PM.busy=true;var seq=++PM.seq;
+  pmStat('얼굴 인식 중… (사진은 이 기기 안에서만 처리됩니다)','');
+  pmTools();
+  pmWithTimeout(pmModel().then(function(fa){
+    return fa.detectAllFaces(PM.cv,new fa.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.28}));
+  }),15000).then(function(dets){
+    if(seq!==PM.seq)return;
+    PM.busy=false;
+    dets=(dets||[]).filter(function(d){return d&&d.box&&d.box.width>2&&d.box.height>2});
+    if(!dets.length){pmStat('감지된 얼굴 없음 · 번호판 등 필요한 곳을 문질러 가려주세요','');pmTools();return}
+    PM.undo.push(PM.cx.getImageData(0,0,PM.w,PM.h));
+    if(PM.undo.length>5)PM.undo.shift();
+    dets.forEach(function(d){pmFaceMosaic(d.box)});
+    pmStat('얼굴 '+dets.length+'곳 자동 모자이크 완료 · 번호판 등은 손가락으로 문질러 가려주세요','ok');
+    pmTools();
+  },function(){
+    if(seq!==PM.seq)return;
+    PM.busy=false;PM_MODEL_P=null;     /* 다음 사진에서 다시 받아 본다 */
+    pmStat('자동 인식 생략 · 필요한 곳을 직접 문질러 가려주세요','warn');
+    pmTools();
+  });
+}
+function pmSetSize(r){
+  PM.radius=r;
+  var box=$('pmSz');if(box)[].forEach.call(box.children,function(b){b.classList.toggle('on',+b.getAttribute('data-r')===r)});
+}
+function pmUndoStep(){
+  if(!PM.undo.length)return;
+  PM.cx.putImageData(PM.undo.pop(),0,0);pmTools();
+}
+function pmReset(){
+  if(!PM.cv)return;
+  PM.cx.putImageData(PM.orig,0,0);PM.undo.length=0;pmTools();
+  pmStat('원본으로 되돌렸습니다 · 필요한 곳을 문질러 가려주세요','');
+}
+function pmDone(){
+  if(!PM.cv)return;
+  var data=PM.cv.toDataURL('image/jpeg',0.78),w=PM.w,h=PM.h,cb=PM.onDone;
+  pmClose(true);
+  if(cb)cb(data,w,h);
+}
+function pmClose(keep){
+  var m=$('pmModal'),cb=PM.onCancel,cv=$('pmCanvas');
+  ++PM.seq;PM.busy=false;PM.down=false;PM.lx=null;PM.ly=null;
+  PM.cv=null;PM.cx=null;PM.orig=null;PM.undo.length=0;
+  PM.onDone=null;PM.onCancel=null;
+  if(cv){cv.width=1;cv.height=1}
+  if(m)m.hidden=true;
+  if(!keep&&cb)cb();
+}
+function pmOpen(file,done,cancel){
+  var m=$('pmModal'),cv=$('pmCanvas');
+  if(!m||!cv){if(cancel)cancel();return}
+  PM.onDone=done;PM.onCancel=cancel;PM.undo.length=0;
+  m.hidden=false;pmStat('사진 준비 중…','');pmTools();
+  var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){
+    try{
+      var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,sc=Math.min(1,1024/Math.max(w,h));
+      var cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
+      cv.width=cw;cv.height=ch;
+      var cx=cv.getContext('2d');
+      cx.fillStyle='#fff';cx.fillRect(0,0,cw,ch);cx.drawImage(im,0,0,cw,ch);
+      PM.cv=cv;PM.cx=cx;PM.w=cw;PM.h=ch;
+      PM.orig=cx.getImageData(0,0,cw,ch);
+      URL.revokeObjectURL(u);
+      pmSetSize(PM.radius);
+      pmAutoDetect();
+    }catch(e){URL.revokeObjectURL(u);pmClose(true);if(cancel)cancel();toast('이 사진을 읽지 못했습니다. JPEG 사진으로 다시 시도해 주세요.')}
+  };
+  im.onerror=function(){URL.revokeObjectURL(u);pmClose(true);if(cancel)cancel();toast('이 사진을 읽지 못했습니다. JPEG 사진으로 다시 시도해 주세요.')};
+  im.src=u;
+}
+/* 캔버스 위 손가락·마우스 — 누른 채 문지른 궤적을 따라 모자이크를 찍는다 */
+(function pmBind(){
+  var cv=$('pmCanvas');if(!cv)return;
+  function pt(ev){
+    var r=cv.getBoundingClientRect();
+    return [(ev.clientX-r.left)*(cv.width/Math.max(1,r.width)),(ev.clientY-r.top)*(cv.height/Math.max(1,r.height))];
+  }
+  function snap(){
+    PM.undo.push(PM.cx.getImageData(0,0,PM.w,PM.h));
+    if(PM.undo.length>5)PM.undo.shift();
+    pmTools();
+  }
+  cv.addEventListener('pointerdown',function(ev){
+    if(!PM.cv||!PM.cx)return;
+    ev.preventDefault();PM.down=true;
+    try{cv.setPointerCapture(ev.pointerId)}catch(e){}
+    snap();
+    var p=pt(ev);PM.lx=p[0];PM.ly=p[1];pmStamp(p[0],p[1]);
+  },{passive:false});
+  cv.addEventListener('pointermove',function(ev){
+    if(!PM.down||!PM.cv)return;
+    ev.preventDefault();
+    var p=pt(ev);
+    if(PM.lx===null){PM.lx=p[0];PM.ly=p[1];pmStamp(p[0],p[1]);return}
+    var dx=p[0]-PM.lx,dy=p[1]-PM.ly,d=Math.sqrt(dx*dx+dy*dy),step=Math.max(3,PM.radius*0.42);
+    if(d>0){var n=Math.min(120,Math.ceil(d/step));for(var i=1;i<=n;i++)pmStamp(PM.lx+dx*i/n,PM.ly+dy*i/n)}
+    PM.lx=p[0];PM.ly=p[1];
+  },{passive:false});
+  function end(){PM.down=false;PM.lx=null;PM.ly=null}
+  cv.addEventListener('pointerup',end);
+  cv.addEventListener('pointercancel',end);
+  cv.addEventListener('contextmenu',function(ev){ev.preventDefault()});
+})();
+$('pmClose').onclick=function(){pmClose(false)};
+$('pmCancel').onclick=function(){pmClose(false)};
+$('pmDone').onclick=pmDone;
+$('pmUndo').onclick=pmUndoStep;
+$('pmReset').onclick=pmReset;
+$('pmRetry').onclick=function(){pmAutoDetect()};
+$('pmSz').onclick=function(ev){
+  var t=ev.target;while(t&&t!==this&&!(t.getAttribute&&t.getAttribute('data-r')))t=t.parentNode;
+  if(t&&t.getAttribute&&t.getAttribute('data-r'))pmSetSize(+t.getAttribute('data-r'));
+};
 /* 잠금 화면으로 돌아간다(30일이 지났거나 토큰이 서버에서 사라졌을 때) */
 function lock(msg){
   tokClear();     /* 30일 토큰과 옛 공용 비밀번호를 함께 지운다 */
@@ -2302,7 +2547,7 @@ function editor(s,paint){
   var phAdd=el('label','ph-add','📷 사진 첨부');
   var phFile=el('input');phFile.type='file';phFile.accept='image/*';
   phAdd.appendChild(phFile);phRow.appendChild(phAdd);
-  phRow.appendChild(el('div','ph-note','사진을 첨부하면 긴 변 1024px·JPEG로 줄여 저장합니다. 최대 '+PHOTO_MAX+'장까지 저장되며, 넘으면 가장 오래된 사진부터 목록에서 바뀝니다. 사진 파일은 구글 드라이브 「개인현장_사진」 폴더에 남습니다.'));
+  phRow.appendChild(el('div','ph-note','사진을 고르면 먼저 🔒 가리기 화면이 열립니다 — 얼굴은 자동으로, 번호판 등은 손가락으로 문질러 가린 뒤 첨부하세요. 사진은 긴 변 1024px·JPEG로 줄여 저장하며 최대 '+PHOTO_MAX+'장까지 저장되고, 넘으면 가장 오래된 사진부터 목록에서 바뀝니다. 사진 파일은 구글 드라이브 「개인현장_사진」 폴더에 남습니다.'));
   ed.appendChild(phRow);
   var replaceOld=false;   /* 이번에 올린 사진이 12장을 넘겨 오래된 사진을 교체했는지 */
   function syncPhotos(){
@@ -2325,33 +2570,38 @@ function editor(s,paint){
       s.photos=(res&&res.photos)||[];s.upd=stampEdit();markDirty(s);cacheSave(DATA);syncPhotos();paint();stt.textContent='사진을 목록에서 지웠습니다';
     },function(){btn.disabled=false;stt.className='state err';stt.textContent='사진을 지우지 못했습니다 — 다시 시도해 주세요'});
   }
+  /* 고른 사진은 바로 올리지 않고 🔒 가리기 화면을 먼저 연다 — 가려진 JPEG만 업로드된다(V2.15) */
+  function uploadShrunkPhoto(data,w,h,fname){
+    var b64=String(data).split(',')[1]||'';
+    stt.className='state';stt.textContent='사진 올리는 중… ('+w+'×'+h+'px)';
+    var nm=(fname||'현장사진').replace(/\.[A-Za-z0-9]+$/,'').slice(-60)+'.jpg';
+    call('uploadSitePhoto',[tabOf(s),s.id,b64,'image/jpeg',nm],function(res){
+      phAdd.classList.remove('busy');phFile.value='';
+      if(res&&res.photos)s.photos=res.photos;
+      else if(res&&res.url)s.photos=(s.photos||[]).concat([res.url]);
+      s.upd=stampEdit();markDirty(s);cacheSave(DATA);syncPhotos();paint();
+      stt.className='state';
+      stt.textContent=(res&&res.warning)?('사진 저장됨 · '+res.warning):(replaceOld?'사진 저장됨 · 가장 오래된 사진 1장이 목록에서 빠졌습니다':'사진을 시트에 저장했습니다');
+      toast('현장 사진 저장'+(res&&res.warning?' (공유 설정 확인 필요)':''));
+    },function(m){
+      phAdd.classList.remove('busy');phFile.value='';
+      stt.className='state err';stt.textContent='사진을 올리지 못했습니다'+(m?' — '+m:' — 다시 시도해 주세요');
+    });
+  }
   phFile.onchange=function(){
     var f=phFile.files&&phFile.files[0];if(!f)return;
     if(f.size>25*1024*1024){toast('사진이 너무 큽니다 (25MB 이하)');phFile.value='';return}
     /* 이미 최대 장수면 먼저 알리고 동의를 받는다 — 확인하면 서버가 가장 오래된 사진을 목록에서 빼고 새 사진을 맨 뒤에 넣는다 */
     replaceOld=(s.photos||[]).length>=PHOTO_MAX;
     if(replaceOld&&!confirm('현장 사진은 최대 '+PHOTO_MAX+'장까지 저장됩니다.\n새 사진을 올리면 가장 오래된 사진이 목록에서 지워집니다. 계속할까요?')){phFile.value='';return}
-    stt.className='state';stt.textContent='사진 줄이는 중…';
+    phFile.value='';   /* 같은 사진을 다시 고를 수 있게 미리 비운다 */
     phAdd.classList.add('busy');
-    shrinkPhoto(f,function(data,w,h){
-      var b64=String(data).split(',')[1]||'';
-      stt.textContent='사진 올리는 중… ('+w+'×'+h+'px)';
-      var nm=(f.name||'현장사진').replace(/\.[A-Za-z0-9]+$/,'').slice(-60)+'.jpg';
-      call('uploadSitePhoto',[tabOf(s),s.id,b64,'image/jpeg',nm],function(res){
-        phAdd.classList.remove('busy');phFile.value='';
-        if(res&&res.photos)s.photos=res.photos;
-        else if(res&&res.url)s.photos=(s.photos||[]).concat([res.url]);
-        s.upd=stampEdit();markDirty(s);cacheSave(DATA);syncPhotos();paint();
-        stt.className='state';
-        stt.textContent=(res&&res.warning)?('사진 저장됨 · '+res.warning):(replaceOld?'사진 저장됨 · 가장 오래된 사진 1장이 목록에서 빠졌습니다':'사진을 시트에 저장했습니다');
-        toast('현장 사진 저장'+(res&&res.warning?' (공유 설정 확인 필요)':''));
-      },function(m){
-        phAdd.classList.remove('busy');phFile.value='';
-        stt.className='state err';stt.textContent='사진을 올리지 못했습니다'+(m?' — '+m:' — 다시 시도해 주세요');
-      });
+    stt.className='state';stt.textContent='사진 가리는 중…';
+    pmOpen(f,function(data,w,h){
+      uploadShrunkPhoto(data,w,h,f.name);
     },function(){
-      phAdd.classList.remove('busy');phFile.value='';
-      stt.className='state err';stt.textContent='이 사진을 읽지 못했습니다. JPEG 사진으로 다시 시도해 주세요.';
+      phAdd.classList.remove('busy');
+      stt.className='state';stt.textContent='사진 첨부를 취소했습니다';
     });
   };
   syncPhotos();
