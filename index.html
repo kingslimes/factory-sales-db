@@ -134,8 +134,8 @@ section[hidden]{display:none!important}
 .sec-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 8px;padding-bottom:6px;border-bottom:1px solid var(--line2)}
 .sec-hd h2{font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
 .sec-hd .sd{font-size:11.5px;color:var(--muted)}
-.sec-hd #reload{font-size:12.5px;color:var(--accent);font-weight:800;padding:4px 6px;margin:-4px 0}   /* 섹션 헤더 버튼 규칙은 새로고침에만 — 옆의 NEW 배지(.newmini)가 덮이지 않게(V2.13) */
-.sec-hd-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.sec-hd #reload{font-size:12.5px;color:var(--accent);font-weight:800;padding:4px 6px;margin:-4px 0}   /* 섹션 헤더 버튼 규칙은 새로고침에만 — NEW 배지(.newmini)가 덮이지 않게(V2.13, V2.14 제목 옆 이동 후에도) */
+.sec-hd-left{display:flex;align-items:center;gap:6px;min-width:0}   /* 「권역별 현장」 제목 + NEW 배지 — 권역 카드 .reg-head 와 같은 6px 간격(V2.14) */
 .regions{display:grid;gap:8px}
 .reg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
 .reg-go{flex:1;min-width:0;display:grid;grid-template-columns:30px 1fr;align-items:center;gap:10px;padding:12px 10px 12px 12px;text-align:left}
@@ -264,7 +264,7 @@ section[hidden]{display:none!important}
 .newok.busy{opacity:.45;pointer-events:none}
 .newmini{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--muted);background:var(--panel2);border:1px solid var(--line2);border-radius:999px;padding:1px 7px;white-space:nowrap;flex-shrink:0}
 .newmini::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--danger)}
-/* 🆕 NEW 총계 배지 — 홈 「권역별 현장」 줄 오른쪽(새로고침 왼쪽)에 권역 카드의 .newmini 와 같은 모양·크기로 두고, 누르면 미확인 NEW 현장을 모아 본다(V2.13, V2.12 헤더 자리에서 이동) */
+/* 🆕 NEW 총계 배지 — 첫 화면 「권역별 현장」 제목 바로 옆(6px)에 권역 카드의 .newmini 와 같은 모양·크기로 두고, 누르면 미확인 NEW 현장을 모아 본다(V2.14, V2.13 줄 오른쪽 → 제목 옆) */
 .newtop-btn{font-family:inherit;cursor:pointer;line-height:1.2;padding:1px 7px}
 #newTopBtn[hidden]{display:none}   /* .newmini 의 display:inline-flex 가 [hidden] 을 이기지 않게 — NEW 0 이면 감춘다 */
 .newtop-btn:active{background:var(--line2)}
@@ -723,7 +723,7 @@ section[hidden]{display:none!important}
     <div class="regions" id="prioTop" style="margin-top:10px"></div>
     <div class="search"><input id="q" type="search" placeholder="현장명·주소·시공사·비고 검색 (전 권역)" autocomplete="off"></div>
     <div class="sec">
-      <div class="sec-hd"><h2>권역별 현장</h2><div class="sec-hd-right"><button class="newmini newtop-btn" id="newTopBtn" type="button" title="미확인 NEW 현장 모아보기" hidden>NEW <span id="newTopN">0</span></button><button id="reload">새로고침</button></div></div>
+      <div class="sec-hd"><div class="sec-hd-left"><h2>권역별 현장</h2><button class="newmini newtop-btn" id="newTopBtn" type="button" title="미확인 NEW 현장 모아보기" hidden>NEW <span id="newTopN">0</span></button></div><button id="reload">새로고침</button></div>
       <div class="regions" id="regions"><div class="loading">시트를 읽는 중…</div></div>
     </div>
     <div class="sec">
@@ -928,8 +928,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.13';
+var APP_VER='V2.14';
 var VER_HISTORY=[
+  {ver:'V2.14',date:'2026-12-14',note:'미확인 NEW 총계 「NEW N」 배지를 「권역별 현장」 줄 오른쪽에서 제목 바로 옆으로 이동 — 권역 카드와 같은 6px 간격으로 제목에 바짝 붙이고, 새로고침은 줄 오른쪽 끝에 그대로'},
   {ver:'V2.13',date:'2026-12-14',note:'미확인 NEW 총계 「NEW N」 배지를 상단 헤더에서 첫 화면 「권역별 현장」 줄 오른쪽(새로고침 왼쪽)으로 이동 — 헤더는 원래 2줄로 돌아가고, 배지는 권역 카드의 NEW 배지와 같은 모양·크기 그대로 누르면 전 권역 미확인 NEW 목록'},
   {ver:'V2.12',date:'2026-12-14',note:'리스트에서 미확인 NEW 현장을 최상단으로(관심·착공임박보다 위) · 상단 헤더 3버튼(홈·관리 스코어·관리자) 위에 권역 카드와 같은 모양의 「NEW N」 배지로 미확인 NEW 총계를 표시 — 누르면 전 권역 미확인 NEW 현장을 한 리스트로 모아 보고 바로 ✓ 확인·편집'},
   {ver:'V2.11',date:'2026-12-14',note:'지도 핀 팝업 1장 현장 사진 높이 제한(105px·object-fit:cover) — 세로 사진이 팝업창을 길게 늘리는 현상 개선'},
@@ -1164,7 +1165,7 @@ function lock(msg){
   cacheClear();   /* 보안: 잠금 상태에서는 저장해 둔 현장 데이터(localStorage)도 함께 지운다 */
   viewClear();    /* 마지막에 보던 화면 기록도 지운다 — 로그아웃·만료 뒤에는 첫 화면부터 */
   DATA=null;cur=null;show('home');$('regions').textContent='';
-  syncNewTop();   /* 잠금 화면에서는 NEW 배지를 감춘다(V2.13: 자리는 「권역별 현장」 줄) */
+  syncNewTop();   /* 잠금 화면에서는 NEW 배지를 감춘다(V2.14: 자리는 「권역별 현장」 제목 옆) */
   $('lock').hidden=false;$('pwInput').value='';$('codeInput').value='';$('pwBtn').disabled=false;CHAL='';
   pendClear();setupPwClear();stopResendTick();
   lockStep(1);
@@ -1356,7 +1357,7 @@ function applyData(d){
   if(editingNow()){PENDING_DATA=d;return}   /* 편집 중 — 화면·DATA·캐시 그대로 두고 나중에 반영 */
   d=mergeDirtySites(d);
   DATA=d;REPS=d.reps||[];ntIndex();fillRepList();cacheSave(d);lockClose();
-  syncNewTop();   /* 화면을 다시 그리기 전에 NEW 총계부터 맞춘다(V2.13: 「권역별 현장」 줄) */
+  syncNewTop();   /* 화면을 다시 그리기 전에 NEW 총계부터 맞춘다(V2.14: 「권역별 현장」 제목 옆) */
   if(view==='home'){renderHome();return}
   if(view==='nt'){renderNt();return}
   if(view==='score'){renderScore();return}
@@ -1509,7 +1510,7 @@ function renderHome(){
     var parts=[];['1군현장','타사계약','준공','관급','기타','관리제외'].forEach(function(k){if(c[k])parts.push(k+' '+nf(c[k]))});
     if(parts.length)sub.appendChild(el('span',null,parts.join(' / ')));
   },openExcl);
-  syncNewTop();   /* 「NEW N」 배지도 같은 자료로 맞춘다(V2.13: 「권역별 현장」 줄) */
+  syncNewTop();   /* 「NEW N」 배지도 같은 자료로 맞춘다(V2.14: 「권역별 현장」 제목 옆) */
   $('note').textContent='데이터: 구글 시트(매일 공공데이터포털 건축인허가정보 + 5개 권역 사업계획승인·관리처분인가 고시로 자동 갱신, 기타 지역은 수기 입력) · 신축·사업계획승인 표시 · '+(DATA.info[0]||'')+' · 입력값은 시트에 바로 저장되어 전 직원이 함께 봅니다.';
 }
 /* 첫 화면 맨 아래 1줄 카드 — 부천대장/인천계양 카드와 같은 모양 */
@@ -1817,7 +1818,7 @@ function subText(){
 }
 /* 카드에서 NEW 배지만 지웠을 때 목록을 다시 그리지 않고 상단 'NEW n' 숫자만 맞춘다 */
 function rSubRefresh(){$('rSub').textContent=subText();syncNewTop()}
-/* 🆕 「NEW N」 배지(V2.13 — 자리는 첫 화면 「권역별 현장」 줄 오른쪽, 새로고침 왼쪽) — 권역 카드의 'NEW n' 과 같은 셈법(6개월 지난 제외·5분 지난 관리제외 제외)으로 전 권역 미확인 NEW 총계.
+/* 🆕 「NEW N」 배지(V2.14 — 자리는 첫 화면 「권역별 현장」 제목 바로 옆, 6px 간격) — 권역 카드의 'NEW n' 과 같은 셈법(6개월 지난 제외·5분 지난 관리제외 제외)으로 전 권역 미확인 NEW 총계.
    0곳이면 배지를 숨기고, 누르면 openNewSites() 로 미확인 NEW 현장 전체를 한 리스트에 모아 본다. */
 function newCountTop(){
   if(!DATA||!DATA.regions)return 0;
