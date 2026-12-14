@@ -615,6 +615,8 @@ section[hidden]{display:none!important}
 .mappop .mapphotos{display:flex;gap:5px;margin:6px 0 4px}
 .mappop .mapphotos img.mapphoto{width:100px;height:76px;max-width:100px;object-fit:cover;margin:0;flex:0 0 auto}
 .mappop .mapphotos-more{font-size:11px;color:#6b7280;line-height:1.35;margin:0 0 2px}
+.mappop .mappop-own{margin-top:2px;font-size:12px;color:#374151;line-height:1.4;word-break:break-word}
+.mappop .mappop-own b{display:inline;font-size:12.5px;font-weight:800;color:#111827;margin:0}
 .mappop-memo{margin-top:5px;padding-top:5px;border-top:1px dashed #e5e7eb;font-size:12px;color:#374151;line-height:1.4;white-space:pre-line;word-break:break-word;max-height:110px;overflow-y:auto}
 .mc-b{background:rgba(223,85,24,.85);border:1px solid #fff;color:#fff;font-weight:900}
 .mc-b div{background:transparent!important;box-shadow:none!important}
@@ -900,7 +902,7 @@ section[hidden]{display:none!important}
 
 <div class="modal" id="verModal" hidden>
   <div class="mbox vermbox" id="verBox">
-    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.09</h2>
+    <h2 id="verTitle">🥚 레미콘 영업지도 · V2.10</h2>
     <ul class="verlist" id="verList"></ul>
     <div class="verfoot"><button class="btn acc" id="verClose" type="button">닫기</button></div>
   </div>
@@ -921,8 +923,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.09';
+var APP_VER='V2.10';
 var VER_HISTORY=[
+  {ver:'V2.10',date:'2026-12-14',note:'지도 핀 팝업·리스트 카드·편집 화면에 ‘최종 확인자’(현장 담당자) 표기 반영 — 핀 팝업에 최종 확인자를 확인일 아래·비고 위에 표시'},
   {ver:'V2.09',date:'2026-12-14',note:'편집 중 백그라운드 데이터(getAll) 겹침 방지 및 저장 후 로컬 캐시 즉시 갱신 — 입력 중이던 값이 초기화되거나 새로고침 시 예전 값으로 돌아가는 현상 방지'},
   {ver:'V2.08',date:'2026-12-14',note:'권역현장 지도에 「계약현장 제외 ↔ 계약현장 포함」 토글 버튼 추가 — 기본은 계약 완료 현장을 숨기고(「계약현장 제외」), 누르면 계약 현장(노란 스마일 핀)까지 함께 표시. 목록에서 계약 현장을 지도로 열면 자동으로 포함 상태로 전환'},
   {ver:'V2.07',date:'2026-12-14',note:'담당자 잠금 기간 완화(7일 → 당일 1일) — 계약 완료(한일·한일+타사) 외 현장은 지정 당일에만 변경을 막고, 이틀째(다음 날)부터 다른 담당자로 바꿀 수 있음'},
@@ -1980,7 +1983,7 @@ function card(s){
     gbt.hidden=!gb;if(gb){gbt.textContent=gb;gbt.className='gbadge'+(s.gb==='관리처분인가'?' mgmtb':(isDemolish(s)?' demb':''))}
     var hasCt=(s.ct==='한일'||s.ct==='한일+타사'||s.ct==='타사');
     ctag.hidden=!hasCt;if(hasCt){ctag.textContent=ctText(s);ctag.className='ctag '+ctKey(s)}
-    itxt.textContent=[(!cur.tab&&s.sg?s.sg:''),s.us||'',s.con?('시공사 '+s.con):'',s.owner?('담당 '+s.owner):'담당 미정',s.chk?('확인 '+s.chk):''].filter(Boolean).join(' · ');
+    itxt.textContent=[(!cur.tab&&s.sg?s.sg:''),s.us||'',s.con?('시공사 '+s.con):'',s.owner?('최종 확인자 '+s.owner):'최종 확인자 미정',s.chk?('확인 '+s.chk):''].filter(Boolean).join(' · ');
     paintMenu();
   }
   function openEd(){var ed=c.querySelector('.editor');if(ed){ed.remove();c.classList.remove('editing');paint();flushPendingData();return}c.classList.add('editing');c.appendChild(editor(s,paint));pushNav({layer:'editor',pk:s.id});paint()}
@@ -2228,7 +2231,7 @@ function editor(s,paint){
     b.onclick=function(){saveCt(o[0]);if(o[0]==='한일+타사')rv.focus()};cc.appendChild(b)});
   row('계약구분',cc);rvRow=row('타사 업체명',rv);syncCtChips();showRivalRow();
   var two=el('div','two');var a1=el('div');a1.appendChild(el('div','e-lbl','시공사'));a1.appendChild(txt('con','시공사 이름'));
-  var a2=el('div');a2.appendChild(el('div','e-lbl','현장 담당자(확인자)'));a2.appendChild(repPick('owner'));
+  var a2=el('div');a2.appendChild(el('div','e-lbl','현장 담당자(최종 확인자)'));a2.appendChild(repPick('owner'));
   two.appendChild(a1);two.appendChild(a2);var tw=el('div','e-row');tw.appendChild(two);ed.appendChild(tw);
   /* 비고 — 시트에는 기타 제외사유 태그('[제외사유: …]')가 맨 앞에 함께 저장되지만,
      입력창에는 순수 비고만 보여 준다. 저장할 때 지금 태그를 앞에 다시 붙여 보낸다(V1.78). */
@@ -4020,6 +4023,7 @@ function drawMarkers(keepView){
       zIndex:zi
     });
     var d=ymd(s.chk),el2=d?('확인일: '+s.chk+' ('+diffDays(d)+'일 경과)'):'확인일 없음';
+    var ownTxt=String(s.owner||'').trim();   /* 최종 확인자(현장 담당자) — 확인일 아래, 비고 위에 표시 */
     var memoTxt=String(memoNoTag(s.memo)||'').trim();   /* 비고 — 확인일 아래에 표시 */
     var phs=(s.photos||[]),phH='';
     if(phs.length===1){
@@ -4031,7 +4035,7 @@ function drawMarkers(keepView){
       }).join('')+'</div>'
         +(phs.length>2?('<div class="mapphotos-more">외 '+nf(phs.length-2)+'장 · 전체 사진은 현장 상세/편집</div>'):'');
     }
-    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+(memoTxt?('<div class="mappop-memo">📝 '+esc(memoTxt)+'</div>'):'')+'<div class="mappop-act"><button type="button" class="naver" data-naver="'+esc(String(s.id))+'">📍 네이버 지도</button><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
+    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+(ownTxt?('<div class="mappop-own">최종 확인자: <b>'+esc(ownTxt)+'</b></div>'):'')+(memoTxt?('<div class="mappop-memo">📝 '+esc(memoTxt)+'</div>'):'')+'<div class="mappop-act"><button type="button" class="naver" data-naver="'+esc(String(s.id))+'">📍 네이버 지도</button><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
     mk._openPop=function(){
       openInfoWin(mk,pop,function(root){
         var b=root.querySelector('button[data-pk]');
