@@ -771,7 +771,7 @@ section[hidden]{display:none!important}
         <span><i class="pin-fac" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#b45309" stroke="#fff" stroke-width="1.8"/><rect x="6" y="13.5" width="9" height="3.6" rx="1.8" fill="#fff"/><rect x="6.8" y="9" width="6.5" height="4.5" rx="1" fill="#fff"/><path d="M13.3 11.2L17 6.5l2.4 4.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>해체·철거</span>
         <span><i class="pin-red pin-sym">!</i>담당·확인</span>
         <span><i class="pin-blue pin-sym">?</i>미확인</span>
-        <span><i class="pin-gray"></i>방문 14일 경과</span>
+        <span><i class="pin-gray"></i>방문 14일 경과 (관심·착공임박 7일)</span>
         <span><i class="pin-excl"></i>관리제외(관급·6개월)</span>
         <span><i class=lheart>⭐</i>관심</span>
         <span><i class=lfire>🔥</i>착공임박</span>
@@ -925,7 +925,7 @@ var PENDING_DATA=null,DIRTY_SITES={};
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
 var APP_VER='V2.10';
 var VER_HISTORY=[
-  {ver:'V2.10',date:'2026-12-14',note:'지도 핀 팝업·리스트 카드·편집 화면에 ‘최종 확인자’(현장 담당자) 표기 반영 — 핀 팝업에 최종 확인자를 확인일 아래·비고 위에 표시'},
+  {ver:'V2.10',date:'2026-12-14',note:'지도 핀 팝업·리스트 카드·편집 화면에 ‘최종 확인자’(현장 담당자) 표기 반영 — 핀 팝업에 최종 확인자를 확인일 아래·비고 위에 표시 · 관심·착공임박 현장 7일 경과 시 회색 핀 전환'},
   {ver:'V2.09',date:'2026-12-14',note:'편집 중 백그라운드 데이터(getAll) 겹침 방지 및 저장 후 로컬 캐시 즉시 갱신 — 입력 중이던 값이 초기화되거나 새로고침 시 예전 값으로 돌아가는 현상 방지'},
   {ver:'V2.08',date:'2026-12-14',note:'권역현장 지도에 「계약현장 제외 ↔ 계약현장 포함」 토글 버튼 추가 — 기본은 계약 완료 현장을 숨기고(「계약현장 제외」), 누르면 계약 현장(노란 스마일 핀)까지 함께 표시. 목록에서 계약 현장을 지도로 열면 자동으로 포함 상태로 전환'},
   {ver:'V2.07',date:'2026-12-14',note:'담당자 잠금 기간 완화(7일 → 당일 1일) — 계약 완료(한일·한일+타사) 외 현장은 지정 당일에만 변경을 막고, 이틀째(다음 날)부터 다른 담당자로 바꿀 수 있음'},
@@ -3917,12 +3917,16 @@ function smileySVG(pend){
     +'<path d="M7.4 13.5Q12 18.4 16.6 13.5" fill="none" stroke="#713f12" stroke-width="2" stroke-linecap="round"/>'
     +'</svg>';
 }
+function isSiteAged(s){
+  var d=ymd(s.chk);if(!d)return false;
+  if(hasPrio(s,'관심')||hasPrio(s,'착공임박'))return diffDays(d)>=7;
+  return diffDays(d)>14;
+}
 function pinColor(s){
   if(isExpiredExclude(s))return '';
   if(isStruck(s))return '#111827';
   if(isDemolish(s))return '#92400e';
-  var d=ymd(s.chk);
-  if(d&&diffDays(d)>14)return '#9ca3af';
+  if(isSiteAged(s))return '#9ca3af';
   if(s.gb==='관리처분인가')return '#7c3aed';
   if(s.gb==='사업계획승인')return '#ffd23f';
   if(s.owner)return '#e23b2e';
@@ -3984,7 +3988,7 @@ function drawMarkers(keepView){
   if(PRIO_ONLY)shown=shown.filter(function(s){return !isStruck(s)&&(hasPrio(s,'관심')||hasPrio(s,'착공임박'))});
   var pendN=shown.filter(isPendingExclude).length;
   var regLbl=regKeys.length?((DATA&&DATA.regions?DATA.regions.filter(function(r){return !!MAP_REGS[r.tab]}).map(function(r){return r.name}):regKeys).join('·')+' · '):'';
-  $('mapSub').textContent=regLbl+'표시 '+nf(shown.length)+'곳'+(EXCL_ON?' · 관리제외 포함':' · 관리제외 제외')+(CT_ON?' · 계약 포함':' · 계약 제외')+(PRIO_ONLY?' · 관심·착공임박만':'')+(pendN?' · 5분 뒤 제외 '+nf(pendN)+'곳':'')+' · 회색은 확인·수정 후 14일 초과';
+  $('mapSub').textContent=regLbl+'표시 '+nf(shown.length)+'곳'+(EXCL_ON?' · 관리제외 포함':' · 관리제외 제외')+(CT_ON?' · 계약 포함':' · 계약 제외')+(PRIO_ONLY?' · 관심·착공임박만':'')+(pendN?' · 5분 뒤 제외 '+nf(pendN)+'곳':'')+' · 회색은 14일 초과(관심·착공임박 7일)';
   var bounds=[],rb=[];
   shown.forEach(function(s){
     var c=pinColor(s);if(!c)return;
@@ -3993,7 +3997,7 @@ function drawMarkers(keepView){
     var pend=isPendingExclude(s);
     var isConfirmed=!!(s.owner||s.chk||s.prio||(s.photos&&s.photos.length));
     var sym=isConfirmed?'<svg width="8" height="9" viewBox="0 0 8 10" style="display:block"><rect x="3" y="0.8" width="2" height="5" rx="1" fill="currentColor"/><circle cx="4" cy="8.3" r="1.2" fill="currentColor"/></svg>':'?';
-    var dChk=ymd(s.chk),isAged=!!(dChk&&diffDays(dChk)>14);
+    var isAged=isSiteAged(s);
     var isMgmt=(s.gb==='관리처분인가'&&!isStruck(s));
     var isDem=(isDemolish(s)&&!isStruck(s));
     var isGosi=(s.gb==='사업계획승인'&&!isStruck(s)&&!isAged);
