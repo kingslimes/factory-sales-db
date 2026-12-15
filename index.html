@@ -756,7 +756,7 @@ section[hidden]{display:none!important}
       <div class="regions" id="ntRows"></div>
     </div>
     <div class="sec">
-      <div class="sec-hd"><h2>모아보기 · 보관함</h2><span class="sd">관심·착공임박 · 당사계약 · 관리제외</span></div>
+      <div class="sec-hd"><h2>모아보기 · 보관함</h2><span class="sd">착공임박·관심 · 당사계약 · 관리제외</span></div>
       <div class="regions" id="boxRows"></div>
     </div>
     <p class="note" id="note"></p>
@@ -797,7 +797,7 @@ section[hidden]{display:none!important}
         <span><i class="pin-fac" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#b45309" stroke="#fff" stroke-width="1.8"/><rect x="6" y="13.5" width="9" height="3.6" rx="1.8" fill="#fff"/><rect x="6.8" y="9" width="6.5" height="4.5" rx="1" fill="#fff"/><path d="M13.3 11.2L17 6.5l2.4 4.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>해체·철거</span>
         <span><i class="pin-red pin-sym">!</i>담당·확인</span>
         <span><i class="pin-blue pin-sym">?</i>미확인</span>
-        <span><i class="pin-gray"></i>방문 14일 경과 (관심·착공임박 7일)</span>
+        <span><i class="pin-gray"></i>방문 14일 (착공임박 5일·관심 10일)</span>
         <span><i class="pin-excl"></i>관리제외(관급·6개월)</span>
         <span><i class=lheart>⭐</i>관심</span>
         <span><i class=lfire>🔥</i>착공임박</span>
@@ -817,7 +817,7 @@ section[hidden]{display:none!important}
           <button class="mapgov-btn on" id="ctToggleBtn" type="button" aria-pressed="true" title="계약 현장 숨김 (누르면 계약현장 포함)">계약현장 제외</button>
           <button class="mapgov-btn on" id="govToggleBtn" type="button" aria-pressed="true" title="관리제외 현장 숨김 (누르면 관리제외 포함)">관리제외 제외</button>
         </div>
-        <button class="mapgov-btn mapprio-btn" id="prioOnlyBtn" type="button" aria-pressed="false" title="관심·착공임박 현장만 표시">⭐🔥 관심·착공임박</button>
+        <button class="mapgov-btn mapprio-btn" id="prioOnlyBtn" type="button" aria-pressed="false" title="착공임박·관심 현장만 표시">🔥⭐ 착공임박·관심</button>
         <button class="maploc-btn" id="mapLocBtn" type="button" aria-label="현재 내 위치로 이동" title="현재 내 위치로 이동">📍 내 위치</button>
       </div>
     </div>
@@ -972,8 +972,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.15';
+var APP_VER='V2.16';
 var VER_HISTORY=[
+  {ver:'V2.16',date:'2026-12-15',note:'「착공임박 · 관심」 표기 순서 통일 — 첫 화면 카드(🔥⭐)·모아보기 제목·부제·지도 버튼·우선표시 필터·카드 배지·⋯ 메뉴·편집 칩까지 모두 착공임박이 앞 · ⭐관심·🔥착공임박 배타 선택 — 둘 중 하나만 켤 수 있고, 하나를 켜면 다른 쪽은 자동으로 꺼짐(다시 누르면 해제) · 회색 핀 기준 분리 — 착공임박은 확인 후 5일, 관심은 확인 후 10일에 회색(일반 현장은 14일 초과 그대로), 지도 범례·부제 문구도 함께 수정'},
   {ver:'V2.15',date:'2026-12-15',note:'현장 사진 첨부 전 「🔒 사진 개인정보 가리기」 화면 추가 — 사진을 고르면 업로드 전에 긴 변 1024px 캔버스를 띄우고, 휴대폰 브라우저 안에서만 얼굴을 자동 감지해 모자이크(원본 사진은 서버로 전송하지 않음) · 번호판 등은 손가락 브러시(작게·보통·크게)로 문질러 가림 · 되돌리기·원본 복원·얼굴 다시 찾기 · 자동 인식이 안 되면 수동 브러시로 바로 전환'},
   {ver:'V2.14',date:'2026-12-14',note:'미확인 NEW 총계 「NEW N」 배지를 「권역별 현장」 줄 오른쪽에서 제목 바로 옆으로 이동 — 권역 카드와 같은 6px 간격으로 제목에 바짝 붙이고, 새로고침은 줄 오른쪽 끝에 그대로 · 권역·모아보기 카드 및 리스트 부제의 NEW 건수에서 관급 등 관리제외 현장을 제외해 실제 목록 개수와 일치시킴(권역 카드 NEW 2 ↔ 리스트 1 불일치 수정)'},
   {ver:'V2.13',date:'2026-12-14',note:'미확인 NEW 총계 「NEW N」 배지를 상단 헤더에서 첫 화면 「권역별 현장」 줄 오른쪽(새로고침 왼쪽)으로 이동 — 헤더는 원래 2줄로 돌아가고, 배지는 권역 카드의 NEW 배지와 같은 모양·크기 그대로 누르면 전 권역 미확인 NEW 목록'},
@@ -1652,7 +1653,7 @@ function renderHome(){
   $('topAt').textContent=DATA.at+' 기준';
   ['prioTop','regions','moreRows','ntRows','boxRows'].forEach(function(id){var n=$(id);if(n)n.textContent=''});
   var prioSitesTop=live.filter(function(s){return hasPrio(s,'관심')||hasPrio(s,'착공임박')});
-  homeLine('prioTop','⭐🔥','관심 · 착공임박 모아보기',prioSitesTop.length,function(sub){
+  homeLine('prioTop','🔥⭐','착공임박 · 관심 모아보기',prioSitesTop.length,function(sub){
     if(!prioSitesTop.length)return;
     var c=0,g=0;prioSitesTop.forEach(function(s){if(hasPrio(s,'착공임박'))c++;if(hasPrio(s,'관심'))g++});
     sub.appendChild(el('span',null,'착공임박 '+nf(c)+' · 관심 '+nf(g)));
@@ -1869,7 +1870,7 @@ function openExcl(){openVirtual('excl','🚫 관리제외')}
 /* 🟤 해체·철거 모아보기 — 시트 구분(gb)에 '해체'가 들어간 현장만 모은다 */
 function openDemolish(){openVirtual('demolish','🟤 해체·철거')}
 /* ⭐🔥 관심·착공임박 모아보기 — 우선표시(관심·착공임박)가 하나라도 켜진 현장만 모은다 */
-function openPrio(){openVirtual('prio','⭐🔥 관심·착공임박')}
+function openPrio(){openVirtual('prio','🔥⭐ 착공임박·관심')}
 /* 🆕 미확인 NEW 모아보기 — 아직 아무도 입력·확인하지 않은 현장(NEW)만 전 권역에서 모은다(V2.12) */
 function openNewSites(){openVirtual('new','🆕 미확인 NEW')}
 $('newTopBtn').onclick=function(){if(!DATA)return;openNewSites()};
@@ -1903,7 +1904,7 @@ function applyNav(st){
     else if(NAV.mode==='contract'){cur={name:'🤝 당사계약',tab:'',sgg:[],mgr:'',sites:[],mode:'contract',arg:''}}
     else if(NAV.mode==='excl'){cur={name:'🚫 관리제외',tab:'',sgg:[],mgr:'',sites:[],mode:'excl',arg:''}}
     else if(NAV.mode==='demolish'){cur={name:'🟤 해체·철거',tab:'',sgg:[],mgr:'',sites:[],mode:'demolish',arg:''}}
-    else if(NAV.mode==='prio'){cur={name:'⭐🔥 관심·착공임박',tab:'',sgg:[],mgr:'',sites:[],mode:'prio',arg:''}}
+    else if(NAV.mode==='prio'){cur={name:'🔥⭐ 착공임박·관심',tab:'',sgg:[],mgr:'',sites:[],mode:'prio',arg:''}}
     else if(NAV.mode==='new'){cur={name:'🆕 미확인 NEW',tab:'',sgg:[],mgr:'',sites:[],mode:'new',arg:''}}
     else{cur=DATA.regions.find(function(r){return r.tab===NAV.arg})||cur;if(cur)cur.mode='tab'}
     if(cur){renderRegion();show('region')}
@@ -2006,7 +2007,7 @@ function renderRegion(){
   var fb=$('filters');fb.textContent='';
   var sgs=[['','구·시 전체']];(isAll?[]:sgOptions()).forEach(function(s){sgs.push([s,s])});
   if(!isAll)fb.appendChild(mkSel(sgs,F.sg,function(v){F.sg=v;renderList()}));
-  fb.appendChild(mkSel([['','우선표시 전체'],['P','⭐ 관심·🔥 착공임박'],['관심','⭐ 관심만'],['착공임박','🔥 착공임박만']],F.pr,function(v){F.pr=v;renderList()}));
+  fb.appendChild(mkSel([['','우선표시 전체'],['P','🔥 착공임박·⭐ 관심'],['착공임박','🔥 착공임박만'],['관심','⭐ 관심만']],F.pr,function(v){F.pr=v;renderList()}));   /* 「착공임박·관심」 순서로 통일(V2.16) */
   /* 상태 모아보기는 모드 자체가 상태라 상태 select 를 두지 않는다(다른 상태로 보려면 첫 화면에서 그 칸을 누른다) */
   if(cur.mode!=='status')fb.appendChild(mkSel([['','상태 전체']].concat(STATUSES.map(function(s){return[s,s]})),F.st,function(v){F.st=v;renderList()}));
   /* 계약 모아보기는 모드 자체가 계약구분이라 계약 select 를 두지 않는다(다른 계약은 첫 화면에서 그 칸을 누른다) */
@@ -2167,12 +2168,16 @@ var mgt;$('rMgr').oninput=function(){clearTimeout(mgt);var v=$('rMgr').value.tri
 /* ---------- 현장 카드 ---------- */
 function tabOf(s){return s._tab||cur.tab}
 /* 카드·편집창의 '1군현장' 체크는 편집창 「관리제외」 묶음 안에만 있다(saveExclusion 으로 저장). */
-/* 우선표시는 ⭐관심·🔥착공임박을 각각 켜고 끌 수 있다.
-   시트 S열에는 '관심' / '착공임박' / '관심,착공임박'(순서 고정)으로 저장한다. */
+/* 우선표시는 🔥착공임박·⭐관심 중 하나만 고를 수 있다(배타 선택, V2.16).
+   시트 S열에는 '착공임박' / '관심' / '' 하나만 저장한다.
+   예전에 둘 다 켜 두었던 '관심,착공임박' 값은 읽을 때 둘 다 켜진 것으로 보고, 끌 때는 누른 쪽만 끈다. */
 function hasPrio(s,key){return String((s&&s.prio)||'').split(',').indexOf(key)>=0}
-function prioVal(g,c){return g&&c?'관심,착공임박':(c?'착공임박':(g?'관심':''))}
-function togglePrio(s,key){var g=hasPrio(s,'관심'),c=hasPrio(s,'착공임박');if(key==='관심')g=!g;else c=!c;return prioVal(g,c)}
-function prioLabel(v){return v==='관심,착공임박'?'관심·착공임박':(v||'')}
+function togglePrio(s,key){
+  var other=key==='관심'?'착공임박':'관심';
+  if(hasPrio(s,key))return hasPrio(s,other)?other:'';   /* 이미 켜져 있으면 해제(옛 '관심,착공임박'은 누른 쪽만) */
+  return key;                                           /* 꺼져 있으면 이것만 — 다른 쪽은 자동으로 꺼진다 */
+}
+function prioLabel(v){return v==='관심,착공임박'?'착공임박·관심':(v||'')}
 function setPrio(s,val,paint){
   var old=s.prio||'',ou=s.upd;s.prio=val||'';markDirty(s);if(paint)paint();
   call('saveField',[tabOf(s),s.id,'prio',val||''],function(res){s.upd=(res&&res.upd)||stampEdit();markDirty(s);cacheSave(DATA);if(paint)paint();toast(val?('우선표시 '+prioLabel(val)+' · 리스트 맨 위'):'우선표시 해제');if(view==='region'){renderList();scrollToCard(s.id)}},
@@ -2218,8 +2223,8 @@ function card(s){
   var bd=el('span','badge',s.st);bgr.appendChild(bd);
   var nb=el('span','newbadge','NEW');bgr.appendChild(nb);
   var wb=el('span','weekbadge','⏰ 1주 경과');bgr.appendChild(wb);
-  var pwrap=el('span','pwrap'),pbg=el('span','pbadge p-관심','관심'),pbk=el('span','pbadge p-착공임박','🔥 착공임박');
-  pwrap.appendChild(pbg);pwrap.appendChild(pbk);bgr.appendChild(pwrap);
+  var pwrap=el('span','pwrap'),pbk=el('span','pbadge p-착공임박','🔥 착공임박'),pbg=el('span','pbadge p-관심','관심');
+  pwrap.appendChild(pbk);pwrap.appendChild(pbg);bgr.appendChild(pwrap);
   var xb=el('span','xbadge');bgr.appendChild(xb);
   var phb=el('span','phmin');bgr.appendChild(phb);
   nmEl.appendChild(bgr);main.appendChild(nmEl);top.appendChild(main);c.appendChild(top);
@@ -2246,8 +2251,8 @@ function card(s){
   /* ⋯ 더보기 — ⭐관심 · 🔥착공임박 · 지도 */
   var menu=el('div','site-menu');menu.hidden=true;c.appendChild(menu);
   function mi(txt,fn){var b=el('button','mitem',txt);b.type='button';b.onclick=function(e){e.stopPropagation();fn()};menu.appendChild(b);return b}
-  var mP1=mi('⭐ 관심',function(){setPrio(s,togglePrio(s,'관심'),paint)});
   var mP2=mi('🔥 착공임박',function(){setPrio(s,togglePrio(s,'착공임박'),paint)});
+  var mP1=mi('⭐ 관심',function(){setPrio(s,togglePrio(s,'관심'),paint)});
   mi('📍 네이버 지도',function(){openNaverMap(s)});
   function paintMenu(){mP1.className='mitem'+(hasPrio(s,'관심')?' on':'');mP2.className='mitem'+(hasPrio(s,'착공임박')?' on':'');mb.className='sact pri'+(menu.hidden?'':' on')}
   function paint(){
@@ -2606,10 +2611,10 @@ function editor(s,paint){
   };
   syncPhotos();
   var prc=el('div','chips');
-  /* ⭐관심·🔥착공임박은 서로 독립 — 하나를 켜도 다른 하나는 그대로 남는다 */
-  function syncPrio(){[].forEach.call(prc.children,function(x,i){x.className='chip'+(hasPrio(s,i===0?'관심':'착공임박')?' on':'')})}
-  [['관심','⭐ 관심'],['착공임박','🔥 착공임박']].forEach(function(o){
-    var b=el('button','chip'+(hasPrio(s,o[0])?' on':''),o[1]);b.type='button';
+  /* 🔥착공임박·⭐관심은 배타 선택 — 하나를 켜면 다른 하나는 자동으로 꺼진다(V2.16) */
+  function syncPrio(){[].forEach.call(prc.children,function(x){x.className='chip'+(hasPrio(s,x.getAttribute('data-prio'))?' on':'')})}
+  [['착공임박','🔥 착공임박'],['관심','⭐ 관심']].forEach(function(o){
+    var b=el('button','chip'+(hasPrio(s,o[0])?' on':''),o[1]);b.type='button';b.setAttribute('data-prio',o[0]);
     b.onclick=function(){
       save('prio',togglePrio(s,o[0]));   /* save가 s.prio를 먼저 바꾸고 시트에 저장한다 */
       syncPrio();
@@ -2617,7 +2622,7 @@ function editor(s,paint){
     };
     prc.appendChild(b);
   });
-  row('우선표시 (다시 누르면 해제)',prc);
+  row('우선표시 (착공임박 · 관심 중 하나만 · 다시 누르면 해제)',prc);
   return ed;
 }
 
@@ -4210,8 +4215,10 @@ function smileySVG(pend){
 }
 function isSiteAged(s){
   var d=ymd(s.chk);if(!d)return false;
-  if(hasPrio(s,'관심')||hasPrio(s,'착공임박'))return diffDays(d)>=7;
-  return diffDays(d)>14;
+  var n=diffDays(d);
+  if(hasPrio(s,'착공임박'))return n>=5;   /* 🔥착공임박 — 확인 후 5일이면 회색(V2.16) */
+  if(hasPrio(s,'관심'))return n>=10;      /* ⭐관심 — 확인 후 10일이면 회색(V2.16) */
+  return n>14;                            /* 일반 현장은 그대로 14일 초과 */
 }
 function pinColor(s){
   if(isExpiredExclude(s))return '';
@@ -4279,7 +4286,7 @@ function drawMarkers(keepView){
   if(PRIO_ONLY)shown=shown.filter(function(s){return !isStruck(s)&&(hasPrio(s,'관심')||hasPrio(s,'착공임박'))});
   var pendN=shown.filter(isPendingExclude).length;
   var regLbl=regKeys.length?((DATA&&DATA.regions?DATA.regions.filter(function(r){return !!MAP_REGS[r.tab]}).map(function(r){return r.name}):regKeys).join('·')+' · '):'';
-  $('mapSub').textContent=regLbl+'표시 '+nf(shown.length)+'곳'+(EXCL_ON?' · 관리제외 포함':' · 관리제외 제외')+(CT_ON?' · 계약 포함':' · 계약 제외')+(PRIO_ONLY?' · 관심·착공임박만':'')+(pendN?' · 5분 뒤 제외 '+nf(pendN)+'곳':'')+' · 회색은 14일 초과(관심·착공임박 7일)';
+  $('mapSub').textContent=regLbl+'표시 '+nf(shown.length)+'곳'+(EXCL_ON?' · 관리제외 포함':' · 관리제외 제외')+(CT_ON?' · 계약 포함':' · 계약 제외')+(PRIO_ONLY?' · 착공임박·관심만':'')+(pendN?' · 5분 뒤 제외 '+nf(pendN)+'곳':'')+' · 회색은 14일 초과(착공임박 5일·관심 10일)';
   var bounds=[],rb=[];
   shown.forEach(function(s){
     var c=pinColor(s);if(!c)return;
@@ -4461,7 +4468,7 @@ function showSiteOnMap(s){
   if(!ll){toast('좌표가 아직 없는 현장입니다');return}
   if(!EXCL_ON&&isStruck(s)){setExclFilter(true,true);toast('관리제외 현장이 보이도록 「관리제외 포함」으로 바꿨습니다')}
   if(!CT_ON&&isContractSite(s)){setCtFilter(true,true);toast('계약 현장이 보이도록 「계약현장 포함」으로 바꿨습니다')}
-  if(PRIO_ONLY&&(isStruck(s)||(!hasPrio(s,'관심')&&!hasPrio(s,'착공임박')))){setPrioOnly(false,true);toast('현장이 보이도록 「관심·착공임박만」을 해제했습니다')}
+  if(PRIO_ONLY&&(isStruck(s)||(!hasPrio(s,'관심')&&!hasPrio(s,'착공임박')))){setPrioOnly(false,true);toast('현장이 보이도록 「착공임박·관심만」을 해제했습니다')}
   MAPFOCUS={kind:'site',id:s.id,ll:ll};
   openMap('sites');
   pushNav({v:'map',mode:'',arg:'',layer:'',pk:''});
