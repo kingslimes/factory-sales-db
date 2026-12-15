@@ -528,9 +528,6 @@ section[hidden]{display:none!important}
 .mapwrap{position:relative;margin-top:8px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
 #map{height:66vh;min-height:360px;width:100%}
 .mapbox{position:relative}
-.mapswitch{display:flex;gap:6px;margin:8px 0 2px}
-.mapswitch button{flex:1 1 0;min-width:0;font-size:12.5px;font-weight:800;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:38px}
-.mapswitch button.on,.mapswitch button.on.nt-d,.mapswitch button.on.nt-g{background:var(--ink);border-color:var(--ink);color:var(--panel)}
 .mapregbar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
 .mapregbar[hidden]{display:none!important}
 .mapregbar button{font-size:12px;font-weight:800;border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap}
@@ -785,7 +782,6 @@ section[hidden]{display:none!important}
 
   <section id="vMap" hidden>
     <button class="navback" id="mapBack" type="button">← 뒤로</button>
-    <div class="mapswitch" id="mapSwitch"><button type="button" data-mode="sites">🗺️ 권역지도</button><button type="button" data-mode="daejang" class="nt-d">🏙️ 부천대장</button><button type="button" data-mode="gyeyang" class="nt-g">🏙️ 인천계양</button></div>
     <div class="rhead maphead" style="padding:10px 2px 0"><div class="mh-txt"><div class="rn" id="mapTitle">🗺️ 권역지도</div><div class="subline"><div class="rs" id="mapSub"></div><button class="leg-tgl" id="legBtn" type="button" aria-expanded="false" aria-controls="legWrap">ⓘ 범례</button></div></div></div>
     <div class="mapwrap">
       <div id="legWrap" hidden>
@@ -972,8 +968,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.17';
+var APP_VER='V2.18';
 var VER_HISTORY=[
+  {ver:'V2.18',date:'2026-12-15',note:'지도 화면 상단의 전환 버튼 3개(🗺️ 권역지도·🏙️ 부천대장·🏙️ 인천계양) 제거 — 첫 화면의 지도 버튼 3개는 그대로 두고, 지도로 들어간 화면에서는 「← 뒤로」 아래 바로 제목이 오도록 정리'},
   {ver:'V2.17',date:'2026-12-15',note:'회색 핀 경과 기준 조정 — 착공임박은 확인 후 7일, 관심은 확인 후 14일, 일반 현장은 21일 초과에 회색으로 바뀜(이전 5·10·14일). 지도 범례를 「방문 21일 (착공임박 7일·관심 14일)」, 지도 부제를 「회색은 21일 초과(착공임박 7일·관심 14일)」로 함께 수정'},
   {ver:'V2.16',date:'2026-12-15',note:'「착공임박 · 관심」 표기 순서 통일 — 첫 화면 카드(🔥⭐)·모아보기 제목·부제·지도 버튼·우선표시 필터·카드 배지·⋯ 메뉴·편집 칩까지 모두 착공임박이 앞 · ⭐관심·🔥착공임박 배타 선택 — 둘 중 하나만 켤 수 있고, 하나를 켜면 다른 쪽은 자동으로 꺼짐(다시 누르면 해제) · 회색 핀 기준 분리 — 착공임박은 확인 후 5일, 관심은 확인 후 10일에 회색(일반 현장은 14일 초과 그대로), 지도 범례·부제 문구도 함께 수정'},
   {ver:'V2.15',date:'2026-12-15',note:'현장 사진 첨부 전 「🔒 사진 개인정보 가리기」 화면 추가 — 사진을 고르면 업로드 전에 긴 변 1024px 캔버스를 띄우고, 휴대폰 브라우저 안에서만 얼굴을 자동 감지해 모자이크(원본 사진은 서버로 전송하지 않음) · 번호판 등은 손가락 브러시(작게·보통·크게)로 문질러 가림 · 되돌리기·원본 복원·얼굴 다시 찾기 · 자동 인식이 안 되면 수동 브러시로 바로 전환'},
@@ -4114,7 +4111,6 @@ function ntPopup(b){
     +'<br><button type="button" data-ntid="'+esc(b.id)+'">블록 상세 / 발주사 입력</button></div>';
 }
 function setMapChrome(mode){
-  syncMapSwitch(mode);
   var d=(mode&&mode!=='sites')?NEWTOWN[mode]:null;
   var pb=$('prioOnlyBtn');if(pb)pb.hidden=!!d;
   syncCtBtn();   /* 계약현장 토글 버튼: 권역현장 지도에서만 표시(V2.08) */
@@ -4580,13 +4576,6 @@ $('homeBtn').onclick=function(){
   if(DATA)renderHome();
   show('home');
 };
-function syncMapSwitch(mode){
-  var bar=$('mapSwitch');if(!bar)return;
-  [].forEach.call(bar.children,function(b){b.className=(b.getAttribute('data-mode')===mode?'on':'')+(b.getAttribute('data-mode')==='daejang'?' nt-d':b.getAttribute('data-mode')==='gyeyang'?' nt-g':'')});
-}
-[].forEach.call($('mapSwitch').children,function(b){
-  b.onclick=function(){var m=b.getAttribute('data-mode');openMap(m);pushNav({v:'map',mode:m,arg:'',layer:'',pk:''})};
-});
 $('mapLocBtn').onclick=locateMe;
 /* 🏷️ 지도 상단 토글 버튼 — 모드에 따라 다른 필터를 바꾼다(V2.06).
    · 권역현장(sites): 관리제외 제외 ↔ 관리제외 포함 (EXCL_ON). 기본은 제외 = 파란 강조 '관리제외 제외'.
