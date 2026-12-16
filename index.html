@@ -788,15 +788,15 @@ section[hidden]{display:none!important}
     <div class="mapwrap">
       <div id="legWrap" hidden>
       <div class="maplegend" id="legSites">
-        <span><i class="pin-smile" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2" fill="#facc15" stroke="#854d0e" stroke-width="1.8"/><circle cx="8.7" cy="9.6" r="1.45" fill="#713f12"/><circle cx="15.3" cy="9.6" r="1.45" fill="#713f12"/><path d="M7.4 13.5Q12 18.4 16.6 13.5" fill="none" stroke="#713f12" stroke-width="2" stroke-linecap="round"/></svg></i>한일·한일+타사 계약</span>
+        <span><i class="pin-smile" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2" fill="#facc15" stroke="#854d0e" stroke-width="1.8"/><circle cx="8.7" cy="9.6" r="1.45" fill="#713f12"/><circle cx="15.3" cy="9.6" r="1.45" fill="#713f12"/><path d="M7.4 13.5Q12 18.4 16.6 13.5" fill="none" stroke="#713f12" stroke-width="2" stroke-linecap="round"/></svg></i>당사 계약건</span>
         <span><i class="pin-gosi"></i>사업계획승인</span>
 
         <span><i class="pin-mgmt"></i>◆ 관리처분인가</span>
         <span><i class="pin-fac" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#b45309" stroke="#fff" stroke-width="1.8"/><rect x="6" y="13.5" width="9" height="3.6" rx="1.8" fill="#fff"/><rect x="6.8" y="9" width="6.5" height="4.5" rx="1" fill="#fff"/><path d="M13.3 11.2L17 6.5l2.4 4.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>해체·철거</span>
-        <span><i class="pin-red pin-sym">!</i>담당·확인</span>
+        <span><i class="pin-red pin-sym">!</i>확인</span>
         <span><i class="pin-blue pin-sym">?</i>미확인</span>
-        <span><i class="pin-gray"></i>방문 21일 (착공임박 7일·관심 14일)</span>
-        <span><i class="pin-excl"></i>관리제외(관급·6개월)</span>
+        <span><i class="pin-gray"></i>방문 21일 경과 (착공임박 7일·관심 14일)</span>
+        <span><i class="pin-excl"></i>관리제외 현장</span>
         <span><i class=lheart>⭐</i>관심</span>
         <span><i class=lfire>🔥</i>착공임박</span>
         <span><i class="pin-fac" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24"><path d="M2 21V9l6-3.5L14 9v12z" fill="#64748b"/><path d="M14 21V6h7v15z" fill="#475569"/><path d="M1 21.5h22" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/></svg></i>레미콘 공장 (25)</span>
@@ -970,8 +970,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.18';
+var APP_VER='V2.19';
 var VER_HISTORY=[
+  {ver:'V2.19',date:'2026-12-16',note:'지도 범례(#legSites) 문구 정리 — 노란 스마일 핀 라벨 「한일·한일+타사 계약」 → 「당사 계약건」 · 빨간 느낌표 핀 라벨 「담당·확인」 → 「확인」 · 회색 핀 라벨 「방문 21일 (착공임박 7일·관심 14일)」 → 「방문 21일 경과 (착공임박 7일·관심 14일)」 · 관리제외 핀 라벨 「관리제외(관급·6개월)」 → 「관리제외 현장」'},
   {ver:'V2.18',date:'2026-12-15',note:'지도 화면 상단의 전환 버튼 3개(🗺️ 권역지도·🏙️ 부천대장·🏙️ 인천계양) 제거 — 첫 화면의 지도 버튼 3개는 그대로 두고, 지도로 들어간 화면에서는 「← 뒤로」 아래 바로 제목이 오도록 정리 · 상단 기준일시(2026-… 기준)를 「한일시멘트 부천공장·레미콘 영업지도」 제목의 왼쪽 시작선에 나란히 정렬(휴대폰 헤더)'},
   {ver:'V2.17',date:'2026-12-15',note:'회색 핀 경과 기준 조정 — 착공임박은 확인 후 7일, 관심은 확인 후 14일, 일반 현장은 21일 초과에 회색으로 바뀜(이전 5·10·14일). 지도 범례를 「방문 21일 (착공임박 7일·관심 14일)」, 지도 부제를 「회색은 21일 초과(착공임박 7일·관심 14일)」로 함께 수정'},
   {ver:'V2.16',date:'2026-12-15',note:'「착공임박 · 관심」 표기 순서 통일 — 첫 화면 카드(🔥⭐)·모아보기 제목·부제·지도 버튼·우선표시 필터·카드 배지·⋯ 메뉴·편집 칩까지 모두 착공임박이 앞 · ⭐관심·🔥착공임박 배타 선택 — 둘 중 하나만 켤 수 있고, 하나를 켜면 다른 쪽은 자동으로 꺼짐(다시 누르면 해제) · 회색 핀 기준 분리 — 착공임박은 확인 후 5일, 관심은 확인 후 10일에 회색(일반 현장은 14일 초과 그대로), 지도 범례·부제 문구도 함께 수정'},
