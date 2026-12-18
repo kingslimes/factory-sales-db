@@ -393,7 +393,7 @@ section[hidden]{display:none!important}
 .ph-item{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
 .ph-item img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
 .ph-del{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:rgba(20,24,30,.66);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
-.ph-add{display:flex;align-items:center;justify-content:center;gap:6px;position:relative;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);font-size:14px;font-weight:800;padding:11px 10px;min-height:46px;text-align:center;cursor:pointer}
+.ph-add{display:flex;align-items:center;justify-content:center;gap:6px;position:relative;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);font-size:14px;font-weight:800;line-height:1.35;word-break:keep-all;padding:11px 10px;min-height:46px;text-align:center;cursor:pointer}
 .ph-add input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .ph-add.busy{opacity:.6;pointer-events:none}
 /* ---------- 🔒 사진 개인정보 가리기 (V2.15) ---------- */
@@ -978,8 +978,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.21';
+var APP_VER='V2.22';
 var VER_HISTORY=[
+  {ver:'V2.22',date:'2026-12-18',note:'편집창 순서 조정 — 📍 지도에서 보기 → 📷 현장 사진 → 확인일자 → 현장 담당자(최종 확인자) → 현장상태 → 비고 → 계약구분(타사 업체명) → 시공사 → 관리제외 → 우선표시 순으로 재배치(확인일자를 사진 바로 아래로, 현장 담당자(최종 확인자)를 확인일자 바로 아래 단독 행으로 옮기고 시공사도 단독 행으로 분리) · 📷 현장 사진 버튼 문구를 「📷 사진 첨부 · 여러 장 가능 (반드시 첨부해주세요)」로 변경'},
   {ver:'V2.21',date:'2026-12-18',note:'편집창 피드백 반영 — 📷 현장 사진 아래 긴 안내 문구 삭제 · 현장상태 칩 순서를 미착공(허가) → 착공계 → 공사중 → 철거전 → 철거중 → 나대지로 변경 · 비고 원탭 메모 칩을 명함전달·견적서제출·담당자부재·타사견적중 4개로 간추리고, 누르면 클릭한 날의 월/일이 앞에 붙어 저장(12/18 명함전달 · 같은 날 같은 항목은 중복 추가하지 않고 안내)'},
   {ver:'V2.20',date:'2026-12-18',note:'현장 입력·사진 스마트 개편 — 리스트 카드 「편집」 옆 📷 원탭 사진 첨부(여러 장 선택) · 사진 가리기 화면 버튼 「가리기 완료 · 바로 첨부」와 1/3 진행 표시 · 편집창 순서를 현장 사진 → 현장상태 → 비고(원탭 메모 칩) → 계약구분 → 시공사·담당자 → 확인일자 → 관리제외 → 우선표시로 재배치 · 사진 업로드·현장상태 변경 시 확인일자(오늘)와 최종 확인자(로그인 본인) 자동 저장'},
   {ver:'V2.19',date:'2026-12-16',note:'지도 범례(#legSites) 문구 정리 — 노란 스마일 핀 라벨 「한일·한일+타사 계약」 → 「당사 계약건」 · 빨간 느낌표 핀 라벨 「담당·확인」 → 「확인」 · 회색 핀 라벨 「방문 21일 (착공임박 7일·관심 14일)」 → 「방문 21일 경과 (착공임박 7일·관심 14일)」 · 관리제외 핀 라벨 「관리제외(관급·6개월)」 → 「관리제외 현장」'},
@@ -2610,7 +2611,7 @@ function editor(s,paint){
   /* 1) 📷 현장 사진 — 찍거나 고른 사진을 브라우저에서 줄여 올리고, U열 목록과 맞춘다 */
   var phRow=el('div','e-row');phRow.appendChild(el('div','e-lbl','📷 현장 사진'));
   var phBox=el('div','photos');phRow.appendChild(phBox);
-  var phAdd=el('label','ph-add','📷 사진 첨부 · 여러 장 가능');
+  var phAdd=el('label','ph-add','📷 사진 첨부 · 여러 장 가능 (반드시 첨부해주세요)');
   var phFile=el('input');phFile.type='file';phFile.accept='image/*';phFile.multiple=true;
   phAdd.appendChild(phFile);phRow.appendChild(phAdd);
   ed.appendChild(phRow);
@@ -2664,7 +2665,15 @@ function editor(s,paint){
   };
   syncPhotos();
 
-  /* 2) 현장상태 — 미착공(허가)·착공계·공사중·철거전·철거중·나대지 (준공은 아래 관리제외 사유 체크박스로) */
+  /* 2) 확인일자 — 📷 현장 사진 바로 아래 (V2.22) */
+  var dr=el('div','e-date'),di=el('input');di.type='date';di.value=s.chk||'';di.onchange=function(){save('chk',di.value)};
+  var tb=el('button','btn','오늘');tb.onclick=function(){di.value=today();save('chk',di.value)};
+  dr.appendChild(di);dr.appendChild(tb);row('확인일자',dr);
+
+  /* 3) 현장 담당자(최종 확인자) — 확인일자 바로 아래 단독 행 (V2.22: 시공사와의 2열에서 분리) */
+  row('현장 담당자(최종 확인자)',repPick('owner'));
+
+  /* 4) 현장상태 — 미착공(허가)·착공계·공사중·철거전·철거중·나대지 (준공은 아래 관리제외 사유 체크박스로) */
   var ch=el('div','chips');
   var preSt=(s.st==='준공'||s.st==='관리제외')?'미착공(허가)':(s.st||'미착공(허가)');
   function syncChips(){[].forEach.call(ch.children,function(x){x.className='chip'+(s.st===x.textContent?' on':'')})}
@@ -2677,7 +2686,7 @@ function editor(s,paint){
     b.onclick=function(){setStatus(n)};ch.appendChild(b)});
   row('현장상태',ch);
 
-  /* 3) 비고 — 시트에는 기타 제외사유 태그('[제외사유: …]')가 맨 앞에 함께 저장되지만,
+  /* 5) 비고 — 시트에는 기타 제외사유 태그('[제외사유: …]')가 맨 앞에 함께 저장되지만,
      입력창에는 순수 비고만 보여 준다. 저장할 때 지금 태그를 앞에 다시 붙여 보낸다(V1.78). */
   var MEMO_CHIPS=['명함전달','견적서제출','담당자부재','타사견적중'];   /* V2.21: 간결하게 4개 — 누르면 클릭한 날의 「월/일」이 앞에 붙는다(12/18 명함전달) */
   function memoChipDate(){var d=new Date();return (d.getMonth()+1)+'/'+d.getDate()}
@@ -2733,7 +2742,7 @@ function editor(s,paint){
   row('비고',memoWrap);
   syncMemoChips();
 
-  /* 4) 계약 (한일+타사 = 한일과 다른 업체가 함께 들어간 복수 업체 계약) */
+  /* 6) 계약 (한일+타사 = 한일과 다른 업체가 함께 들어간 복수 업체 계약) */
   var cc=el('div','chips'),rv=txt('rival','예: 삼표, 유진'),rvRow;
   function syncCtChips(){[].forEach.call(cc.children,function(x){var v=x.getAttribute('data-ct');if(!v)return;var on=(s.ct||'미정')===v;var cls=v==='한일'?'acc':v==='한일+타사'?'mix':v==='타사'?'oth':'';x.className='chip'+(on?' on'+(cls?' '+cls:''):'')});syncOwnerLock()}
   function showRivalRow(){
@@ -2745,17 +2754,10 @@ function editor(s,paint){
     b.onclick=function(){saveCt(o[0]);if(o[0]==='한일+타사')rv.focus()};cc.appendChild(b)});
   row('계약구분',cc);rvRow=row('타사 업체명',rv);syncCtChips();showRivalRow();
 
-  /* 5) 시공사 · 현장 담당자(최종 확인자) */
-  var two=el('div','two');var a1=el('div');a1.appendChild(el('div','e-lbl','시공사'));a1.appendChild(txt('con','시공사 이름'));
-  var a2=el('div');a2.appendChild(el('div','e-lbl','현장 담당자(최종 확인자)'));a2.appendChild(repPick('owner'));
-  two.appendChild(a1);two.appendChild(a2);var tw=el('div','e-row');tw.appendChild(two);ed.appendChild(tw);
+  /* 7) 시공사 — 단독 행, 계약구분 아래 (V2.22) */
+  row('시공사',txt('con','시공사 이름'));
 
-  /* 6) 확인일자 */
-  var dr=el('div','e-date'),di=el('input');di.type='date';di.value=s.chk||'';di.onchange=function(){save('chk',di.value)};
-  var tb=el('button','btn','오늘');tb.onclick=function(){di.value=today();save('chk',di.value)};
-  dr.appendChild(di);dr.appendChild(tb);row('확인일자',dr);
-
-  /* 7) 🚫 관리제외 — 접이식
+  /* 8) 🚫 관리제외 — 접이식
      [ ] 1군현장(R열) [ ] 타사계약(O열 '타사') [ ] 준공(L열 '준공') [ ] 관급(V열) [ ] 기타(비고 태그)
      기타는 옆 칸에 사유를 직접 적는다(예: 허가취소, 착공연기) — 사유가 있으면 제외 상태.
      체크하고 저장하면 5분 동안 원래 권역 리스트·지도에 빨간 테두리와 'N분 뒤 제외'로 남았다가
@@ -2855,7 +2857,7 @@ function editor(s,paint){
   etcInp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();etcDirty=true;etcFlush()}};
   syncExcl();
 
-  /* 8) 우선표시 */
+  /* 9) 우선표시 */
   var prc=el('div','chips');
   /* 🔥착공임박·⭐관심은 배타 선택 — 하나를 켜면 다른 하나는 자동으로 꺼진다(V2.16) */
   function syncPrio(){[].forEach.call(prc.children,function(x){x.className='chip'+(hasPrio(s,x.getAttribute('data-prio'))?' on':'')})}
