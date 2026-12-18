@@ -230,6 +230,8 @@ section[hidden]{display:none!important}
 .sact:active{background:var(--panel2)}
 .sact.pri{min-width:32px;padding:0;font-size:14px;letter-spacing:1px;color:var(--muted)}
 .sact.pri.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.sact.cam{min-width:32px;padding:0 8px;font-size:14px}
+.sact-file{display:none!important}
 .sact.new{color:var(--muted)}
 .sact.new[hidden]{display:none!important}
 .sact.busy,.newok.busy{opacity:.5;pointer-events:none}
@@ -337,6 +339,10 @@ section[hidden]{display:none!important}
 .e-memo{display:flex;flex-direction:column}
 .e-memo .e-text{line-height:1.55}
 .memo-tgl{align-self:flex-start;font-size:12px;font-weight:800;color:var(--accent);padding:6px 0;min-height:32px}
+.memochips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.mchip{font-size:12px;font-weight:700;line-height:1;padding:0 10px;min-height:30px;border-radius:999px;border:1px solid var(--line);background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
+.mchip:active{background:var(--accent);color:#fff}
+.mchip.on{border-color:var(--accent);background:var(--accent);color:#fff}
 .more{display:block;width:100%;padding:13px;margin:6px 0 0;border:1px solid var(--line);border-radius:var(--r);color:var(--muted);font-size:14px;font-weight:600;background:var(--panel)}
 .empty,.loading{padding:40px 16px;text-align:center;color:var(--muted);font-size:14px}
 .addbox{background:var(--panel);border:1px solid var(--accent);border-radius:var(--r);padding:12px;margin:8px 0}
@@ -412,6 +418,8 @@ section[hidden]{display:none!important}
 .pm-tool[disabled]{opacity:.42}
 .pm-foot{display:flex;gap:8px;padding:10px 12px 13px;border-top:1px solid var(--line2);background:var(--panel)}
 .pm-foot .btn{flex:1;min-height:46px;font-size:14.5px;font-weight:800}
+.pm-foot #pmCancel{flex:0 0 84px}
+.pm-foot #pmDone{font-size:14px;padding-left:6px;padding-right:6px}
 .lightbox{position:fixed;inset:0;z-index:2000;background:rgba(8,10,13,.9);display:flex;align-items:center;justify-content:center;padding:14px}
 .lightbox[hidden]{display:none!important}
 .lightbox img{max-width:100%;max-height:88vh;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.55)}
@@ -942,7 +950,7 @@ section[hidden]{display:none!important}
     </div>
     <div class="pm-foot">
       <button class="btn" id="pmCancel" type="button">취소</button>
-      <button class="btn acc" id="pmDone" type="button">모자이크 완료 · 첨부</button>
+      <button class="btn acc" id="pmDone" type="button">가리기 완료 · 바로 첨부</button>
     </div>
   </div>
 </div>
@@ -970,8 +978,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.19';
+var APP_VER='V2.20';
 var VER_HISTORY=[
+  {ver:'V2.20',date:'2026-12-18',note:'현장 입력·사진 스마트 개편 — 리스트 카드 「편집」 옆 📷 원탭 사진 첨부(여러 장 선택) · 사진 가리기 화면 버튼 「가리기 완료 · 바로 첨부」와 1/3 진행 표시 · 편집창 순서를 현장 사진 → 현장상태 → 비고(원탭 메모 칩) → 계약구분 → 시공사·담당자 → 확인일자 → 관리제외 → 우선표시로 재배치 · 사진 업로드·현장상태 변경 시 확인일자(오늘)와 최종 확인자(로그인 본인) 자동 저장'},
   {ver:'V2.19',date:'2026-12-16',note:'지도 범례(#legSites) 문구 정리 — 노란 스마일 핀 라벨 「한일·한일+타사 계약」 → 「당사 계약건」 · 빨간 느낌표 핀 라벨 「담당·확인」 → 「확인」 · 회색 핀 라벨 「방문 21일 (착공임박 7일·관심 14일)」 → 「방문 21일 경과 (착공임박 7일·관심 14일)」 · 관리제외 핀 라벨 「관리제외(관급·6개월)」 → 「관리제외 현장」'},
   {ver:'V2.18',date:'2026-12-15',note:'지도 화면 상단의 전환 버튼 3개(🗺️ 권역지도·🏙️ 부천대장·🏙️ 인천계양) 제거 — 첫 화면의 지도 버튼 3개는 그대로 두고, 지도로 들어간 화면에서는 「← 뒤로」 아래 바로 제목이 오도록 정리 · 상단 기준일시(2026-… 기준)를 「한일시멘트 부천공장·레미콘 영업지도」 제목의 왼쪽 시작선에 나란히 정렬(휴대폰 헤더)'},
   {ver:'V2.17',date:'2026-12-15',note:'회색 핀 경과 기준 조정 — 착공임박은 확인 후 7일, 관심은 확인 후 14일, 일반 현장은 21일 초과에 회색으로 바뀜(이전 5·10·14일). 지도 범례를 「방문 21일 (착공임박 7일·관심 14일)」, 지도 부제를 「회색은 21일 초과(착공임박 7일·관심 14일)」로 함께 수정'},
@@ -1338,11 +1347,18 @@ function pmClose(keep){
   PM.onDone=null;PM.onCancel=null;
   if(cv){cv.width=1;cv.height=1}
   if(m)m.hidden=true;
+  var tt=$('pmTitle'),bd=$('pmDone');
+  if(tt)tt.textContent='🔒 사진 개인정보 가리기';
+  if(bd)bd.textContent='가리기 완료 · 바로 첨부';
   if(!keep&&cb)cb();
 }
-function pmOpen(file,done,cancel){
+function pmOpen(file,done,cancel,info){
   var m=$('pmModal'),cv=$('pmCanvas');
   if(!m||!cv){if(cancel)cancel();return}
+  var idx=(info&&info.idx)||0,total=(info&&info.total)||1;
+  var tt=$('pmTitle'),bd=$('pmDone');
+  if(tt)tt.textContent=total>1?('🔒 사진 개인정보 가리기 · '+(idx+1)+'/'+total):'🔒 사진 개인정보 가리기';
+  if(bd)bd.textContent=total>1?('가리기 완료 · 바로 첨부 ('+(idx+1)+'/'+total+')'):'가리기 완료 · 바로 첨부';
   PM.onDone=done;PM.onCancel=cancel;PM.undo.length=0;
   m.hidden=false;pmStat('사진 준비 중…','');pmTools();
   var u=URL.createObjectURL(file),im=new Image();
@@ -1406,9 +1422,145 @@ $('pmSz').onclick=function(ev){
   var t=ev.target;while(t&&t!==this&&!(t.getAttribute&&t.getAttribute('data-r')))t=t.parentNode;
   if(t&&t.getAttribute&&t.getAttribute('data-r'))pmSetSize(+t.getAttribute('data-r'));
 };
+/* ---------- V2.20: 여러 장 사진 순차 첨부 · 확인일·확인자 자동 반영 ---------- */
+var FIELD_SAVE_Q={},FIELD_SAVE_RUN={};
+/* 같은 현장의 saveField 는 보낸 순서대로 하나씩 처리 — 연속 호출 때 응답 순서·upd 가 꼬이지 않게 한다.
+   콜백 안에서 다음 저장을 또 넣어도(확인일→확인자) 재진입으로 같은 요청이 두 번 나가지 않게 RUN 으로 막는다. */
+function saveFieldSeq(s,field,val,ok,fail){
+  var tab=tabOf(s),key=(tab||'')+'|'+s.id;
+  var q=FIELD_SAVE_Q[key]||(FIELD_SAVE_Q[key]=[]);
+  q.push({tab:tab,field:field,val:val,ok:ok,fail:fail});
+  if(FIELD_SAVE_RUN[key])return;
+  FIELD_SAVE_RUN[key]=true;
+  function pump(){
+    if(!q.length){FIELD_SAVE_RUN[key]=false;delete FIELD_SAVE_Q[key];return}
+    var j=q[0];
+    call('saveField',[j.tab,s.id,j.field,j.val],function(res){
+      q.shift();
+      try{if(j.ok)j.ok(res)}finally{pump()}
+    },function(m){
+      q.shift();
+      try{if(j.fail)j.fail(m)}finally{pump()}
+    });
+  }
+  pump();
+}
+function loginUserName(){
+  var n=String(LOGIN_NAME||'').trim();
+  if(!n)return '';
+  for(var i=0;i<(REPS||[]).length;i++){var r=String(REPS[i]||'').trim();if(r&&r===n)return r}
+  return n;
+}
+/* 지금 상태에서 자동으로 채울 확인일·확인자를 미리 정한다.
+   확인일을 오늘로 바꾸기 전에 ownerLockReason 을 봐야 이미 오늘 확인한 현장으로 오인해 잠기지 않는다. */
+function autoConfirmPlan(s){
+  var t=today(),nm=loginUserName();
+  return {today:t,name:nm,
+    needChk:String(s.chk||'').trim()!==t,
+    needOwner:!!(nm&&!ownerLockReason(s)&&String(s.owner||'').trim()!==nm)};
+}
+function autoConfirmLabel(applied){
+  applied=applied||[];
+  var c=applied.indexOf('chk')>=0,o=applied.indexOf('owner')>=0;
+  if(c&&o)return '확인일·확인자 자동 반영';
+  if(c)return '확인일 자동 반영';
+  if(o)return '확인자 자동 반영';
+  return '';
+}
+function applyAutoConfirm(s,plan,opt){
+  opt=opt||{};
+  var steps=[];
+  if(plan&&plan.needChk)steps.push(['chk',plan.today]);
+  if(plan&&plan.needOwner)steps.push(['owner',plan.name]);
+  var applied=[],failed=[];
+  function next(i){
+    if(i>=steps.length){if(opt.done)opt.done(applied,failed);return}
+    var f=steps[i][0],v=steps[i][1],old=s[f];
+    s[f]=v;markDirty(s);
+    if(opt.onUpdate)opt.onUpdate();
+    saveFieldSeq(s,f,v,function(res){
+      if(res&&res.upd)s.upd=res.upd;
+      markDirty(s);cacheSave(DATA);
+      applied.push(f);
+      if(opt.onUpdate)opt.onUpdate();
+      next(i+1);
+    },function(){
+      if(s[f]===v)s[f]=old;
+      failed.push(f);
+      if(opt.onUpdate)opt.onUpdate();
+      next(i+1);
+    });
+  }
+  next(0);
+}
+function uploadPhotoData(s,data,w,h,fname,opt){
+  opt=opt||{};
+  var b64=String(data).split(',')[1]||'';
+  var nm=(fname||'현장사진').replace(/\.[A-Za-z0-9]+$/,'').slice(-60)+'.jpg';
+  var hadMax=(s.photos||[]).length>=PHOTO_MAX;
+  if(opt.onUploadStart)opt.onUploadStart(w,h);
+  call('uploadSitePhoto',[tabOf(s),s.id,b64,'image/jpeg',nm],function(res){
+    if(res&&res.photos)s.photos=res.photos;
+    else if(res&&res.url)s.photos=(s.photos||[]).concat([res.url]);
+    s.upd=(res&&res.upd)||stampEdit();
+    markDirty(s);cacheSave(DATA);
+    if(opt.onUploaded)opt.onUploaded(res,hadMax);
+    if(opt.onOk)opt.onOk(res,hadMax);
+  },function(m){if(opt.onErr)opt.onErr(m)});
+}
+/* 고른 사진들을 한 장씩 pmOpen(가리기) → uploadSitePhoto 로 이어 올린다.
+   사진이 하나 이상 올라가면 마지막에 확인일(오늘)·확인자(로그인 본인)를 자동 저장한다. */
+function startPhotoBatch(s,fileList,opt){
+  opt=opt||{};
+  var files=[],skipped=0;
+  for(var i=0;i<fileList.length;i++){
+    var f=fileList[i];if(!f)continue;
+    if(f.size>25*1024*1024){skipped++;continue}
+    files.push(f);
+  }
+  if(skipped&&opt.onSkip)opt.onSkip(skipped);
+  if(!files.length)return;
+  var have=(s.photos||[]).length;
+  if(have+files.length>PHOTO_MAX){
+    var msg='현장 사진은 최대 '+PHOTO_MAX+'장까지 저장됩니다.\n';
+    if(have)msg+='지금 '+have+'장이라 새 사진 '+files.length+'장을 올리면 가장 오래된 사진부터 목록에서 지워집니다. ';
+    msg+='계속할까요?';
+    if(!confirm(msg))return;
+  }
+  var plan=autoConfirmPlan(s);
+  var total=files.length,idx=0,doneCount=0,autoDone=false,hadError=false;
+  if(opt.onBusy)opt.onBusy(true);
+  function finish(canceled){
+    if(opt.onBusy)opt.onBusy(false);
+    function finalize(applied,failed){
+      if(opt.onDone)opt.onDone({uploaded:doneCount,total:total,canceled:!!canceled,error:hadError,autoApplied:applied,autoFailed:failed,skipped:skipped});
+    }
+    if(doneCount>0&&!autoDone){
+      autoDone=true;
+      applyAutoConfirm(s,plan,{onUpdate:opt.onUpdate,done:finalize});
+    }else finalize([],[]);
+  }
+  function next(){
+    if(idx>=total){finish(false);return}
+    var my=idx++,f=files[my];
+    pmOpen(f,function(data,w,h){
+      uploadPhotoData(s,data,w,h,f.name,{
+        onUploadStart:function(){if(opt.onStatus)opt.onStatus('사진 올리는 중… ('+(my+1)+'/'+total+')',false)},
+        onUploaded:function(res,hadMax){
+          doneCount++;
+          if(opt.onUploaded)opt.onUploaded(res,hadMax,my,total);
+          next();
+        },
+        onErr:function(m){hadError=true;if(opt.onError)opt.onError(m,my,total);finish(false)}
+      });
+    },function(){finish(true)},{idx:my,total:total});
+  }
+  next();
+}
 /* 잠금 화면으로 돌아간다(30일이 지났거나 토큰이 서버에서 사라졌을 때) */
 function lock(msg){
   tokClear();     /* 30일 토큰과 옛 공용 비밀번호를 함께 지운다 */
+  clearLoginName();
   cacheClear();   /* 보안: 잠금 상태에서는 저장해 둔 현장 데이터(localStorage)도 함께 지운다 */
   viewClear();    /* 마지막에 보던 화면 기록도 지운다 — 로그아웃·만료 뒤에는 첫 화면부터 */
   DATA=null;cur=null;show('home');$('regions').textContent='';
@@ -2244,11 +2396,37 @@ function card(s){
   var itxt=el('span','itxt');info.appendChild(itxt);
   ft.appendChild(info);
   var acts=el('div','sacts');
+  var camIn=el('input');camIn.type='file';camIn.accept='image/*';camIn.multiple=true;camIn.className='sact-file';camIn.setAttribute('aria-label','사진 바로 첨부');
+  var cb=el('button','sact cam','📷');cb.type='button';cb.title='사진 바로 첨부 (여러 장 가능)';cb.setAttribute('aria-label','사진 바로 첨부');
   var eb=el('button','sact','편집');eb.type='button';
   var ok2=el('button','sact new','✓ 확인');ok2.type='button';ok2.title='NEW 배지만 지우기 (입력한 값은 그대로)';
   var mb=el('button','sact pri','⋯');mb.type='button';mb.setAttribute('aria-label','더보기 메뉴');
-  acts.appendChild(eb);acts.appendChild(ok2);acts.appendChild(mb);
+  acts.appendChild(camIn);acts.appendChild(cb);acts.appendChild(eb);acts.appendChild(ok2);acts.appendChild(mb);
   ft.appendChild(acts);c.appendChild(ft);
+  cb.onclick=function(e){e.stopPropagation();e.preventDefault();if(cb.className.indexOf('busy')>=0)return;camIn.click()};
+  camIn.onchange=function(e){
+    e.stopPropagation();
+    var fs=camIn.files?[].slice.call(camIn.files):[];
+    camIn.value='';
+    if(!fs.length)return;
+    startPhotoBatch(s,fs,{
+      onBusy:function(b){cb.className='sact cam'+(b?' busy':'');cb.disabled=!!b},
+      onSkip:function(n){toast('25MB를 넘는 사진 '+n+'장은 건너뛰었습니다')},
+      onUpdate:function(){paint();cacheSave(DATA)},
+      onUploaded:function(res,hadMax,idx,total){paint();saveTagShow('사진 올리는 중… '+(idx+1)+'/'+total)},
+      onError:function(m){toast('사진을 올리지 못했습니다'+(m?' — '+m:' — 다시 시도해 주세요'))},
+      onDone:function(info){
+        if(!info.uploaded){if(info.canceled){saveTagShow('');toast('사진 첨부를 취소했습니다')}return}
+        var lb=autoConfirmLabel(info.autoApplied);
+        var msg='사진 '+info.uploaded+'장 저장'+(lb?' · '+lb:'')+(info.error?' · 일부 사진 실패':'')+(info.canceled?' · 남은 사진 취소':'');
+        saveTagShow(msg,'done');toast(msg);
+        if(info.autoApplied&&info.autoApplied.length){
+          rSubRefresh();
+          if(view==='region'&&cur&&(cur.mode==='new'||cur.mode==='owner'))renderList();
+        }
+      }
+    });
+  };
   /* ⋯ 더보기 — ⭐관심 · 🔥착공임박 · 지도 */
   var menu=el('div','site-menu');menu.hidden=true;c.appendChild(menu);
   function mi(txt,fn){var b=el('button','mitem',txt);b.type='button';b.onclick=function(e){e.stopPropagation();fn()};menu.appendChild(b);return b}
@@ -2334,35 +2512,62 @@ function editor(s,paint){
   var mapRow=el('div','edmapbar'),mapBtn=el('button','btn','📍 지도에서 보기');
   mapBtn.type='button';mapBtn.onclick=function(){showSiteOnMap(s)};
   mapRow.appendChild(mapBtn);ed.appendChild(mapRow);
-  function save(field,val){
-    if(s[field]===val)return;var old=s[field],ou=s.upd;s[field]=val;markDirty(s);syncChips();paint();stt.className='state';stt.textContent='저장 중…';
-    call('saveField',[tabOf(s),s.id,field,val],function(res){
+  var memoTimer=null,mtxt=null,memoChipsBox=null;
+  function save(field,val,opts){
+    opts=opts||{};
+    if(s[field]===val){if(opts.after)opts.after(null);return}
+    var old=s[field];
+    s[field]=val;markDirty(s);syncChips();if(field==='memo')syncMemoChips();paint();
+    stt.className='state';stt.textContent='저장 중…';
+    saveFieldSeq(s,field,val,function(res){
       s.upd=(res&&res.upd)||stampEdit();if(res&&res.st)s.st=res.st;
       markDirty(s);cacheSave(DATA);   /* 저장 직후 로컬 캐시도 최신 값으로 — 새로고침해도 방금 값이 남는다 */
-      syncChips();syncOwnerLock();syncExcl();paint();stt.textContent='시트에 저장됨';
+      syncChips();syncOwnerLock();syncExcl();if(field==='memo')syncMemoChips();paint();
+      stt.className='state';stt.textContent='시트에 저장됨';
       if(view==='region'&&cur&&cur.mode==='excl'&&!rawExclude(s))renderList();   /* 제외가 풀리면 관리제외 리스트에서 바로 빠진다 */
       if(view==='region'&&cur&&cur.mode==='status'&&s.st!==cur.arg)renderList();  /* 상태를 바꾸면 지금 모아보기에서 빠진다 */
       if(view==='region'&&cur&&cur.mode==='ct'&&!ctMatch(s,cur.arg))renderList();  /* 계약구분을 바꾸면 지금 모아보기에서 빠진다 */
+      if(opts.after)opts.after(res);
     },function(m){
-      s[field]=old;s.upd=ou;syncChips();syncOwnerLock();syncExcl();paint();stt.className='state err';
+      if(s[field]===val)s[field]=old;
+      syncChips();if(field==='memo')syncMemoChips();syncOwnerLock();syncExcl();paint();
+      stt.className='state err';
       stt.textContent=(field==='owner'&&m&&String(m).indexOf('계약 완료')>=0)?'계약 완료 현장은 담당자를 변경할 수 없습니다.':'저장 실패 — 다시 시도해 주세요';
+      if(opts.fail)opts.fail(m);
     });
   }
   function row(lbl,node){var r=el('div','e-row');r.appendChild(el('div','e-lbl',lbl));r.appendChild(node);ed.appendChild(r);return r}
+  function syncDateField(){if(di&&document.activeElement!==di)di.value=s.chk||''}
+  function runAutoConfirm(plan,done){
+    if(!plan||(!plan.needChk&&!plan.needOwner)){if(done)done([],[]);return}
+    applyAutoConfirm(s,plan,{
+      onUpdate:function(){syncChips();syncOwnerLock();syncExcl();syncDateField();paint()},
+      done:function(applied,failed){
+        if(applied.length){
+          var lb=autoConfirmLabel(applied);
+          stt.className='state';stt.textContent=lb;toast(lb);
+          if(typeof rSubRefresh==='function')rSubRefresh();
+        }else if(failed.length){
+          stt.className='state err';stt.textContent='확인일·확인자 자동 반영에 실패했습니다';
+        }
+        if(done)done(applied,failed);
+      }
+    });
+  }
   /* 계약구분 버튼 3개: 미계약(시트 '미정') · 한일 · 한일+타사.
      O열을 '관리제외 > 타사계약' 체크와 함께 쓰므로, '타사'로 저장돼 있던 현장은 여기서 다른 값을 고르면
      타사계약이 풀리며 원래 리스트로 돌아온다(서버도 같은 규칙). '한일+타사'는 제외 대상이 아니다. */
   function saveCt(val){
-    var oldCt=s.ct,oldSt=s.st,ou=s.upd;s.ct=val;markDirty(s);
+    var oldCt=s.ct,oldSt=s.st;s.ct=val;markDirty(s);
     if(oldCt==='타사'&&oldSt==='관리제외')s.st='미착공(허가)';
     syncChips();syncCtChips();showRivalRow();syncExcl();paint();stt.className='state';stt.textContent='저장 중…';
-    call('saveField',[tabOf(s),s.id,'ct',val],function(res){
+    saveFieldSeq(s,'ct',val,function(res){
       s.upd=(res&&res.upd)||stampEdit();if(res&&res.st)s.st=res.st;
       markDirty(s);cacheSave(DATA);
-      syncChips();syncCtChips();showRivalRow();syncExcl();paint();stt.textContent='시트에 저장됨';
+      syncChips();syncCtChips();showRivalRow();syncExcl();paint();stt.className='state';stt.textContent='시트에 저장됨';
       if(view==='region'){if(cur&&cur.mode==='excl'&&!rawExclude(s))renderList();else if(cur&&cur.mode==='contract'&&!(s.ct==='한일'||s.ct==='한일+타사'))renderList();else if(cur&&cur.mode==='ct'&&!ctMatch(s,cur.arg))renderList()}
     },function(){
-      s.ct=oldCt;s.st=oldSt;s.upd=ou;syncChips();syncCtChips();showRivalRow();syncExcl();paint();stt.className='state err';stt.textContent='저장 실패 — 다시 시도해 주세요';
+      s.ct=oldCt;s.st=oldSt;syncChips();syncCtChips();showRivalRow();syncExcl();paint();stt.className='state err';stt.textContent='저장 실패 — 다시 시도해 주세요';
     });
   }
   /* 우선표시를 켜면 편집창을 닫고 그 현장이 맨 위로 올라간 리스트를 보여 준다 */
@@ -2400,15 +2605,153 @@ function editor(s,paint){
     }
     return sel;
   }
-  // 현장상태 — 미착공(허가)·철거전·철거중·나대지·착공계·공사중 (준공은 아래 관리제외 사유 체크박스로)
+
+  /* 1) 📷 현장 사진 — 찍거나 고른 사진을 브라우저에서 줄여 올리고, U열 목록과 맞춘다 */
+  var phRow=el('div','e-row');phRow.appendChild(el('div','e-lbl','📷 현장 사진'));
+  var phBox=el('div','photos');phRow.appendChild(phBox);
+  var phAdd=el('label','ph-add','📷 사진 첨부 · 여러 장 가능');
+  var phFile=el('input');phFile.type='file';phFile.accept='image/*';phFile.multiple=true;
+  phAdd.appendChild(phFile);phRow.appendChild(phAdd);
+  phRow.appendChild(el('div','ph-note','사진을 고르면 한 장씩 먼저 🔒 가리기 화면이 열립니다 — 얼굴은 자동으로, 번호판 등은 손가락으로 문질러 가린 뒤 「가리기 완료 · 바로 첨부」를 누르면 다음 사진으로 넘어갑니다. 여러 장을 한 번에 고를 수 있고, 사진은 긴 변 1024px·JPEG로 줄여 저장하며 최대 '+PHOTO_MAX+'장까지 저장되고, 넘으면 가장 오래된 사진부터 목록에서 바뀝니다. 사진 파일은 구글 드라이브 「개인현장_사진」 폴더에 남습니다.'));
+  ed.appendChild(phRow);
+  function syncPhotos(){
+    phBox.textContent='';
+    /* 화면에는 최신 사진이 맨 왼쪽 — 시트 U열은 오래된 사진이 앞(서버 저장 순서 그대로) */
+    (s.photos||[]).slice().reverse().forEach(function(u){
+      var it=el('div','ph-item'),im=el('img');
+      im.src=u;im.alt='현장 사진';im.loading='lazy';
+      im.onclick=function(){openPhoto(u)};
+      var del=el('button','ph-del','✕');del.type='button';del.title='사진 목록에서 지우기';
+      del.onclick=function(ev){ev.stopPropagation();delPhoto(u,del)};
+      it.appendChild(im);it.appendChild(del);phBox.appendChild(it);
+    });
+    phBox.hidden=!(s.photos&&s.photos.length);
+  }
+  function delPhoto(u,btn){
+    if(!confirm('이 사진을 현장 사진 목록에서 지울까요?\n(드라이브에 있는 사진 파일은 그대로 남습니다)'))return;
+    btn.disabled=true;stt.className='state';stt.textContent='사진 삭제 중…';
+    call('deleteSitePhoto',[tabOf(s),s.id,u],function(res){
+      s.photos=(res&&res.photos)||[];s.upd=stampEdit();markDirty(s);cacheSave(DATA);syncPhotos();paint();stt.textContent='사진을 목록에서 지웠습니다';
+    },function(){btn.disabled=false;stt.className='state err';stt.textContent='사진을 지우지 못했습니다 — 다시 시도해 주세요'});
+  }
+  /* 고른 사진은 바로 올리지 않고 🔒 가리기 화면을 먼저 연다 — 가려진 JPEG만 업로드된다(V2.15)
+     여러 장이면 한 장씩 가리기 → 업로드로 이어 가고, 끝나면 확인일·확인자를 자동으로 채운다(V2.20). */
+  phFile.onchange=function(){
+    var files=phFile.files?[].slice.call(phFile.files):[];
+    phFile.value='';   /* 같은 사진을 다시 고를 수 있게 미리 비운다 */
+    if(!files.length)return;
+    startPhotoBatch(s,files,{
+      onBusy:function(b){phAdd.classList.toggle('busy',!!b)},
+      onSkip:function(n){var msg='25MB를 넘는 사진 '+n+'장은 건너뛰었습니다';toast(msg);stt.className='state';stt.textContent=msg},
+      onStatus:function(msg){stt.className='state';stt.textContent=msg},
+      onUploaded:function(res,hadMax,idx,total){
+        syncPhotos();paint();
+        stt.className='state';
+        var wm=(res&&res.warning)?(' · '+res.warning):'';
+        stt.textContent='사진 '+(idx+1)+'/'+total+' 저장됨'+(hadMax?' · 가장 오래된 사진 1장이 목록에서 빠졌습니다':'')+wm;
+      },
+      onUpdate:function(){syncPhotos();syncOwnerLock();syncDateField();paint()},
+      onError:function(m){stt.className='state err';stt.textContent='사진을 올리지 못했습니다'+(m?' — '+m:' — 다시 시도해 주세요')},
+      onDone:function(info){
+        if(!info.uploaded){if(info.canceled){stt.className='state';stt.textContent='사진 첨부를 취소했습니다'}return}
+        var lb=autoConfirmLabel(info.autoApplied);
+        var msg='사진 '+info.uploaded+'장 저장'+(lb?' · '+lb:'')+(info.error?' · 일부 사진 실패':'')+(info.canceled?' · 남은 사진 취소':'');
+        stt.className='state';stt.textContent=msg;
+        toast(lb||('사진 '+info.uploaded+'장 저장'));
+        if(lb&&typeof rSubRefresh==='function')rSubRefresh();
+      }
+    });
+  };
+  syncPhotos();
+
+  /* 2) 현장상태 — 미착공(허가)·철거전·철거중·나대지·착공계·공사중 (준공은 아래 관리제외 사유 체크박스로) */
   var ch=el('div','chips');
   var preSt=(s.st==='준공'||s.st==='관리제외')?'미착공(허가)':(s.st||'미착공(허가)');
   function syncChips(){[].forEach.call(ch.children,function(x){x.className='chip'+(s.st===x.textContent?' on':'')})}
+  function setStatus(n){
+    var plan=autoConfirmPlan(s);
+    preSt=n;
+    save('st',n,{after:function(){runAutoConfirm(plan)}});
+  }
   STATUSES.forEach(function(n){var b=el('button','chip'+(s.st===n?' on':''),n);b.type='button';
-    b.onclick=function(){preSt=n;save('st',n)};ch.appendChild(b)});
+    b.onclick=function(){setStatus(n)};ch.appendChild(b)});
   row('현장상태',ch);
 
-  /* ---------- 🚫 관리제외 ----------
+  /* 3) 비고 — 시트에는 기타 제외사유 태그('[제외사유: …]')가 맨 앞에 함께 저장되지만,
+     입력창에는 순수 비고만 보여 준다. 저장할 때 지금 태그를 앞에 다시 붙여 보낸다(V1.78). */
+  var MEMO_CHIPS=['명함 전달','담당자 부재','착공 대기','부지 빈 땅','철거 진행 중','타사 견적 중'];
+  function memoTxt(){
+    var i=el('textarea','e-text');i.rows=2;i.placeholder='현장 상황 메모 (철거 일정, 연락처 등)';
+    i.value=memoNoTag(s.memo);
+    function push(){
+      clearTimeout(memoTimer);memoTimer=null;
+      var b=i.value.trim();var m=String(s.memo||'').match(EX_TAG);
+      save('memo',m?(m[0]+(b?' '+b:'')):b);
+    }
+    i.oninput=function(){clearTimeout(memoTimer);memoTimer=setTimeout(push,700);syncMemoChips()};
+    i.onblur=function(){push()};
+    return i;
+  }
+  /* 제외사유가 바뀌면(기타 체크·해제) 비고 칸의 본문 표시도 다시 맞춘다 — 입력 중이면 건드리지 않는다 */
+  function syncMemoBox(){if(mtxt&&document.activeElement!==mtxt){mtxt.value=memoNoTag(s.memo);syncMemoChips()}}
+  function syncMemoChips(){
+    if(!memoChipsBox)return;
+    var v=mtxt?mtxt.value:'';
+    [].forEach.call(memoChipsBox.children,function(b){
+      var p=b.getAttribute('data-phrase')||'';
+      b.className='mchip'+(p&&v.indexOf(p)>=0?' on':'');
+    });
+  }
+  function addMemoChip(phrase){
+    if(!mtxt)return;
+    clearTimeout(memoTimer);memoTimer=null;
+    var body=mtxt.value.trim();
+    if(body.indexOf(phrase)>=0){toast('이미 비고에 있는 문구입니다');syncMemoChips();return}
+    var sep=!body?'':(/[\n,.;/·!?]$/.test(body)?' ':', ');
+    var nxt=body+sep+phrase;
+    mtxt.value=nxt;
+    var m=String(s.memo||'').match(EX_TAG);
+    save('memo',m?(m[0]+(nxt?' '+nxt:'')):nxt);
+    syncMemoChips();
+  }
+  mtxt=memoTxt();
+  var memoWrap=el('div','e-memo');memoWrap.appendChild(mtxt);
+  /* 비고가 길면 접어 두고 「메모 전체 보기」로 펼친다 */
+  if(String(memoNoTag(s.memo)).length>90){
+    mtxt.rows=2;
+    var mtgl=el('button','memo-tgl','메모 전체 보기');mtgl.type='button';
+    mtgl.onclick=function(){var big=mtxt.rows<8;mtxt.rows=big?12:2;mtgl.textContent=big?'메모 접기':'메모 전체 보기';if(big)mtxt.scrollIntoView({block:'center'})};
+    memoWrap.appendChild(mtgl);
+  }
+  memoChipsBox=el('div','memochips');
+  MEMO_CHIPS.forEach(function(ph){var b=el('button','mchip',ph);b.type='button';b.setAttribute('data-phrase',ph);b.onclick=function(){addMemoChip(ph)};memoChipsBox.appendChild(b)});
+  memoWrap.appendChild(memoChipsBox);
+  row('비고',memoWrap);
+  syncMemoChips();
+
+  /* 4) 계약 (한일+타사 = 한일과 다른 업체가 함께 들어간 복수 업체 계약) */
+  var cc=el('div','chips'),rv=txt('rival','예: 삼표, 유진'),rvRow;
+  function syncCtChips(){[].forEach.call(cc.children,function(x){var v=x.getAttribute('data-ct');if(!v)return;var on=(s.ct||'미정')===v;var cls=v==='한일'?'acc':v==='한일+타사'?'mix':v==='타사'?'oth':'';x.className='chip'+(on?' on'+(cls?' '+cls:''):'')});syncOwnerLock()}
+  function showRivalRow(){
+    var v=s.ct||'미정',need=(v==='타사'||v==='한일+타사');
+    if(rvRow){rvRow.hidden=!need;var lb=rvRow.querySelector('.e-lbl');if(lb)lb.textContent=(v==='한일+타사')?'타사 업체명 (여러 곳은 쉼표로)':'타사 업체명'}
+  }
+  [['미정','미계약'],['한일','한일'],['한일+타사','한일+타사']].forEach(function(o){
+    var b=el('button','chip',o[1]);b.type='button';b.setAttribute('data-ct',o[0]);
+    b.onclick=function(){saveCt(o[0]);if(o[0]==='한일+타사')rv.focus()};cc.appendChild(b)});
+  row('계약구분',cc);rvRow=row('타사 업체명',rv);syncCtChips();showRivalRow();
+
+  /* 5) 시공사 · 현장 담당자(최종 확인자) */
+  var two=el('div','two');var a1=el('div');a1.appendChild(el('div','e-lbl','시공사'));a1.appendChild(txt('con','시공사 이름'));
+  var a2=el('div');a2.appendChild(el('div','e-lbl','현장 담당자(최종 확인자)'));a2.appendChild(repPick('owner'));
+  two.appendChild(a1);two.appendChild(a2);var tw=el('div','e-row');tw.appendChild(two);ed.appendChild(tw);
+
+  /* 6) 확인일자 */
+  var dr=el('div','e-date'),di=el('input');di.type='date';di.value=s.chk||'';di.onchange=function(){save('chk',di.value)};
+  var tb=el('button','btn','오늘');tb.onclick=function(){di.value=today();save('chk',di.value)};
+  dr.appendChild(di);dr.appendChild(tb);row('확인일자',dr);
+
+  /* 7) 🚫 관리제외 — 접이식
      [ ] 1군현장(R열) [ ] 타사계약(O열 '타사') [ ] 준공(L열 '준공') [ ] 관급(V열) [ ] 기타(비고 태그)
      기타는 옆 칸에 사유를 직접 적는다(예: 허가취소, 착공연기) — 사유가 있으면 제외 상태.
      체크하고 저장하면 5분 동안 원래 권역 리스트·지도에 빨간 테두리와 'N분 뒤 제외'로 남았다가
@@ -2507,110 +2850,8 @@ function editor(s,paint){
   etcInp.onblur=function(){etcFlush()};
   etcInp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();etcDirty=true;etcFlush()}};
   syncExcl();
-  // 확인일자
-  var dr=el('div','e-date'),di=el('input');di.type='date';di.value=s.chk||'';di.onchange=function(){save('chk',di.value)};
-  var tb=el('button','btn','오늘');tb.onclick=function(){di.value=today();save('chk',di.value)};
-  dr.appendChild(di);dr.appendChild(tb);row('확인일자',dr);
-  // 계약 (한일+타사 = 한일과 다른 업체가 함께 들어간 복수 업체 계약)
-  var cc=el('div','chips'),rv=txt('rival','예: 삼표, 유진'),rvRow;
-  function syncCtChips(){[].forEach.call(cc.children,function(x){var v=x.getAttribute('data-ct');if(!v)return;var on=(s.ct||'미정')===v;var cls=v==='한일'?'acc':v==='한일+타사'?'mix':v==='타사'?'oth':'';x.className='chip'+(on?' on'+(cls?' '+cls:''):'')});syncOwnerLock()}
-  function showRivalRow(){
-    var v=s.ct||'미정',need=(v==='타사'||v==='한일+타사');
-    if(rvRow){rvRow.hidden=!need;var lb=rvRow.querySelector('.e-lbl');if(lb)lb.textContent=(v==='한일+타사')?'타사 업체명 (여러 곳은 쉼표로)':'타사 업체명'}
-  }
-  [['미정','미계약'],['한일','한일'],['한일+타사','한일+타사']].forEach(function(o){
-    var b=el('button','chip',o[1]);b.type='button';b.setAttribute('data-ct',o[0]);
-    b.onclick=function(){saveCt(o[0]);if(o[0]==='한일+타사')rv.focus()};cc.appendChild(b)});
-  row('계약구분',cc);rvRow=row('타사 업체명',rv);syncCtChips();showRivalRow();
-  var two=el('div','two');var a1=el('div');a1.appendChild(el('div','e-lbl','시공사'));a1.appendChild(txt('con','시공사 이름'));
-  var a2=el('div');a2.appendChild(el('div','e-lbl','현장 담당자(최종 확인자)'));a2.appendChild(repPick('owner'));
-  two.appendChild(a1);two.appendChild(a2);var tw=el('div','e-row');tw.appendChild(two);ed.appendChild(tw);
-  /* 비고 — 시트에는 기타 제외사유 태그('[제외사유: …]')가 맨 앞에 함께 저장되지만,
-     입력창에는 순수 비고만 보여 준다. 저장할 때 지금 태그를 앞에 다시 붙여 보낸다(V1.78). */
-  function memoTxt(){
-    var i=el('textarea','e-text');i.rows=2;i.placeholder='현장 상황 메모 (철거 일정, 연락처 등)';
-    i.value=memoNoTag(s.memo);
-    var t;
-    function push(){var b=i.value.trim();var m=String(s.memo||'').match(EX_TAG);save('memo',m?(m[0]+(b?' '+b:'')):b)}
-    i.oninput=function(){clearTimeout(t);t=setTimeout(push,700)};
-    i.onblur=function(){clearTimeout(t);push()};
-    return i;
-  }
-  /* 제외사유가 바뀌면(기타 체크·해제) 비고 칸의 본문 표시도 다시 맞춘다 — 입력 중이면 건드리지 않는다 */
-  function syncMemoBox(){if(mtxt&&document.activeElement!==mtxt)mtxt.value=memoNoTag(s.memo)}
-  /* 비고가 길면 접어 두고 「메모 전체 보기」로 펼친다 */
-  var mtxt=memoTxt();
-  if(String(memoNoTag(s.memo)).length>90){
-    mtxt.rows=2;
-    var mwrap=el('div','e-memo');mwrap.appendChild(mtxt);
-    var mtgl=el('button','memo-tgl','메모 전체 보기');mtgl.type='button';
-    mtgl.onclick=function(){var big=mtxt.rows<8;mtxt.rows=big?12:2;mtgl.textContent=big?'메모 접기':'메모 전체 보기';if(big)mtxt.scrollIntoView({block:'center'})};
-    mwrap.appendChild(mtgl);row('비고',mwrap);
-  }else row('비고',mtxt);
-  /* 📷 현장 사진 — 찍거나 고른 사진을 브라우저에서 줄여 올리고, U열 목록과 맞춘다 */
-  var phRow=el('div','e-row');phRow.appendChild(el('div','e-lbl','📷 현장 사진'));
-  var phBox=el('div','photos');phRow.appendChild(phBox);
-  var phAdd=el('label','ph-add','📷 사진 첨부');
-  var phFile=el('input');phFile.type='file';phFile.accept='image/*';
-  phAdd.appendChild(phFile);phRow.appendChild(phAdd);
-  phRow.appendChild(el('div','ph-note','사진을 고르면 먼저 🔒 가리기 화면이 열립니다 — 얼굴은 자동으로, 번호판 등은 손가락으로 문질러 가린 뒤 첨부하세요. 사진은 긴 변 1024px·JPEG로 줄여 저장하며 최대 '+PHOTO_MAX+'장까지 저장되고, 넘으면 가장 오래된 사진부터 목록에서 바뀝니다. 사진 파일은 구글 드라이브 「개인현장_사진」 폴더에 남습니다.'));
-  ed.appendChild(phRow);
-  var replaceOld=false;   /* 이번에 올린 사진이 12장을 넘겨 오래된 사진을 교체했는지 */
-  function syncPhotos(){
-    phBox.textContent='';
-    /* 화면에는 최신 사진이 맨 왼쪽 — 시트 U열은 오래된 사진이 앞(서버 저장 순서 그대로) */
-    (s.photos||[]).slice().reverse().forEach(function(u){
-      var it=el('div','ph-item'),im=el('img');
-      im.src=u;im.alt='현장 사진';im.loading='lazy';
-      im.onclick=function(){openPhoto(u)};
-      var del=el('button','ph-del','✕');del.type='button';del.title='사진 목록에서 지우기';
-      del.onclick=function(ev){ev.stopPropagation();delPhoto(u,del)};
-      it.appendChild(im);it.appendChild(del);phBox.appendChild(it);
-    });
-    phBox.hidden=!(s.photos&&s.photos.length);
-  }
-  function delPhoto(u,btn){
-    if(!confirm('이 사진을 현장 사진 목록에서 지울까요?\n(드라이브에 있는 사진 파일은 그대로 남습니다)'))return;
-    btn.disabled=true;stt.className='state';stt.textContent='사진 삭제 중…';
-    call('deleteSitePhoto',[tabOf(s),s.id,u],function(res){
-      s.photos=(res&&res.photos)||[];s.upd=stampEdit();markDirty(s);cacheSave(DATA);syncPhotos();paint();stt.textContent='사진을 목록에서 지웠습니다';
-    },function(){btn.disabled=false;stt.className='state err';stt.textContent='사진을 지우지 못했습니다 — 다시 시도해 주세요'});
-  }
-  /* 고른 사진은 바로 올리지 않고 🔒 가리기 화면을 먼저 연다 — 가려진 JPEG만 업로드된다(V2.15) */
-  function uploadShrunkPhoto(data,w,h,fname){
-    var b64=String(data).split(',')[1]||'';
-    stt.className='state';stt.textContent='사진 올리는 중… ('+w+'×'+h+'px)';
-    var nm=(fname||'현장사진').replace(/\.[A-Za-z0-9]+$/,'').slice(-60)+'.jpg';
-    call('uploadSitePhoto',[tabOf(s),s.id,b64,'image/jpeg',nm],function(res){
-      phAdd.classList.remove('busy');phFile.value='';
-      if(res&&res.photos)s.photos=res.photos;
-      else if(res&&res.url)s.photos=(s.photos||[]).concat([res.url]);
-      s.upd=stampEdit();markDirty(s);cacheSave(DATA);syncPhotos();paint();
-      stt.className='state';
-      stt.textContent=(res&&res.warning)?('사진 저장됨 · '+res.warning):(replaceOld?'사진 저장됨 · 가장 오래된 사진 1장이 목록에서 빠졌습니다':'사진을 시트에 저장했습니다');
-      toast('현장 사진 저장'+(res&&res.warning?' (공유 설정 확인 필요)':''));
-    },function(m){
-      phAdd.classList.remove('busy');phFile.value='';
-      stt.className='state err';stt.textContent='사진을 올리지 못했습니다'+(m?' — '+m:' — 다시 시도해 주세요');
-    });
-  }
-  phFile.onchange=function(){
-    var f=phFile.files&&phFile.files[0];if(!f)return;
-    if(f.size>25*1024*1024){toast('사진이 너무 큽니다 (25MB 이하)');phFile.value='';return}
-    /* 이미 최대 장수면 먼저 알리고 동의를 받는다 — 확인하면 서버가 가장 오래된 사진을 목록에서 빼고 새 사진을 맨 뒤에 넣는다 */
-    replaceOld=(s.photos||[]).length>=PHOTO_MAX;
-    if(replaceOld&&!confirm('현장 사진은 최대 '+PHOTO_MAX+'장까지 저장됩니다.\n새 사진을 올리면 가장 오래된 사진이 목록에서 지워집니다. 계속할까요?')){phFile.value='';return}
-    phFile.value='';   /* 같은 사진을 다시 고를 수 있게 미리 비운다 */
-    phAdd.classList.add('busy');
-    stt.className='state';stt.textContent='사진 가리는 중…';
-    pmOpen(f,function(data,w,h){
-      uploadShrunkPhoto(data,w,h,f.name);
-    },function(){
-      phAdd.classList.remove('busy');
-      stt.className='state';stt.textContent='사진 첨부를 취소했습니다';
-    });
-  };
-  syncPhotos();
+
+  /* 8) 우선표시 */
   var prc=el('div','chips');
   /* 🔥착공임박·⭐관심은 배타 선택 — 하나를 켜면 다른 하나는 자동으로 꺼진다(V2.16) */
   function syncPrio(){[].forEach.call(prc.children,function(x){x.className='chip'+(hasPrio(s,x.getAttribute('data-prio'))?' on':'')})}
@@ -2661,7 +2902,10 @@ function openAddForm(){
 };
 
 /* ---------- 접속 잠금: 사내메일 아이디 + 비밀번호 + 메일 6자리 인증 + 30일 기기 토큰 ---------- */
-var TOK_KEY='hanilTok', LOGIN_ID='', LOGIN_PW='', CHAL='', LOGIN_NAME='', RESET_MODE=false;
+var TOK_KEY='hanilTok', LOGIN_NAME_KEY='hanilLoginName', LOGIN_ID='', LOGIN_PW='', CHAL='', RESET_MODE=false;
+var LOGIN_NAME=(function(){try{return localStorage.getItem(LOGIN_NAME_KEY)||''}catch(e){return ''}})();
+function setLoginName(n){n=String(n||'').trim();if(!n)return;LOGIN_NAME=n;try{localStorage.setItem(LOGIN_NAME_KEY,n)}catch(e){}}
+function clearLoginName(){LOGIN_NAME='';try{localStorage.removeItem(LOGIN_NAME_KEY)}catch(e){}}
 /* 메일 앱에 인증번호를 보러 갔다가 돌아오면 폰 브라우저가 페이지를 새로고침해
    인증번호 입력 단계가 사라지던 문제 — 보낸 상태(아이디·가린 주소·challenge·보낸 시각)를
    10분 동안 localStorage에 남겨 두고, 새로고침되면 아이디/비밀번호 화면 대신 그 화면을 되살린다.
@@ -2784,6 +3028,7 @@ function pendRestore(){
    카드를 바로 닫으면 첫 화면이 그려질 때까지 빈 화면이 보이므로, 인증 성공 안내를 띄운 채로
    첫 데이터가 그려지는 순간 lockClose() 로 닫는다(로딩이 길어도 상태가 이어진다). */
 function lockEnter(name){
+  if(name)setLoginName(name);
   RESET_MODE=false;syncTopH();stopResendTick();
   $('lockStep1').hidden=true;$('lockStep2').hidden=true;$('lockStep3').hidden=true;
   $('lockFoot').textContent='인증되었습니다. 화면을 불러오는 중입니다…';
@@ -2850,7 +3095,7 @@ function loginVerifyDo(){
   gsRun('loginVerify',[CHAL,c,deviceName()],function(res){
     $('codeBtn').disabled=false;
     if(res&&res.ok&&res.token){
-      tokSave(res.token);LOGIN_NAME=res.name;$('codeInput').value='';
+      tokSave(res.token);setLoginName(res.name);$('codeInput').value='';
       pendClear();stopResendTick();
       if(res.mustChange){
         RESET_MODE=!!res.reset;
@@ -2935,8 +3180,8 @@ function boot(){
   $('lock').hidden=false;lockSay('확인 중…');   /* 저장해 둔 자료가 없을 때(최초 1회 등)만 로딩 안내 */
   gsRun('checkSession',[PW,deviceName()],function(res){
     if(res&&res.ok&&res.mustChange){RESET_MODE=false;$('pwIntro').textContent='처음 로그인입니다. 본인만의 새 비밀번호를 정해 주세요.';setupPwSave(res.email||'');$('lock').hidden=false;lockStep(3);lockSay('인증은 끝났습니다. 새 비밀번호를 정하면 이 기기에서 30일 동안 유지됩니다.');try{$('newPw1').focus()}catch(e){}}
-    else if(res&&res.ok){$('lock').hidden=true;lockSay('');syncTopH();load()}
-    else{tokClear();cacheClear();$('lock').hidden=false;lockStep(1);$('pwInput').value='';lockSay('30일이 지났거나 기기가 바뀌어 다시 인증이 필요합니다. 로그인해 주세요.');}
+    else if(res&&res.ok){if(res.name)setLoginName(res.name);$('lock').hidden=true;lockSay('');syncTopH();load()}
+    else{tokClear();clearLoginName();cacheClear();$('lock').hidden=false;lockStep(1);$('pwInput').value='';lockSay('30일이 지났거나 기기가 바뀌어 다시 인증이 필요합니다. 로그인해 주세요.');}
   },function(){
     $('lock').hidden=false;lockSay('확인하지 못했습니다. 잠시 후 다시 시도해 주세요.');
   });
@@ -2947,6 +3192,7 @@ function boot(){
 function checkSessionQuiet(){
   gsRun('checkSession',[PW,deviceName()],function(res){
     if(!res||!res.ok){lock('30일이 지났거나 기기가 바뀌어 다시 인증이 필요합니다. 로그인해 주세요.');return}
+    if(res.name)setLoginName(res.name);
     if(res.mustChange){
       cacheClear();viewClear();DATA=null;cur=null;show('home');$('regions').textContent='';
       RESET_MODE=false;$('pwIntro').textContent='처음 로그인입니다. 본인만의 새 비밀번호를 정해 주세요.';setupPwSave(res.email||'');
