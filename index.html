@@ -459,6 +459,17 @@ section[hidden]{display:none!important}
 .lockmail{font-size:12px;color:var(--accent);font-weight:700;margin:0 0 8px;word-break:break-all}
 .lockbox #codeInput{letter-spacing:.3em;text-align:center;font-size:19px;font-weight:800}
 .lockbox #lockStep2 .btn{margin-bottom:8px}
+/* 레미콘 영업지도 열람 권한 안내 화면(V2.37) — 로그인은 됐지만 영업지도 허용 9명 밖일 때 */
+.forbidden{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.forbidden[hidden]{display:none!important}
+.fbbox{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:24px 20px;text-align:center}
+.fbkick{font-size:12px;color:var(--accent);font-weight:700}
+.fbbox h2{font-size:19px;margin:2px 0 0}
+.fbicon{font-size:30px;line-height:1;margin:16px 0 8px}
+.fbmsg{font-size:14.5px;font-weight:800;line-height:1.55;color:var(--ink);margin:0 0 6px;word-break:keep-all}
+.fbsub{font-size:12.5px;line-height:1.5;color:var(--muted);margin:0 0 18px;word-break:keep-all}
+.fbbox .btn{display:block;width:100%;box-sizing:border-box;text-decoration:none;text-align:center}
+.fbbox .btn + .btn{margin-top:8px}
 .locknote{font-size:12px;color:var(--warn);margin-top:5px}
 #pwForgot{margin-top:9px;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--panel2);min-height:34px;padding:7px 10px}
 .ad-users{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
@@ -469,6 +480,8 @@ section[hidden]{display:none!important}
 .ad-user{font-size:12px;color:var(--muted);line-height:1.6;padding:9px 0;border-top:1px solid var(--line2)}
 .ad-user:first-of-type{border-top:0;padding-top:2px}
 .ad-user .ad-who{color:var(--ink);font-weight:700;overflow-wrap:anywhere}
+.ad-user .ad-who .ad-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800;line-height:1.5;vertical-align:1px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);white-space:nowrap}
+.ad-user .ad-who .ad-badge.sm{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
 .ad-user .ad-ll{margin-top:2px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .ad-user .ad-ll.none{color:var(--dim)}
 .ad-user .ad-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -944,6 +957,19 @@ section[hidden]{display:none!important}
   </form>
 </div>
 
+<!-- 🔒 레미콘 영업지도 열람 권한 안내 (V2.37) — 로그인은 됐지만 영업지도 허용 9명 밖일 때 -->
+<div class="forbidden" id="vForbidden" hidden>
+  <div class="fbbox" role="alert" aria-live="polite">
+    <div class="fbkick">한일시멘트 부천레미콘공장</div>
+    <h2>레미콘 영업지도</h2>
+    <div class="fbicon" aria-hidden="true">🔒</div>
+    <p class="fbmsg" id="fbMsg">레미콘 영업지도는 영업팀·공장장·관리팀장만 열람할 수 있습니다.</p>
+    <p class="fbsub">부천공장 출하 달력은 같은 계정으로 계속 이용할 수 있습니다.</p>
+    <a class="btn acc" id="fbDispatch" href="https://kingslimes.github.io/bucheon-dispatch/" target="_top">부천공장 출하 달력 열기</a>
+    <button class="btn" id="fbLogout" type="button">로그아웃</button>
+  </div>
+</div>
+
 <div class="modal" id="admin" hidden>
   <div class="mbox">
     <div class="editbar"><button class="btn" id="adBack" type="button">← 뒤로</button><span></span></div>
@@ -1070,8 +1096,11 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.36';
+var APP_VER='V2.37';
+/* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
+var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.37',date:'2026-12-21',note:'열람 권한 분리 — 로그인 허용 21명(부천공장 출하 달력 SSO 공용)과 레미콘 영업지도 열람·편집 권한 9명(영업팀·공장장·관리팀장)을 서버에서 분리 · 권한 없는 사내메일은 checkSession salesmapAllowed:false 또는 데이터 API SALESMAP_FORBIDDEN → 깔끔한 접근 안내 화면(부천공장 출하 달력 열기 · 로그아웃) 표시 및 남아 있던 캐시 즉시 삭제 · 관리자 모드 허용 명단 각 행에 영업지도/출하 달력 전용 배지'},
   {ver:'V2.36',date:'2026-12-21',note:'관리자 모드 허용 명단 — 부천레미콘공장 21명(기존 9명+품질관리팀 10명+관리팀 2명) 표시 · 사내메일 아이디만 입력해도 @hanil.com 자동 등록(협력사·타 도메인은 서버에서 거부) · 「명단에서 제외」 누르면 확인 팝업을 먼저 띄우고 승인 때만 제외(그 사람의 30일 기기 토큰도 폐기) · 추가·제외 즉시 목록 새로고침'},
   {ver:'V2.35',date:'2026-12-21',note:'편집창 관리제외 5버튼(완공·1군사·관급·타사계약·기타) 글자 크기를 바로 위 현장상태 4버튼과 같은 13px·같은 글자굵기(800)·같은 자간(-0.02em)으로 통일하고 안쪽 좌우 여백만 3px→2px로 줄임 — 5버튼 너비는 기존처럼 완전히 똑같이(flex 1 1 0 · 390px 63.2px·360px 57.2px) 유지하고 타사계약 잘림·줄바꿈 없음 · 트랙 배경색·계약구분 트랙·단일 선택·관리제외 확인 팝업·기타 사유 입력칸·5분 유예 동작 변경 없음'},
   {ver:'V2.34',date:'2026-12-21',note:'편집창 현장상태(철거전·철거중·나대지·공사중)·관리제외(완공·1군사·관급·타사계약·기타)·계약구분(미계약·한일·한일+타사) 세 줄 세그먼트 버튼의 바깥 트랙에 카드 배경과 확실히 구분되는 둥근 배경색 통일(라이트 웜베이지 회색 #e8e3d8 · 다크 #242c34) — 비선택 버튼 투명 배경·글씨 대비 4.5:1 이상(라이트 --seg-ink #4f5762 · 다크 #a7b1bd), 활성 버튼은 진한 단색+흰 글씨+9px 둥근 모서리·그림자 유지(계약구분 활성색 의미 그대로 미계약=검정 계열·한일=오렌지 계열·한일+타사=보라 계열, 대비 4.5:1 이상) · 동작·저장 로직 변경 없음'},
@@ -1662,6 +1691,7 @@ function startPhotoBatch(s,fileList,opt){
 /* 잠금 화면으로 돌아간다(30일이 지났거나 토큰이 서버에서 사라졌을 때).
    keepToken=true 면 토큰·캐시는 그대로 두고 잠금 화면만 띄운다(일시 통신 오류 보호, V2.23) */
 function lock(msg,keepToken){
+  FORBIDDEN=false;var fbx=$('vForbidden');if(fbx)fbx.hidden=true;
   if(!keepToken){
     tokClear();     /* 30일 토큰과 옛 공용 비밀번호를 함께 지운다 */
     clearLoginName();
@@ -1675,6 +1705,33 @@ function lock(msg,keepToken){
   lockStep(1);
   lockSay(msg||'사내메일 아이디와 비밀번호를 입력하세요.');
 }
+/* ---------- 🔒 레미콘 영업지도 열람 권한 안내 (V2.37) ----------
+   로그인(사내메일 6자리 인증)은 부천레미콘공장 21명 모두 되지만 레미콘 영업지도 데이터는
+   영업팀·공장장·관리팀장 9명만 열람한다. checkSession 의 salesmapAllowed===false 또는
+   데이터 API 의 SALESMAP_FORBIDDEN 응답을 받으면 지도·목록 대신 이 안내 화면을 띄우고
+   남아 있던 캐시(localStorage·화면 데이터)는 즉시 비운다. 토큰은 출하 달력 SSO 용으로 남긴다. */
+var FORBIDDEN=false;
+function showForbidden(){
+  FORBIDDEN=true;
+  try{cacheClear()}catch(e){}
+  try{viewClear()}catch(e){}
+  DATA=null;cur=null;REPS=[];PENDING_DATA=null;DIRTY_SITES={};
+  ['admin','verModal','exclModal','rmUserModal','lightbox','pmModal'].forEach(function(id){var n=$(id);if(n)n.hidden=true});
+  ['vHome','vRegion','vNt','vScore','vMap'].forEach(function(id){var n=$(id);if(n)n.hidden=true});
+  ['prioTop','regions','moreRows','ntRows','boxRows'].forEach(function(id){var n=$(id);if(n)n.textContent=''});
+  var ta=$('topAt');if(ta)ta.textContent='';
+  $('lock').hidden=true;lockSay('');
+  $('vForbidden').hidden=false;
+  try{window.scrollTo(0,0)}catch(e){}
+}
+$('fbLogout').onclick=function(){
+  var done=function(){
+    FORBIDDEN=false;$('vForbidden').hidden=true;
+    lock('로그아웃했습니다. 사내메일 인증을 다시 받아 주세요.');
+  };
+  if(!PW){done();return}
+  gsRun('logout',[PW],done,done);
+};
 var EXEC_API_URL='https://script.google.com/macros/s/AKfycbwKSNcpkhlOCIB80C0whxG408GDNBQoWOCICzXzxmcGd55BXM2KRPNBinCSzqLMIKlJ/exec';
 function gsRun(fn,args,ok,fail){
   if(window.google&&window.google.script&&window.google.script.run){
@@ -1689,16 +1746,22 @@ function gsRun(fn,args,ok,fail){
     body:JSON.stringify({fn:fn,args:args||[]})
   }).then(function(res){return res.json()}).then(function(d){
     if(d&&d.ok){if(ok)ok(d.result)}
-    else{if(fail)fail(new Error((d&&d.error)||'SERVER_ERROR'))}
+    else{
+      var msg=(d&&d.error)||'SERVER_ERROR';
+      if(String(msg).indexOf('SALESMAP_FORBIDDEN')>=0){showForbidden();return}
+      if(fail)fail(new Error(msg))
+    }
   }).catch(function(e){if(fail)fail(e)});
 }
 /* 서버 호출: 첫 인자로 접속 비밀번호를 붙이고, AUTH_REQUIRED 면 잠금 화면으로 */
 function call(fn,args,ok,fail){
   gsRun(fn,[PW].concat(args||[]),function(res){
     if(res&&res.error==='AUTH_REQUIRED'){lock('로그인이 만료되었습니다. 다시 로그인해 주세요.');return}
+    if(res&&res.error==='SALESMAP_FORBIDDEN'){showForbidden();return}
     if(ok)ok(res)
   },function(e){
     var m=(e&&e.message)||String(e);
+    if(m.indexOf('SALESMAP_FORBIDDEN')>=0){showForbidden();return}
     if(m.indexOf('AUTH_REQUIRED')>=0){lock('로그인이 필요합니다. 다시 로그인해 주세요.');return}
     toast(m);if(fail)fail(m)
   });
@@ -1772,6 +1835,7 @@ function viewClear(){try{localStorage.removeItem(VIEW_KEY)}catch(e){}}
 function viewSave(){
   if(!PW||!DATA)return;                          /* 로그인 전에는 저장하지 않는다 */
   var lk=$('lock');if(lk&&!lk.hidden)return;     /* 잠금 화면이 떠 있으면 저장하지 않는다 */
+  if(FORBIDDEN)return;                           /* 열람 권한 안내 화면에서는 저장하지 않는다(V2.37) */
   var nv={v:NAV.v||'home',mode:NAV.mode||'',arg:NAV.arg||'',layer:'',pk:''};
   /* 전체 검색은 NAV를 거치지 않으므로 화면에 열려 있는 것으로 다시 만든다(편집창 레이어는 저장하지 않는다) */
   if(view==='region'&&cur){
@@ -3319,6 +3383,7 @@ function boot(){
   }
   $('lock').hidden=false;lockSay('확인 중…');   /* 저장해 둔 자료가 없을 때(최초 1회 등)만 로딩 안내 */
   gsRun('checkSession',[PW,deviceName()],function(res){
+    if(res&&res.ok&&res.salesmapAllowed===false){showForbidden();return}
     if(res&&res.ok&&res.mustChange){RESET_MODE=false;$('pwIntro').textContent='처음 로그인입니다. 본인만의 새 비밀번호를 정해 주세요.';setupPwSave(res.email||'');$('lock').hidden=false;lockStep(3);lockSay('인증은 끝났습니다. 새 비밀번호를 정하면 이 기기에서 30일 동안 유지됩니다.');try{$('newPw1').focus()}catch(e){}}
     else if(res&&res.ok){if(res.name)setLoginName(res.name);$('lock').hidden=true;lockSay('');syncTopH();load()}
     else if(res&&res.error==='AUTH_REQUIRED'){
@@ -3338,6 +3403,7 @@ function boot(){
 function checkSessionQuiet(){
   gsRun('checkSession',[PW,deviceName()],function(res){
     if(res&&res.ok){
+      if(res.salesmapAllowed===false){showForbidden();return}
       if(res.name)setLoginName(res.name);
       if(res.mustChange){
         cacheClear();viewClear();DATA=null;cur=null;show('home');$('regions').textContent='';
@@ -3375,7 +3441,10 @@ function loadAdUsers(){
     box.appendChild(hd);
     res.users.forEach(function(u){
       var row=el('div','ad-user');
-      row.appendChild(el('div','ad-who',u.name+' · '+u.email+(!u.set?' (아직 첫 로그인 전)':(u.must?' (초기 비밀번호 상태)':' (설정됨)'))));
+      var who=el('div','ad-who',u.name+' · '+u.email+(!u.set?' (아직 첫 로그인 전)':(u.must?' (초기 비밀번호 상태)':' (설정됨)')));
+      var sm=(typeof u.salesmap==='boolean')?u.salesmap:(SALESMAP_USERS.indexOf(String(u.email||'').trim().toLowerCase())>=0);
+      who.appendChild(el('span','ad-badge'+(sm?' sm':''),sm?'영업지도':'출하 달력 전용'));
+      row.appendChild(who);
       row.appendChild(el('div',u.lastLogin?'ad-ll':'ad-ll none',u.lastLogin?'최종 접속: '+u.lastLogin:'접속 기록 없음'));
       var acts=el('div','ad-acts');
       var b=el('button','btn mini','1212로 초기화');b.type='button';
