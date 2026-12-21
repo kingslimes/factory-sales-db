@@ -332,6 +332,18 @@ section[hidden]{display:none!important}
 .chip.on.acc{border-color:var(--accent);background:var(--accent);color:#fff}
 .chip.on.oth{border-color:var(--dim);background:var(--dim);color:#fff}
 .chip.on.mix{border-color:var(--mgmt);background:var(--mgmt);color:#fff}
+/* V2.33 — 현장상태·관리제외 세그먼트 버튼(부신이 도면 .plan-row 스타일) */
+.seg-row{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--panel2)}
+.seg-row button{flex:1 1 0;min-width:0;min-height:36px;padding:0 5px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:800;font-size:13px;letter-spacing:-.02em;white-space:nowrap;transition:background .15s ease,color .15s ease,box-shadow .15s ease}
+.seg-row button[aria-pressed="true"]{background:var(--accent-ink);color:var(--panel);box-shadow:0 2px 6px rgba(223,85,24,.28)}
+.seg-row.seg-excl button{font-size:12px;padding:0 3px}
+.seg-row.seg-excl button[aria-pressed="true"]{background:var(--danger);color:var(--panel);box-shadow:0 2px 6px rgba(179,38,30,.28)}
+.seg-cur{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;color:var(--muted);background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.seg-cur[hidden]{display:none!important}
+.exetcbox{margin-top:6px;display:flex}
+.exetcbox[hidden]{display:none!important}
+.exetcbox .exetc{flex:1 1 auto;width:100%;min-width:0}
+.exnote[hidden]{display:none!important}
 .e-date{display:flex;gap:6px}
 .e-date input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:var(--r-sm);padding:8px 9px}
 .e-text{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:var(--r-sm);padding:9px 10px;outline:none;resize:vertical}
@@ -481,6 +493,13 @@ section[hidden]{display:none!important}
 .verlist li.cur b{color:var(--accent)}
 .verwho{display:inline-block;margin-top:7px;font-size:13px;font-weight:900;color:var(--ink);background:var(--accent-soft);border:1px solid var(--accent);border-radius:9px;padding:7px 10px;line-height:1.3}
 .verfoot{display:flex;justify-content:flex-end;gap:8px}
+/* 관리제외 확인 경고 팝업(V2.33) */
+.btn.danger{border-color:var(--danger);background:var(--danger);color:var(--panel)}
+.exmbox{max-width:340px}
+.excl-msg{margin:0 0 8px;font-size:14px;font-weight:800;line-height:1.55;color:var(--ink);word-break:keep-all}
+.excl-sub{margin:0 0 16px;font-size:12px;line-height:1.55;color:var(--muted);word-break:keep-all}
+.excl-foot{display:flex;gap:8px}
+.excl-foot .btn{flex:1;min-height:44px;font-weight:800}
 
 /* ---------- 신도시 페이지 바 · 카드 ---------- */
 .pagebar{position:sticky;top:var(--topH,0px);z-index:20;display:flex;align-items:center;gap:8px;background:var(--bg);margin:0 -12px;padding:6px 12px;border-bottom:1px solid transparent}
@@ -1002,6 +1021,19 @@ section[hidden]{display:none!important}
   </div>
 </div>
 
+<!-- 🚫 관리제외 확인 경고 팝업(V2.33) — 꺼진 상태에서 제외 버튼을 누르면 먼저 띄운다 -->
+<div class="modal" id="exclModal" hidden>
+  <div class="mbox exmbox" role="dialog" aria-modal="true" aria-labelledby="exclTitle">
+    <h2 id="exclTitle">관리제외 확인</h2>
+    <p class="excl-msg" id="exclMsg"></p>
+    <p class="excl-sub">5분 뒤 목록·지도에서 제외되며, 5분 안에 다시 누르면 취소됩니다.</p>
+    <div class="excl-foot">
+      <button class="btn" id="exclCancel" type="button">취소</button>
+      <button class="btn danger" id="exclOk" type="button">승인</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
 "use strict";
@@ -1018,8 +1050,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.32';
+var APP_VER='V2.33';
 var VER_HISTORY=[
+  {ver:'V2.33',date:'2026-12-21',note:'편집창 현장상태를 철거전·철거중·나대지·공사중 한 줄 세그먼트 버튼으로, 바로 아래 관리제외를 완공·1군사·관급·타사계약·기타 5개 한 줄 세그먼트 버튼(단일 선택 · 켜진 버튼을 다시 누르면 해제)으로 개편 — 꺼진 상태에서 제외 버튼을 누르면 「관리제외 확인」 경고 팝업(취소/승인)을 먼저 띄우고 5분 유예 루틴은 그대로 · 기존 접이식 관리제외 블록 제거 · 상태 4개 버튼에 없는 값(미착공(허가)·착공계·준공·관리제외)은 「현재: …」 배지로 보호'},
   {ver:'V2.32',date:'2026-12-21',note:'신도시 블록(부천대장·인천계양) 편집창에 「시공사(건설사)」 입력칸 추가 — 블록마다 시공사를 웹앱에서 직접 바꿔 저장(시트 「신도시_블록」 F열) · 비우고 저장하면 「미정」으로 저장 · 저장 즉시 카드 배지·정보줄·지도 핀 색(착공 초록 유지 / 확정 예정 파랑 / 미정 주황)·팝업·검색·NEW 배지에 반영 · 진행단계 인자(stage)는 그대로 두고 시공사만 보냄'},
   {ver:'V2.31',date:'2026-12-21',note:'지도 핀 열 때 흔들림 수정 — PRE_GEO 에 없던 주소를 백그라운드 OSM Nominatim·기기 캐시로 찾아 핀을 옮기던 실시간 지오코딩을 없앰(동 중심에 먼저 찍혔다가 잠깐 뒤 옮겨지던 현상) · 신규 14곳 정확 좌표를 PRE_GEO 에 추가(카카오 지오코딩 + 연속지적도 필지 일치 확인) · 같은 좌표에 겹친 핀의 나선 오프셋을 현장PK 순으로 고정해 시트 행 순서가 바뀌어도 핀이 밀리지 않게 함'},
   {ver:'V2.3',date:'2026-12-21',note:'지도 핀 팝업에 「🚚 거리 재기」 추가 — 한일시멘트 부천공장에서 누른 현장(해체·철거·신도시 블록 포함)까지 네이버 추천 경로의 도로 거리·예상 시간을 지도 파란 경로선과 하단 카드로 표시(물류지도 경로 프록시 재사용·재탭은 캐시로 즉시 표시) · 카드에 「🚛 네이버 길찾기」 링크 · 레미콘(3축 4종) 중량·높이 제한은 미반영 안내 · 기존 「📍 네이버 지도」는 위치만 열기 그대로 · 편집창에서 ⭐관심·🔥착공임박을 눌러도 편집창이 닫히지 않고 칩·카드 강조만 바로 바뀌며 완료를 누를 때 리스트가 새 순서로 정리됨(관심 누르면 카드가 닫히던 문제 수정)'},
@@ -2715,18 +2748,154 @@ function editor(s,paint){
   /* 3) 현장 담당자(최종 확인자) — 확인일자 바로 아래 단독 행 (V2.22: 시공사와의 2열에서 분리) */
   row('현장 담당자(최종 확인자)',repPick('owner'));
 
-  /* 4) 현장상태 — 미착공(허가)·착공계·공사중·철거전·철거중·나대지 (준공은 아래 관리제외 사유 체크박스로) */
-  var ch=el('div','chips');
+  /* 4) 현장상태 — 철거전 · 철거중 · 나대지 · 공사중 세그먼트 토글(V2.33)
+     부신이 도면(.plan-row)처럼 한 줄 세그먼트 버튼. 시트 값이 4개 버튼에 없는 값이면(미착공(허가)·착공계·준공·관리제외)
+     버튼 4개를 모두 비활성으로 두고 「현재: …」 배지로 기존 값을 지켜 보여 준다. */
   var preSt=(s.st==='준공'||s.st==='관리제외')?'미착공(허가)':(s.st||'미착공(허가)');
-  function syncChips(){[].forEach.call(ch.children,function(x){x.className='chip'+(s.st===x.textContent?' on':'')})}
+  var SEG_ST=['철거전','철거중','나대지','공사중'];
+  var stSeg=el('div','seg-row');stSeg.setAttribute('role','group');stSeg.setAttribute('aria-label','현장상태');
+  var stCur=el('div','seg-cur','');stCur.hidden=true;
+  function syncChips(){
+    [].forEach.call(stSeg.children,function(x){
+      var on=(s.st===x.getAttribute('data-st'));
+      x.setAttribute('aria-pressed',on?'true':'false');
+      x.className='seg-btn'+(on?' on':'');
+    });
+    var cs=String(s.st||'');
+    var miss=SEG_ST.indexOf(cs)<0;
+    stCur.hidden=!miss;
+    stCur.textContent=miss?('현재: '+(cs||'미착공(허가)')):'';
+  }
   function setStatus(n){
     var plan=autoConfirmPlan(s);
     preSt=n;
     save('st',n,{after:function(){runAutoConfirm(plan)}});
   }
-  STATUSES.forEach(function(n){var b=el('button','chip'+(s.st===n?' on':''),n);b.type='button';
-    b.onclick=function(){setStatus(n)};ch.appendChild(b)});
-  row('현장상태',ch);
+  SEG_ST.forEach(function(n){
+    var b=el('button','seg-btn',n);b.type='button';b.setAttribute('data-st',n);b.setAttribute('aria-pressed','false');
+    b.onclick=function(){setStatus(n)};
+    stSeg.appendChild(b);
+  });
+  syncChips();
+  var stRow=el('div','e-row');stRow.appendChild(el('div','e-lbl','현장상태'));stRow.appendChild(stSeg);stRow.appendChild(stCur);ed.appendChild(stRow);
+
+  /* 4-2) 🚫 관리제외 — 현장상태 바로 아래(V2.33). 완공 | 1군사 | 관급 | 타사계약 | 기타 5개 버튼 단일 선택(배타 토글)
+     하나를 누르면 나머지 제외 플래그는 모두 해제되고 그것만 켜진다. 켜진 버튼을 다시 누르면 해제(관리제외 없음).
+     꺼진 상태에서 새로 켜면 「관리제외 확인」 경고 팝업을 먼저 띄우고, 이미 제외 중이면 팝업 없이 바로 전환한다.
+     매핑 — 완공: L열 '준공' / 1군사: R열 1군현장 / 관급: V열 관급 / 타사계약: O열 '타사' / 기타: N열 [제외사유: …] 태그 */
+  var EX_LABELS={done:'완공',tier1:'1군사',gov:'관급',rival:'타사계약',etc:'기타'};
+  var EX_KEYS=['done','tier1','gov','rival','etc'];
+  var exSeg=el('div','seg-row seg-excl');exSeg.setAttribute('role','group');exSeg.setAttribute('aria-label','관리제외');
+  var exBtns={};
+  function exActive(){
+    /* 5개 중 지금 켜진 것으로 보여 줄 하나 — 옛 데이터에 여러 플래그가 함께 있으면 버튼 순서상 앞의 하나만 활성 표시 */
+    for(var i=0;i<EX_KEYS.length;i++){
+      var k=EX_KEYS[i];
+      if(k==='done'&&s.st==='준공')return k;
+      if(k==='tier1'&&s.tier1)return k;
+      if(k==='gov'&&s.gov)return k;
+      if(k==='rival'&&s.ct==='타사')return k;
+      if(k==='etc'&&memoEtcText(s)!==null)return k;
+    }
+    return '';
+  }
+  function exStateFrom(key){return {done:key==='done',tier1:key==='tier1',gov:key==='gov',rival:key==='rival',etc:key==='etc'};}
+  function exPick(key){
+    var cur=exActive();
+    if(cur===key){saveExcl(exStateFrom(''));return}          /* 켜진 버튼 다시 누르면 경고 없이 해제 */
+    if(!cur){                                                /* 꺼진 상태에서 새로 켜기 → 경고 팝업 */
+      var lb=EX_LABELS[key];
+      exclConfirm(lb,function(){saveExcl(exStateFrom(key))});
+      return;
+    }
+    saveExcl(exStateFrom(key));                              /* 이미 제외 중 → 다른 사유로 바로 전환 */
+  }
+  EX_KEYS.forEach(function(k){
+    var b=el('button','seg-btn',EX_LABELS[k]);b.type='button';b.setAttribute('data-ex',k);b.setAttribute('aria-pressed','false');
+    b.onclick=function(){exPick(k)};
+    exBtns[k]=b;exSeg.appendChild(b);
+  });
+  var etcBox=el('div','exetcbox');etcBox.hidden=true;
+  var etcInp=el('input','exetc');etcInp.type='text';etcInp.placeholder='기타 사유 입력 (예: 허가취소, 착공연기)';
+  etcInp.value=memoEtcText(s)||'';etcInp.setAttribute('enterkeyhint','done');
+  etcBox.appendChild(etcInp);
+  /* 옛 호환 — 사유 없이 상태만 '관리제외'인 행에서만 보인다(기타 사유가 있으면 숨긴다) */
+  var legacyLbl=el('label','exck');legacyLbl.hidden=true;
+  var legacyInp=el('input');legacyInp.type='checkbox';
+  legacyLbl.appendChild(legacyInp);legacyLbl.appendChild(el('span',null,'관리제외(사유 없음)'));
+  legacyInp.onchange=function(){saveExcl(exStateFrom(''))};
+  var exNote=el('div','exnote');exNote.hidden=true;
+  var exRow=el('div','e-row');exRow.appendChild(el('div','e-lbl','관리제외'));exRow.appendChild(exSeg);exRow.appendChild(etcBox);exRow.appendChild(legacyLbl);exRow.appendChild(exNote);
+  ed.appendChild(exRow);
+  function syncExcl(){
+    var cur=exActive();
+    EX_KEYS.forEach(function(k){
+      var on=(cur===k);
+      exBtns[k].setAttribute('aria-pressed',on?'true':'false');
+      exBtns[k].className='seg-btn'+(on?' on':'');
+    });
+    var et=memoEtcText(s);
+    if(document.activeElement!==etcInp)etcInp.value=et||'';   /* 저장된 사유로 칸을 맞춘다(입력 중이면 건드리지 않음) */
+    etcBox.hidden=(cur!=='etc');                              /* 기타가 켜졌을 때만 사유 입력칸을 펼친다 */
+    var lg=(s.st==='관리제외'&&!s.tier1&&s.ct!=='타사'&&!s.gov&&et===null);
+    legacyInp.checked=lg;legacyLbl.hidden=!lg;
+    if(!rawExclude(s)){exNote.hidden=true;exNote.className='exnote';exNote.textContent='';return}
+    exNote.hidden=false;
+    if(lg){exNote.className='exnote warn';exNote.textContent='사유 없이 상태만 「관리제외」로 되어 있습니다. 아래 「관리제외(사유 없음)」 체크를 풀면 원래 권역 리스트·지도로 돌아옵니다.'}
+    else if(isPendingExclude(s)){exNote.className='exnote warn';exNote.textContent='5분 유예 중 — '+pendLabel(s)+' 원래 리스트에서 빠져 「관리제외」 목록과 지도(검은 점)로 옮겨집니다. 같은 버튼을 다시 누르면 바로 취소됩니다.'}
+    else if(isStruck(s)){exNote.className='exnote warn';exNote.textContent='관리제외 상태입니다('+exReasons(s).join('·')+'). 지도에는 검은 점으로, 「관리제외」 목록에는 6개월(180일) 동안 남습니다 — 남은 '+nf(exclDaysLeft(s))+'일. 그 뒤에는 목록·지도에서 빠집니다(시트 기록 유지). 같은 버튼을 다시 누르면 원래 권역 리스트·지도로 돌아옵니다.'}
+    else{exNote.className='exnote warn';exNote.textContent='관리제외 상태입니다('+exReasons(s).join('·')+'). 같은 버튼을 다시 누르면 원래 권역 리스트·지도로 돌아옵니다.'}
+  }
+  /* 관리제외 5개 버튼 중 하나(또는 없음)를 한 번에 저장 — 서버가 T열에 분 단위 시각까지 적어 5분 유예를 센다.
+     o = {tier1, rival, done, gov, etc, etcText, prevSt} (기존 saveExclusion 인자 그대로 — Code.gs 는 수정하지 않는다).
+     과거 체크박스와 달리 타사계약도 같은 버튼 줄에 있어 단일 선택이며, 끄거나 다른 버튼을 고르면 O열 '타사' → '미정'으로 돌아온다. */
+  function saveExcl(state){
+    if(!state)state=exStateFrom(exActive());
+    var o={tier1:!!state.tier1,rival:!!state.rival,done:!!state.done,gov:!!state.gov,
+           etc:!!state.etc,etcText:etcInp.value.trim(),prevSt:preSt};
+    var old={tier1:!!s.tier1,ct:s.ct,st:s.st,gov:!!s.gov,memo:String(s.memo||''),ou:s.upd};
+    s.tier1=o.tier1;s.gov=o.gov;
+    if(o.rival){if(s.ct==='한일')s.ct='한일+타사';else if(s.ct!=='한일+타사')s.ct='타사'}else if(s.ct==='타사')s.ct='미정';
+    if(o.done)s.st='준공';
+    else if(o.etc)s.st='관리제외';
+    else if(s.st==='준공'||s.st==='관리제외')s.st=preSt||'미착공(허가)';
+    var body=memoNoTag(old.memo);
+    s.memo=o.etc?(etcTag(o.etcText)+(body?' '+body:'')):body;   /* 화면 먼저 — 배지·비고가 바로 맞춰진다 */
+    markDirty(s);
+    syncChips();syncCtChips();showRivalRow();syncExcl();paint();syncMemoBox();
+    stt.className='state';stt.textContent=rawExclude(s)?'저장 중… (5분 유예)':'저장 중…';
+    call('saveExclusion',[tabOf(s),s.id,o],function(res){
+      if(res){s.ct=res.ct;s.st=res.st;s.tier1=res.tier1;if(res.gov!=null)s.gov=!!res.gov;if(res.memo!=null)s.memo=res.memo}
+      s.upd=(res&&res.upd)||stampNow();
+      if(!(s.st==='준공'||s.st==='관리제외'))preSt=s.st||'미착공(허가)';
+      markDirty(s);cacheSave(DATA);
+      syncChips();syncCtChips();showRivalRow();syncExcl();paint();syncMemoBox();
+      stt.textContent=(res&&res.excl)?('관리제외로 저장 · '+pendLabel(s)):'관리제외 해제 — 원래 리스트·지도로 돌아왔습니다';
+      toast((res&&res.excl)?('관리제외 저장 · '+pendLabel(s)):'관리제외를 풀었습니다');
+      if(view==='region'&&cur&&cur.mode==='excl'&&!rawExclude(s))renderList();   /* 관리제외 리스트에서 즉시 복구 */
+    },function(){
+      s.tier1=old.tier1;s.ct=old.ct;s.st=old.st;s.gov=old.gov;s.memo=old.memo;s.upd=old.ou;
+      syncChips();syncCtChips();showRivalRow();syncExcl();paint();syncMemoBox();
+      stt.className='state err';stt.textContent='저장 실패 — 다시 시도해 주세요';
+    });
+  }
+  /* 기타 사유 입력 — 적으면 기타가 켜지고, 포커스가 빠지거나 Enter·입력이 멈추면 저장한다 */
+  var etcT=null,etcDirty=false;
+  function etcFlush(){
+    clearTimeout(etcT);etcT=null;
+    if(!etcDirty)return;
+    etcDirty=false;
+    var v=etcInp.value.trim();
+    if(v&&exActive()!=='etc'){saveExcl(exStateFrom('etc'));return}
+    if(exActive()!=='etc')return;
+    if(v===(memoEtcText(s)||''))return;   /* 이미 저장된 값 그대로 */
+    saveExcl(exStateFrom('etc'));
+  }
+  etcInp.oninput=function(){etcDirty=true;clearTimeout(etcT);etcT=setTimeout(etcFlush,800)};
+  etcInp.onchange=function(){etcDirty=true;etcFlush()};
+  etcInp.onblur=function(){etcFlush()};
+  etcInp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();etcDirty=true;etcFlush()}};
+  syncExcl();
 
   /* 5) 비고 — 시트에는 기타 제외사유 태그('[제외사유: …]')가 맨 앞에 함께 저장되지만,
      입력창에는 순수 비고만 보여 준다. 저장할 때 지금 태그를 앞에 다시 붙여 보낸다(V1.78). */
@@ -2798,106 +2967,6 @@ function editor(s,paint){
 
   /* 7) 시공사 — 단독 행, 계약구분 아래 (V2.22) */
   row('시공사',txt('con','시공사 이름'));
-
-  /* 8) 🚫 관리제외 — 접이식
-     [ ] 1군현장(R열) [ ] 타사계약(O열 '타사') [ ] 준공(L열 '준공') [ ] 관급(V열) [ ] 기타(비고 태그)
-     기타는 옆 칸에 사유를 직접 적는다(예: 허가취소, 착공연기) — 사유가 있으면 제외 상태.
-     체크하고 저장하면 5분 동안 원래 권역 리스트·지도에 빨간 테두리와 'N분 뒤 제외'로 남았다가
-     '관리제외' 리스트로 옮겨진다. 5분 안에 체크를 풀면 그 자리에서 취소된다. */
-  var exBox=el('div','exbox2'),exRowI=el('div','exclrow'),exNote=el('div','exnote');
-  var exHead=el('button','exhead');exHead.type='button';exHead.setAttribute('aria-expanded','false');
-  exHead.appendChild(el('span','t','관리제외'));
-  var exBadge=el('span','exbadge','없음');exHead.appendChild(exBadge);
-  var exCar=el('span','excar','▾');exHead.appendChild(exCar);
-  var exBody=el('div','exbody');exBody.hidden=true;
-  exHead.onclick=function(){exBody.hidden=!exBody.hidden;exCar.textContent=exBody.hidden?'▾':'▴';exHead.setAttribute('aria-expanded',exBody.hidden?'false':'true')};
-  function exCk(label,checked){
-    var l=el('label','exck'),inp=el('input');inp.type='checkbox';inp.checked=!!checked;
-    l.appendChild(inp);l.appendChild(el('span',null,label));l.inp=inp;
-    inp.onchange=function(){saveExcl()};
-    exRowI.appendChild(l);
-    return l;
-  }
-  var ck1=exCk('1군현장',s.tier1),ck2=exCk('타사계약',s.ct==='타사'),ck3=exCk('준공',s.st==='준공'),ck5=exCk('관급',s.gov);
-  /* 기타(V1.78) — 체크 옆에 사유를 직접 적는 칸을 나란히 둔다. 적으면 기타가 저절로 체크되고,
-     비워 두면 '[제외사유: 기타]'로만 저장된다. 사유는 시트 비고(N열) 맨 앞 태그로 들어간다. */
-  var ck6=exCk('기타',memoEtcText(s)!==null);
-  var etcInp=el('input','exetc');etcInp.type='text';etcInp.placeholder='기타 사유 입력 (예: 허가취소, 착공연기)';
-  etcInp.value=memoEtcText(s)||'';etcInp.setAttribute('enterkeyhint','done');
-  exRowI.appendChild(etcInp);
-  /* 옛 호환 — 사유 없이 상태만 '관리제외'인 행에서만 보인다(기타 사유가 있으면 숨긴다) */
-  var ck4=exCk('관리제외(사유 없음)',false);
-  exBody.appendChild(exRowI);exBody.appendChild(exNote);
-  exBox.appendChild(exHead);exBox.appendChild(exBody);
-  /* 접이식 머리글에 이미 '관리제외'가 있으므로 행 라벨은 붙이지 않는다(같은 글자가 두 번 보이던 것) */
-  var exWrap=el('div','e-row');exWrap.appendChild(exBox);ed.appendChild(exWrap);
-  function syncExcl(){
-    ck1.inp.checked=!!s.tier1;
-    ck2.inp.checked=(s.ct==='타사');
-    ck3.inp.checked=(s.st==='준공');
-    ck5.inp.checked=!!s.gov;
-    var et=memoEtcText(s);
-    ck6.inp.checked=(et!==null);
-    if(document.activeElement!==etcInp)etcInp.value=et||'';   /* 저장된 사유로 칸을 맞춘다(입력 중이면 건드리지 않음) */
-    var lg=(s.st==='관리제외'&&!s.tier1&&s.ct!=='타사'&&!s.gov&&et===null);
-    ck4.inp.checked=lg;ck4.hidden=!lg;
-    var rs=exReasons(s);
-    exBadge.textContent=rs.length?rs.join('·'):'없음';
-    exBadge.className='exbadge'+(rs.length?' on':'');
-    if(isPendingExclude(s)){exNote.className='exnote warn';exNote.textContent='5분 유예 중 — '+pendLabel(s)+' 원래 리스트에서 빠져 「관리제외」 목록과 지도(검은 점)로 옮겨집니다. 체크를 풀면 바로 취소됩니다.'}
-    else if(isStruck(s)){exNote.className='exnote warn';exNote.textContent='관리제외 상태입니다('+exReasons(s).join('·')+'). 지도에는 검은 점으로, 「관리제외」 목록에는 6개월(180일) 동안 남습니다 — 남은 '+nf(exclDaysLeft(s))+'일. 그 뒤에는 목록·지도에서 빠집니다(시트 기록 유지). 체크를 풀면 원래 권역 리스트·지도로 돌아옵니다.'}
-    else if(rawExclude(s)){exNote.className='exnote warn';exNote.textContent='관리제외 상태입니다('+exReasons(s).join('·')+'). 체크를 풀면 원래 권역 리스트·지도로 돌아옵니다.'}
-    else{exNote.className='exnote';exNote.textContent='체크하고 저장하면 5분 동안 원래 리스트·지도에 빨간 테두리로 남았다가 「관리제외」 목록과 지도(검은 점)로 옮겨지고, 6개월(180일) 뒤에 목록·지도에서 빠집니다(시트 기록 유지).'}
-  }
-  /* 체크박스 다섯 개와 기타 사유를 한 번에 저장 — 서버가 T열에 분 단위 시각까지 적어 5분 유예를 센다.
-     기타를 체크하면(준공이 아닐 때) 상태가 '관리제외'가 되고, 사유는 비고 맨 앞 '[제외사유: …]' 태그로 들어간다.
-     체크를 풀면 태그만 지우고 비고의 나머지 내용은 그대로 두며, 상태가 '관리제외'였으면 직전 상태로 되돌린다. */
-  function saveExcl(){
-    var o={tier1:!!ck1.inp.checked,rival:!!ck2.inp.checked,done:!!ck3.inp.checked,gov:!!ck5.inp.checked,
-           etc:!!ck6.inp.checked,etcText:etcInp.value.trim(),prevSt:preSt};
-    var old={tier1:!!s.tier1,ct:s.ct,st:s.st,gov:!!s.gov,memo:String(s.memo||''),ou:s.upd};
-    s.tier1=o.tier1;s.gov=o.gov;
-    if(o.rival){if(s.ct==='한일')s.ct='한일+타사';else if(s.ct!=='한일+타사')s.ct='타사'}else if(s.ct==='타사')s.ct='미정';
-    if(o.done)s.st='준공';
-    else if(o.etc)s.st='관리제외';
-    else if(s.st==='준공'||s.st==='관리제외')s.st=preSt||'미착공(허가)';
-    var body=memoNoTag(old.memo);
-    s.memo=o.etc?(etcTag(o.etcText)+(body?' '+body:'')):body;   /* 화면 먼저 — 배지·비고가 바로 맞춰진다 */
-    markDirty(s);
-    syncChips();syncCtChips();showRivalRow();syncExcl();paint();syncMemoBox();
-    stt.className='state';stt.textContent=rawExclude(s)?'저장 중… (5분 유예)':'저장 중…';
-    call('saveExclusion',[tabOf(s),s.id,o],function(res){
-      if(res){s.ct=res.ct;s.st=res.st;s.tier1=res.tier1;if(res.gov!=null)s.gov=!!res.gov;if(res.memo!=null)s.memo=res.memo}
-      s.upd=(res&&res.upd)||stampNow();
-      if(!(s.st==='준공'||s.st==='관리제외'))preSt=s.st||'미착공(허가)';
-      markDirty(s);cacheSave(DATA);
-      syncChips();syncCtChips();showRivalRow();syncExcl();paint();syncMemoBox();
-      stt.textContent=(res&&res.excl)?('관리제외로 저장 · '+pendLabel(s)):'관리제외 해제 — 원래 리스트·지도로 돌아왔습니다';
-      toast((res&&res.excl)?('관리제외 저장 · '+pendLabel(s)):'관리제외를 풀었습니다');
-      if(view==='region'&&cur&&cur.mode==='excl'&&!rawExclude(s))renderList();   /* 관리제외 리스트에서 즉시 복구 */
-    },function(){
-      s.tier1=old.tier1;s.ct=old.ct;s.st=old.st;s.gov=old.gov;s.memo=old.memo;s.upd=old.ou;
-      syncChips();syncCtChips();showRivalRow();syncExcl();paint();syncMemoBox();
-      stt.className='state err';stt.textContent='저장 실패 — 다시 시도해 주세요';
-    });
-  }
-  /* 기타 사유 입력 — 적으면 기타가 저절로 체크되고, 포커스가 빠지거나 Enter·입력이 멈추면 저장한다 */
-  var etcT=null,etcDirty=false;
-  function etcFlush(){
-    clearTimeout(etcT);etcT=null;
-    var v=etcInp.value.trim();
-    if(v&&!ck6.inp.checked)ck6.inp.checked=true;
-    if(!etcDirty)return;
-    etcDirty=false;
-    if(ck6.inp.checked===(memoEtcText(s)!==null)&&v===(memoEtcText(s)||''))return;   /* 이미 저장된 값 그대로 */
-    saveExcl();
-  }
-  etcInp.oninput=function(){etcDirty=true;if(etcInp.value.trim()&&!ck6.inp.checked)ck6.inp.checked=true;
-    clearTimeout(etcT);etcT=setTimeout(etcFlush,800)};
-  etcInp.onchange=function(){etcDirty=true;etcFlush()};
-  etcInp.onblur=function(){etcFlush()};
-  etcInp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();etcDirty=true;etcFlush()}};
-  syncExcl();
 
   /* 9) 우선표시 */
   var prc=el('div','chips');
@@ -5203,6 +5272,32 @@ $('eggTap').addEventListener('click',function(ev){
 $('verClose').addEventListener('click',closeVer);
 $('verModal').addEventListener('click',function(ev){if(ev.target===this)closeVer()});
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!$('verModal').hidden)closeVer()});
+
+/* ---------- 🚫 관리제외 확인 경고 팝업(V2.33) ----------
+   꺼진 상태에서 5개 제외 버튼 중 하나를 새로 켜기 전에 띄운다. 취소=아무 변경 없음, 승인=기존 saveExcl 5분 유예 루틴. */
+var EXCL_CFM=null;
+function hasBatchim(t){
+  t=String(t||'');if(!t)return false;
+  var c=t.charCodeAt(t.length-1);
+  return c>=0xAC00&&c<=0xD7A3&&((c-0xAC00)%28)!==0;
+}
+function exclConfirm(label,onOk){
+  var m=$('exclModal');if(!m){if(onOk)onOk();return}
+  EXCL_CFM=onOk;
+  $('exclMsg').textContent='「'+label+'」'+(hasBatchim(label)?'을':'를')+' 선택하면 지도에서 삭제됩니다. 진행하시겠습니까?';
+  m.hidden=false;
+  try{$('exclCancel').focus()}catch(e){}
+}
+function closeExclConfirm(ok){
+  var m=$('exclModal');if(!m||m.hidden)return;
+  m.hidden=true;
+  var cb=EXCL_CFM;EXCL_CFM=null;
+  if(ok&&cb)cb();
+}
+$('exclCancel').addEventListener('click',function(){closeExclConfirm(false)});
+$('exclOk').addEventListener('click',function(){closeExclConfirm(true)});
+$('exclModal').addEventListener('click',function(ev){if(ev.target===this)closeExclConfirm(false)});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!$('exclModal').hidden)closeExclConfirm(false)});
 
 /* ---------- ⏱️ 관리제외 5분 유예 — 화면을 켜 둔 채로도 5분이 지나면 리스트·지도에서 빠진다 ---------- */
 function tickGrace(){
