@@ -1018,8 +1018,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.31';
+var APP_VER='V2.32';
 var VER_HISTORY=[
+  {ver:'V2.32',date:'2026-12-21',note:'신도시 블록(부천대장·인천계양) 편집창에 「시공사(건설사)」 입력칸 추가 — 블록마다 시공사를 웹앱에서 직접 바꿔 저장(시트 「신도시_블록」 F열) · 비우고 저장하면 「미정」으로 저장 · 저장 즉시 카드 배지·정보줄·지도 핀 색(착공 초록 유지 / 확정 예정 파랑 / 미정 주황)·팝업·검색·NEW 배지에 반영 · 진행단계 인자(stage)는 그대로 두고 시공사만 보냄'},
   {ver:'V2.31',date:'2026-12-21',note:'지도 핀 열 때 흔들림 수정 — PRE_GEO 에 없던 주소를 백그라운드 OSM Nominatim·기기 캐시로 찾아 핀을 옮기던 실시간 지오코딩을 없앰(동 중심에 먼저 찍혔다가 잠깐 뒤 옮겨지던 현상) · 신규 14곳 정확 좌표를 PRE_GEO 에 추가(카카오 지오코딩 + 연속지적도 필지 일치 확인) · 같은 좌표에 겹친 핀의 나선 오프셋을 현장PK 순으로 고정해 시트 행 순서가 바뀌어도 핀이 밀리지 않게 함'},
   {ver:'V2.3',date:'2026-12-21',note:'지도 핀 팝업에 「🚚 거리 재기」 추가 — 한일시멘트 부천공장에서 누른 현장(해체·철거·신도시 블록 포함)까지 네이버 추천 경로의 도로 거리·예상 시간을 지도 파란 경로선과 하단 카드로 표시(물류지도 경로 프록시 재사용·재탭은 캐시로 즉시 표시) · 카드에 「🚛 네이버 길찾기」 링크 · 레미콘(3축 4종) 중량·높이 제한은 미반영 안내 · 기존 「📍 네이버 지도」는 위치만 열기 그대로 · 편집창에서 ⭐관심·🔥착공임박을 눌러도 편집창이 닫히지 않고 칩·카드 강조만 바로 바뀌며 완료를 누를 때 리스트가 새 순서로 정리됨(관심 누르면 카드가 닫히던 문제 수정)'},
   {ver:'V2.23',date:'2026-12-21',note:'로그인 튕김 수정 — 다중 기기 동시 로그인 허용(PC·아이폰·브라우저별 세션 공존) · 기기 문자열이 달라져도 세션을 지우지 않게 변경 · 아이폰 ?k= 홈 화면 아이콘이 새 토큰을 덮어쓰지 않고 무시 · 일시 통신 오류에서는 토큰·캐시 보존 · 기기명을 UA 기준으로 단순화 · manifest.json·apple-mobile-web-app-capable 추가(iOS 7일 저장소 삭제 완화) · 구 /exec 주소는 새 주소로 안내 · 2026-12-16 신규 4곳(영등포동2가 94-306·문래동5가 19-5·대림동 723-7·고척동 350-4) PRE_GEO 정확 좌표 반영'},
@@ -4359,9 +4360,23 @@ function ntPrivSave(b,v,ui){
     toast('저장하지 못했습니다 — 이전 상태로 되돌렸습니다');
   });
 }
+/* 저장한 신도시 블록 값을 DATA.newtown(즉시 열기 캐시)의 같은 행에도 반영한다 — 새로고침 직후 캐시 화면에도 방금 저장한 값이 남는다 */
+function ntPatchRow(key2,patch){
+  var rows=(DATA&&DATA.newtown)||[];
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i],k=(String(r.d||'').indexOf('인천')>=0?'gyeyang':'daejang')+'|'+r.b;
+    if(k===key2){for(var f in patch)r[f]=patch[f];break}
+  }
+  if(DATA)cacheSave(DATA);
+}
 function ntEditor(b,c,paint){
   var ed=el('div','nt-editor');
   function field(lbl,node){var r=el('div','row');r.appendChild(el('div','lbl',lbl));r.appendChild(node);ed.appendChild(r);return r}
+  /* 시공사(건설사) — 시트 '신도시_블록' F열. 서버 saveNewtownField 는 빈 문자열을 받으면 기존 값을 유지하므로,
+     입력칸을 비워 저장하면 프론트에서 「미정」으로 맞춰 보낸다(그래야 지도 핀 색·카드 배지도 미정으로 바뀐다). */
+  var bi=el('input');bi.type='text';bi.value=b.builder||'';bi.placeholder='예: 현대건설(주), 대방건설(주), 미정';bi.autocomplete='off';
+  var brw=field('시공사(건설사)',bi);
+  brw.appendChild(el('div','nt-hint','비우고 저장하면 「미정」으로 저장됩니다.'));
   var ri=el('input');ri.type='text';ri.value=b.remicon||'';ri.placeholder='예: 삼표산업, 유진기업';ri.autocomplete='off';
   field('레미콘 발주사',ri);
   var sel=el('select');var o0=el('option',null,'(없음)');o0.value='';sel.appendChild(o0);
@@ -4382,15 +4397,23 @@ function ntEditor(b,c,paint){
   var sv=el('button','btn acc','저장');sv.type='button';
   foot.appendChild(stt);foot.appendChild(mpb);foot.appendChild(sv);ed.appendChild(foot);
   function save(){
-    var vals={remicon:ri.value.trim(),rep:sel.value.trim(),note:ta.value.trim()};
+    var rawB=bi.value.trim(),builder=(rawB||'미정').slice(0,100);
+    var vals={builder:builder,remicon:ri.value.trim(),rep:sel.value.trim(),note:ta.value.trim()};
     stt.className='state';stt.textContent='저장 중…';savePending(+1);
-    call('saveNewtownField',[b.district,b.id,vals.remicon,vals.rep,vals.note],function(){
+    call('saveNewtownField',[b.district,b.id,vals.remicon,vals.rep,vals.note,null,vals.builder],function(){
       savePending(-1);
-      b.remicon=vals.remicon;b.rep=vals.rep;b.note=vals.note;b.upd='수정:'+today();
+      b.builder=vals.builder;b.remicon=vals.remicon;b.rep=vals.rep;b.note=vals.note;b.upd='수정:'+today();
       var key=b.key+'|'+b.id,sh=NTSHEET[key]||{b:b.id,d:b.district};
-      sh.remicon=b.remicon;sh.rep=b.rep;sh.note=b.note;sh.upd=b.upd;NTSHEET[key]=sh;
+      sh.builder=b.builder;sh.remicon=b.remicon;sh.rep=b.rep;sh.note=b.note;sh.upd=b.upd;NTSHEET[key]=sh;
+      ntPatchRow(key,{builder:b.builder,remicon:b.remicon,rep:b.rep,note:b.note,upd:b.upd});
+      bi.value=b.builder;   /* 비워 저장해 「미정」으로 바뀐 경우를 입력칸에도 바로 보여 준다 */
       paint();stt.textContent='시트에 저장됨';
-      toast('레미콘 발주사·담당자·비고 저장');
+      var msg=rawB?'시공사·레미콘 발주사·담당자·비고 저장':'시공사를 비워 「미정」으로 저장했습니다';
+      if(NT.f&&!ntMatch(b)){renderNtList();msg+=' (현재 필터에서 빠짐)'}
+      ntSubRefresh();
+      if(MAPMODE&&MAPMODE!=='sites'&&LMAP)drawDistrict(MAPMODE,true);   /* 지도 핀 색·팝업 내용도 새 시공사로 */
+      if(DATA)renderHome();
+      toast(msg);
     },function(){
       savePending(-1);stt.className='state err';stt.textContent='저장 실패 — 다시 시도해 주세요';
     });
@@ -4416,9 +4439,13 @@ var GOV_BADGE_ANCHOR=[-1,15];
    v91: 예전 offset [7,0]은 툴팁 여백 6px까지 더해져 핀에서 6px 떨어진 것처럼 보였다 → [-1,0]으로 당겨 4px 겹침(측정: 배지 왼쪽 끝 = 핀 중심 +5px).
    오른쪽 위에 '관' 배지(GOV_BADGE_ANCHOR)가 같이 있는 핀은 NEW 배지를 4px 아래로 내려 '관' 글자를 가리지 않는다. */
 var NEW_TIP_OFFSET=[-1,0],NEW_TIP_OFFSET_GOV=[-1,4];
+/* 핀 색 = 범례 세 상태(착공 초록 · 확정 예정 파랑 · 미정 주황).
+   진행단계가 착공이면 시공사 칸을 바꿔도 초록을 유지하고(함부로 낮추지 않음),
+   나머지 블록은 시공사 칸(builder) 값에 「미정」이 있으면 주황, 아니면 확정(예정) 파랑이다.
+   → 편집창에서 시공사를 바꾸면 지도 핀 색도 바로 따라간다(V2.32). */
 function ntColor(b){
   if(String(b.status).indexOf('착공')>=0)return '#10b981';
-  if(String(b.status).indexOf('예정')>=0)return '#3b82f6';
+  if(ntStatus(b)==='시공사 확정')return '#3b82f6';
   return '#f59e0b';
 }
 function ntPopup(b){
