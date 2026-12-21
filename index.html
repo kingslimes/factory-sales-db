@@ -665,6 +665,41 @@ section[hidden]{display:none!important}
 .mapgov-btn[hidden]{display:none}
 /* ⭐🔥 관심·착공임박만 보기 — 지도 왼쪽 아래(오른쪽 아래 📍 내 위치와 좌우 대칭) */
 .mapprio-btn{position:absolute;left:12px;bottom:34px;z-index:501;min-height:40px;padding:0 15px}
+/* 🚚 거리 재기 — 팝업 버튼과 지도 하단 경로 요약 카드(V2.3) */
+.mappop button.distbtn{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.routecard{position:absolute;left:10px;right:10px;bottom:10px;z-index:860;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px 11px;box-shadow:0 6px 20px rgba(15,23,42,.24);font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.routecard[hidden]{display:none!important}
+.routecard .rc-hd{display:flex;align-items:flex-start;gap:8px;margin-bottom:2px}
+.routecard .rc-title{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;color:var(--ink);line-height:1.3;word-break:keep-all;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.routecard .rc-x{flex:0 0 auto;min-height:28px;margin:-4px -5px 0 0;padding:0 7px;border:0;background:none;border-radius:8px;color:var(--muted);font-size:11.5px;font-weight:800;line-height:1;cursor:pointer;white-space:nowrap}
+.routecard .rc-x:active{background:var(--panel2)}
+.routecard .rc-main{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.routecard .rc-km{font-size:20px;font-weight:900;color:#1e40af;letter-spacing:-.02em;line-height:1.15}
+.routecard .rc-dot{color:var(--dim);font-weight:800}
+.routecard .rc-min{font-size:15px;font-weight:800;color:var(--ink)}
+.routecard .rc-load{display:flex;align-items:center;gap:7px;padding:3px 0 2px;font-size:13px;font-weight:800;color:#1e40af}
+.routecard .rc-spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #bfdbfe;border-top-color:#1e40af;animation:rcspin .8s linear infinite;flex:0 0 auto}
+@keyframes rcspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.routecard .rc-spin{animation:none}}
+.routecard .rc-note{font-size:10.5px;color:var(--muted);line-height:1.35;margin-top:3px;word-break:keep-all}
+.routecard .rc-foot{display:flex;align-items:center;gap:8px;margin-top:8px}
+.routecard .rc-nav{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:0 13px;border-radius:9px;background:#03c75a;color:#fff;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
+.routecard .rc-retry{min-height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:12px;font-weight:800;cursor:pointer}
+.routecard .rc-err{font-size:12.5px;font-weight:700;color:var(--danger);line-height:1.4;padding:2px 0}
+/* 경로 카드가 떠 있는 동안 지도 위 떠 있는 버튼들(계약현장·관리제외·착공임박·내 위치)을 카드 위로 올린다 */
+.mapbox.route-on .maploc-btn{bottom:calc(34px + var(--rc-shift,0px))}
+.mapbox.route-on .mapgov{bottom:calc(82px + var(--rc-shift,0px))}
+.mapbox.route-on .mapprio-btn{bottom:calc(34px + var(--rc-shift,0px))}
+/* 출발(부천공장) 점 마커 */
+.rt-start{position:relative;display:block;width:16px;height:16px}
+.rt-start .rt-dot{display:block;width:14px;height:14px;margin:1px;border-radius:50%;background:#1e40af;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);box-sizing:border-box}
+.rt-start .rt-lb{position:absolute;left:50%;top:-16px;transform:translateX(-50%);background:#1e40af;color:#fff;font-size:9.5px;font-weight:800;line-height:1.25;padding:1px 5px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(17,24,39,.35)}
+@media (prefers-color-scheme:dark){
+  .routecard .rc-km{color:#93c5fd}
+  .routecard .rc-load{color:#93c5fd}
+  .routecard .rc-spin{border-color:#1e3a8a;border-top-color:#93c5fd}
+  .routecard .rc-nav{background:#02994a}
+}
 
 /* ---------- 다크모드: 지도·팝업만 별도 ---------- */
 @media (prefers-color-scheme:dark){
@@ -828,6 +863,7 @@ section[hidden]{display:none!important}
         </div>
         <button class="mapgov-btn mapprio-btn" id="prioOnlyBtn" type="button" aria-pressed="false" title="착공임박·관심 현장만 표시">🔥⭐ 착공임박·관심</button>
         <button class="maploc-btn" id="mapLocBtn" type="button" aria-label="현재 내 위치로 이동" title="현재 내 위치로 이동">📍 내 위치</button>
+        <div class="routecard" id="routeCard" role="region" aria-label="거리 재기 결과" hidden></div>
       </div>
     </div>
     <div class="mapregbar" id="mapRegBar" hidden></div>
@@ -982,8 +1018,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.23';
+var APP_VER='V2.3';
 var VER_HISTORY=[
+  {ver:'V2.3',date:'2026-12-21',note:'지도 핀 팝업에 「🚚 거리 재기」 추가 — 한일시멘트 부천공장에서 누른 현장(해체·철거·신도시 블록 포함)까지 네이버 추천 경로의 도로 거리·예상 시간을 지도 파란 경로선과 하단 카드로 표시(물류지도 경로 프록시 재사용·재탭은 캐시로 즉시 표시) · 카드에 「🚛 네이버 길찾기」 링크 · 레미콘(3축 4종) 중량·높이 제한은 미반영 안내 · 기존 「📍 네이버 지도」는 위치만 열기 그대로'},
   {ver:'V2.23',date:'2026-12-21',note:'로그인 튕김 수정 — 다중 기기 동시 로그인 허용(PC·아이폰·브라우저별 세션 공존) · 기기 문자열이 달라져도 세션을 지우지 않게 변경 · 아이폰 ?k= 홈 화면 아이콘이 새 토큰을 덮어쓰지 않고 무시 · 일시 통신 오류에서는 토큰·캐시 보존 · 기기명을 UA 기준으로 단순화 · manifest.json·apple-mobile-web-app-capable 추가(iOS 7일 저장소 삭제 완화) · 구 /exec 주소는 새 주소로 안내 · 2026-12-16 신규 4곳(영등포동2가 94-306·문래동5가 19-5·대림동 723-7·고척동 350-4) PRE_GEO 정확 좌표 반영'},
   {ver:'V2.22',date:'2026-12-18',note:'편집창 순서 조정 — 📍 지도에서 보기 → 📷 현장 사진 → 확인일자 → 현장 담당자(최종 확인자) → 현장상태 → 비고 → 계약구분(타사 업체명) → 시공사 → 관리제외 → 우선표시 순으로 재배치(확인일자를 사진 바로 아래로, 현장 담당자(최종 확인자)를 확인일자 바로 아래 단독 행으로 옮기고 시공사도 단독 행으로 분리) · 📷 현장 사진 버튼 문구를 「📷 사진 첨부 · 여러 장 가능 (반드시 첨부해주세요)」로 변경'},
   {ver:'V2.21',date:'2026-12-18',note:'편집창 피드백 반영 — 📷 현장 사진 아래 긴 안내 문구 삭제 · 현장상태 칩 순서를 미착공(허가) → 착공계 → 공사중 → 철거전 → 철거중 → 나대지로 변경 · 비고 원탭 메모 칩을 명함전달·견적서제출·담당자부재·타사견적중 4개로 간추리고, 누르면 클릭한 날의 월/일이 앞에 붙어 저장(12/18 명함전달 · 같은 날 같은 항목은 중복 추가하지 않고 안내)'},
@@ -1986,7 +2023,7 @@ function topAfterPaint(){
   setTimeout(pin,90);                                      /* 늦게 되살아나는 스크롤 */
   setTimeout(function(){syncTopH();pin()},260);
 }
-function show(v){preRestoreOff();view=v;syncTopH();$('vHome').hidden=v!=='home';$('vRegion').hidden=v!=='region';$('vNt').hidden=v!=='nt';$('vScore').hidden=v!=='score';$('vMap').hidden=v!=='map';window.scrollTo(0,0);topAfterPaint();syncNewTop()}
+function show(v){preRestoreOff();view=v;if(v!=='map')closeDist();syncTopH();$('vHome').hidden=v!=='home';$('vRegion').hidden=v!=='region';$('vNt').hidden=v!=='nt';$('vScore').hidden=v!=='score';$('vMap').hidden=v!=='map';window.scrollTo(0,0);topAfterPaint();syncNewTop()}
 function openRegion(tab){cur=DATA.regions.find(function(r){return r.tab===tab});if(cur)cur.mode='tab';F={q:'',sg:'',st:'',ct:'',size:'',pr:''};FPANEL=false;$('q2').value='';$('addArea').textContent='';renderRegion();show('region');pushNav({v:'region',mode:'tab',arg:tab,layer:'',pk:''})}
 function openGosi(){
   if(!DATA)return;
@@ -4389,7 +4426,7 @@ function ntPopup(b){
     +'<span class="nt-row"><i>진행</i>'+esc(b.stage)+'</span>'
     +(b.start?('<span class="nt-row"><i>착공예정</i>'+esc(ntStartTxt(b))+'</span>'):'')+rem+rep
     +'<label class="nt-row nt-priv"><i>관급</i><input type="checkbox" data-ntpriv="1"'+(b.privOn?' checked':'')+'> 민간발주 있음</label>'
-    +'<br><button type="button" data-ntid="'+esc(b.id)+'">블록 상세 / 발주사 입력</button></div>';
+    +'<div class="mappop-act"><button type="button" class="distbtn" data-ntdist="'+esc(b.id)+'">🚚 거리 재기</button><button type="button" data-ntid="'+esc(b.id)+'">블록 상세 / 발주사 입력</button></div></div>';
 }
 function setMapChrome(mode){
   var d=(mode&&mode!=='sites')?NEWTOWN[mode]:null;
@@ -4442,6 +4479,8 @@ function drawDistrict(key,keepView){
       openInfoWin(mk,ntPopup(b),function(root){
         var bt=root.querySelector('button[data-ntid]');
         if(bt)bt.onclick=function(){ntFocusBlock(key,b.id)};
+        var db=root.querySelector('button[data-ntdist]');
+        if(db)db.onclick=function(ev){ev.preventDefault();startDistBlock(b)};
         var cb=root.querySelector('input[data-ntpriv]');
         if(cb)cb.onchange=function(){
           if(!PW){toast('접속 비밀번호를 입력해야 저장됩니다.');cb.checked=!!b.privOn;return}
@@ -4518,6 +4557,7 @@ function applyNewTips(){
 function openMap(mode){
   if(!mode||(mode!=='sites'&&!NEWTOWN[mode]))mode='sites';
   if(mode==='sites'&&!DATA)return;
+  closeDist();
   MAPMODE=mode;
   syncGovBtn();   /* 신도시↔권역현장 전환 시 버튼 문구를 즉시 바꾼다(V2.06) */
   syncCtBtn();    /* 계약현장 토글은 권역현장 지도에서만 보이게 한다(V2.08) */
@@ -4615,13 +4655,15 @@ function drawMarkers(keepView){
       }).join('')+'</div>'
         +(phs.length>2?('<div class="mapphotos-more">외 '+nf(phs.length-2)+'장 · 전체 사진은 현장 상세/편집</div>'):'');
     }
-    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+(ownTxt?('<div class="mappop-own">최종 확인자: <b>'+esc(ownTxt)+'</b></div>'):'')+(memoTxt?('<div class="mappop-memo">📝 '+esc(memoTxt)+'</div>'):'')+'<div class="mappop-act"><button type="button" class="naver" data-naver="'+esc(String(s.id))+'">📍 네이버 지도</button><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
+    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+(ownTxt?('<div class="mappop-own">최종 확인자: <b>'+esc(ownTxt)+'</b></div>'):'')+(memoTxt?('<div class="mappop-memo">📝 '+esc(memoTxt)+'</div>'):'')+'<div class="mappop-act"><button type="button" class="naver" data-naver="'+esc(String(s.id))+'">📍 네이버 지도</button><button type="button" class="distbtn" data-dist="'+esc(String(s.id))+'">🚚 거리 재기</button><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
     mk._openPop=function(){
       openInfoWin(mk,pop,function(root){
         var b=root.querySelector('button[data-pk]');
         if(b)b.onclick=function(){openSiteFromMap(s)};
         var nb=root.querySelector('[data-naver]');
         if(nb)nb.onclick=function(ev){ev.preventDefault();openNaverMap(s)};
+        var dbb=root.querySelector('[data-dist]');
+        if(dbb)dbb.onclick=function(ev){ev.preventDefault();startDistSite(s)};
         [].forEach.call(root.querySelectorAll('img[data-photo]'),function(im){
           im.onclick=function(){openPhoto(im.getAttribute('data-photo'))};
         });
@@ -4675,6 +4717,189 @@ function siteLL(s){
   var g=s?adGeo(s.ad):null;
   return g||null;
 }
+/* ---------- 🚚 거리 재기 (V2.3) — 한일시멘트 부천공장 → 누른 현장·블록까지 네이버 추천 경로 ----------
+   · 물류지도의 CORS-open 경로 프록시(action=route, Naver Directions 5 traoptimal)를 그대로 재사용한다.
+   · 프록시는 cartype=5(4축 이상 특수화물차)로 통행료를 계산하므로, 레미콘(3축 4종) 기준 통행료가 아니다.
+     그래서 카드에는 거리·예상 시간만 보여 주고 통행료는 표시하지 않는다.
+   · cartype 은 통행료·하이패스 전용 차로 회피에만 쓰이고 차량 중량·높이·폭 제한은 판정하지 않는다. */
+var NAVER_ROUTE_API='https://script.google.com/macros/s/AKfycbwTixnpYNFAdOqXU5m5dJ5lF9UXZKA0GvKNTfKEAm9Cx0akL5AyqWzg5YhOf3Ucltm6/exec';
+var ROUTE_START=(function(){
+  var f=null;
+  FAC_PLANTS.forEach(function(x){if(!f&&x.own)f=x});
+  if(!f)f=FAC_PLANTS[0];
+  return {name:'한일시멘트 부천공장',lat:f.lat,lng:f.lng};
+})();
+var ROUTE_CACHE={};
+var RT_TARGET=null,RT_POLY=null,RT_START_MK=null,RT_REQ=0,RT_FIT_T=null;
+var RT_NOTE='네이버 추천 경로 · 레미콘(3축 4종) 중량·높이 제한은 미반영(실제 운행 경로와 다를 수 있음)';
+function distDurTxt(min){
+  min=Math.max(0,Math.round(+min||0));
+  var h=Math.floor(min/60),m=min%60;
+  if(!h)return '약 '+m+'분';
+  return '약 '+h+'시간'+(m?' '+m+'분':'');
+}
+function routeWebUrl(a,b){
+  return 'https://map.naver.com/p/directions/'+a.lng+','+a.lat+','+encodeURIComponent(a.name)+
+    '/'+b.lng+','+b.lat+','+encodeURIComponent(b.name)+'/-/car';
+}
+function routeAppUrl(a,b){
+  return 'nmap://route/car?slat='+a.lat+'&slng='+a.lng+'&sname='+encodeURIComponent(a.name)+
+    '&dlat='+b.lat+'&dlng='+b.lng+'&dname='+encodeURIComponent(b.name)+'&appname=hanil';
+}
+function openRouteNav(a,ev){
+  ev=ev||window.event;if(ev&&ev.preventDefault)ev.preventDefault();
+  var web=a.getAttribute('href')||'',app=a.getAttribute('data-nmap')||'';
+  var ua=navigator.userAgent||'';
+  if(/Android/i.test(ua)&&app.indexOf('nmap://')===0){
+    var path=app.slice(7);
+    var intentUrl='intent://'+path+'#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url='+encodeURIComponent(web)+';end';
+    try{window.open(intentUrl,'_blank');}
+    catch(e){window.open(web,'_blank','noopener')}
+    return false;
+  }
+  if(/iPhone|iPad|iPod/i.test(ua)&&app.indexOf('nmap://')===0){
+    var timer=null,gone=false;
+    var done=function(){gone=true;if(timer)clearTimeout(timer)};
+    var onvis=function(){if(document.hidden)done()};
+    timer=setTimeout(function(){
+      document.removeEventListener('visibilitychange',onvis);
+      window.removeEventListener('pagehide',done);
+      if(!gone&&!document.hidden)window.open(web,'_blank','noopener');
+    },1200);
+    document.addEventListener('visibilitychange',onvis);
+    window.addEventListener('pagehide',done);
+    try{window.open(app,'_blank');}
+    catch(e){done();window.open(web,'_blank','noopener')}
+    return false;
+  }
+  window.open(web,'_blank','noopener');
+  return false;
+}
+function rtSetShift(){
+  var box=document.querySelector('.mapbox'),card=$('routeCard');
+  if(!box||!card)return;
+  var on=!card.hidden;
+  box.classList.toggle('route-on',on);
+  if(on)box.style.setProperty('--rc-shift',(card.offsetHeight+14)+'px');
+  else box.style.removeProperty('--rc-shift');
+}
+function renderRouteCard(){
+  var card=$('routeCard');if(!card)return;
+  if(!RT_TARGET){card.hidden=true;card.innerHTML='';rtSetShift();return}
+  var t=RT_TARGET,res=t.route;
+  var hd='<div class="rc-hd"><span class="rc-title">🚚 부천공장 → '+esc(t.name||'현장')+'</span><button type="button" class="rc-x" id="routeClose" aria-label="거리 재기 닫기">✕ 닫기</button></div>';
+  var body;
+  if(!res||res.loading){
+    body='<div class="rc-load"><span class="rc-spin"></span>경로 계산 중…</div>';
+  }else if(res.ok){
+    body='<div class="rc-main"><b class="rc-km">'+res.km+' km</b><span class="rc-dot">·</span><span class="rc-min">'+distDurTxt(res.min)+'</span></div>'
+      +'<div class="rc-note">'+RT_NOTE+'</div>'
+      +'<div class="rc-foot"><a class="rc-nav" href="'+esc(routeWebUrl(ROUTE_START,t))+'" data-nmap="'+esc(routeAppUrl(ROUTE_START,t))+'" target="_blank" rel="noopener" onclick="return openRouteNav(this,event)">🚛 네이버 길찾기</a></div>';
+  }else{
+    body='<div class="rc-err">경로를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>'
+      +'<div class="rc-foot"><button type="button" class="rc-retry" id="routeRetry">다시 시도</button></div>';
+  }
+  card.innerHTML=hd+body;
+  card.hidden=false;
+  var xb=$('routeClose');if(xb)xb.onclick=function(){closeDist()};
+  var rb=$('routeRetry');if(rb)rb.onclick=function(){fetchDist(RT_TARGET,true)};
+  rtSetShift();
+}
+function rtClearLayers(){
+  if(RT_POLY){try{RT_POLY.setMap(null)}catch(e){}RT_POLY=null}
+  if(RT_START_MK){try{RT_START_MK.setMap(null)}catch(e){}RT_START_MK=null}
+}
+function rtDraw(){
+  rtClearLayers();
+  if(!LMAP||!window.naver||!naver.maps||!RT_TARGET)return;
+  var t=RT_TARGET;
+  RT_START_MK=new naver.maps.Marker({
+    position:new naver.maps.LatLng(ROUTE_START.lat,ROUTE_START.lng),
+    map:LMAP,
+    icon:{content:'<span class="rt-start"><span class="rt-dot"></span><span class="rt-lb">출발</span></span>',anchor:new naver.maps.Point(8,8)},
+    zIndex:1500,title:'출발: '+ROUTE_START.name,clickable:false
+  });
+  var res=t.route;
+  if(res&&res.ok&&res.coords&&res.coords.length){
+    RT_POLY=new naver.maps.Polyline({map:LMAP,path:res.coords,strokeColor:'#1e40af',strokeWeight:4,strokeOpacity:0.88});
+  }else{
+    RT_POLY=new naver.maps.Polyline({map:LMAP,path:[new naver.maps.LatLng(ROUTE_START.lat,ROUTE_START.lng),new naver.maps.LatLng(t.lat,t.lng)],strokeColor:'#1e40af',strokeWeight:3,strokeStyle:'shortdash'});
+  }
+}
+function rtFit(){
+  if(!LMAP||!window.naver||!naver.maps||!RT_TARGET)return;
+  var card=$('routeCard');
+  var pts=[new naver.maps.LatLng(ROUTE_START.lat,ROUTE_START.lng),new naver.maps.LatLng(RT_TARGET.lat,RT_TARGET.lng)];
+  var res=RT_TARGET.route;
+  if(res&&res.ok&&res.coords&&res.coords.length)pts=pts.concat(res.coords);
+  var b=new naver.maps.LatLngBounds(pts[0],pts[0]);
+  for(var i=1;i<pts.length;i++)b.extend(pts[i]);
+  var mh=500;try{mh=LMAP.getSize().height||500}catch(e){}
+  var bottom=(card&&!card.hidden)?Math.min(Math.round(card.offsetHeight)+24,Math.round(mh*0.55)):30;
+  try{naver.maps.Event.trigger(LMAP,'resize')}catch(e){}
+  LMAP.fitBounds(b,{top:34,right:30,bottom:bottom,left:30});
+}
+function rtFitSoon(ms){
+  if(RT_FIT_T)clearTimeout(RT_FIT_T);
+  RT_FIT_T=setTimeout(function(){RT_FIT_T=null;rtFit()},ms==null?80:ms);
+}
+function fetchDist(t,force){
+  if(!t)return;
+  if(force&&ROUTE_CACHE[t.key])delete ROUTE_CACHE[t.key];
+  t.route={loading:true};
+  renderRouteCard();rtDraw();
+  var myReq=++RT_REQ;
+  var url=NAVER_ROUTE_API+'?action=route&start='+encodeURIComponent(ROUTE_START.lng+','+ROUTE_START.lat)+'&goal='+encodeURIComponent(t.lng+','+t.lat);
+  fetch(url)
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(myReq!==RT_REQ||RT_TARGET!==t)return;
+      if(d&&d.ok&&d.distance!=null){
+        var coords=(d.path&&d.path.length)?d.path.map(function(c){return new naver.maps.LatLng(c[1],c[0])}):null;
+        var res={ok:true,km:(d.distance/1000).toFixed(1),min:Math.round((d.duration||0)/60),coords:coords};
+        ROUTE_CACHE[t.key]=res;t.route=res;
+      }else{
+        t.route={ok:false};
+      }
+      rtDraw();renderRouteCard();rtFitSoon();
+    })
+    .catch(function(){
+      if(myReq!==RT_REQ||RT_TARGET!==t)return;
+      t.route={ok:false};
+      rtDraw();renderRouteCard();rtFitSoon();
+    });
+}
+function startDist(lat,lng,name,key){
+  if(!LMAP||!window.naver||!naver.maps){toast('지도를 먼저 열어 주세요.');return}
+  lat=+lat;lng=+lng;
+  if(!isFinite(lat)||!isFinite(lng)||!lat||!lng){toast('좌표가 아직 없는 현장입니다');return}
+  closeInfoWin();
+  RT_REQ++;
+  var k=key||(lat.toFixed(5)+','+lng.toFixed(5));
+  var cached=ROUTE_CACHE[k]||null;
+  RT_TARGET={lat:lat,lng:lng,name:String(name||'현장'),key:k,route:cached};
+  rtDraw();renderRouteCard();
+  rtFitSoon(0);
+  if(cached){rtFitSoon(140);return}
+  fetchDist(RT_TARGET,false);
+}
+function startDistSite(s){
+  if(!s)return;
+  var ll=siteLL(s);
+  if(!ll){toast('좌표가 아직 없는 현장입니다');return}
+  startDist(ll[0],ll[1],s.nm||s.ad||'현장','site|'+s.id);
+}
+function startDistBlock(b){
+  if(!b)return;
+  if(!(b.lat&&b.lng)){toast('좌표가 아직 없는 블록입니다');return}
+  startDist(b.lat,b.lng,b.name||b.id,'nt|'+(b.key||'')+'|'+b.id);
+}
+function closeDist(){
+  RT_REQ++;RT_TARGET=null;
+  if(RT_FIT_T){clearTimeout(RT_FIT_T);RT_FIT_T=null}
+  rtClearLayers();renderRouteCard();
+}
+window.addEventListener('resize',function(){if(RT_TARGET)rtSetShift()});
 function focusMarker(mk,ll,z){
   if(!LMAP||!mk)return false;
   LMAP.setCenter(new naver.maps.LatLng(ll[0],ll[1]));
