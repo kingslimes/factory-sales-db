@@ -1,0 +1,20 @@
+{
+  "name": "레미콘 영업지도",
+  "short_name": "영업지도",
+  "description": "한일시멘트 부천공장 1시간권 현장·레미콘 영업지도",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f1ec",
+  "theme_color": "#df5518",
+  "icons": [
+    {
+      "src": "icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

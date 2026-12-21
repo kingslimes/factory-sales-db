@@ -5,7 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>레미콘 영업지도</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="레미콘 영업지도">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="256x256" href="https://lh3.googleusercontent.com/d/1HXgjZvYVDKRrhK9cVUnc1aHdTv-b5HHh#.png">
 <link rel="shortcut icon" href="https://lh3.googleusercontent.com/d/1HXgjZvYVDKRrhK9cVUnc1aHdTv-b5HHh#.png">
 <link rel="apple-touch-icon" sizes="180x180" href="https://lh3.googleusercontent.com/d/1HXgjZvYVDKRrhK9cVUnc1aHdTv-b5HHh#.png">
@@ -766,7 +770,7 @@ section[hidden]{display:none!important}
       <div class="regions" id="boxRows"></div>
     </div>
     <p class="note" id="note"></p>
-    <div class="kline"><button class="kcopy" id="kCopy" type="button" title="이 기기의 30일 토큰이 붙은 주소를 복사합니다">📌 아이폰 자동로그인 링크 복사</button></div>
+    <div class="kline"><button class="kcopy" id="kCopy" type="button" title="이 기기의 30일 토큰이 붙은 주소를 복사합니다 — 홈 화면 추가는 ?k= 없는 기본 주소로">📌 아이폰 자동로그인 링크 복사</button></div>
     <div class="eggline"><button class="eggtap" id="eggTap" type="button" aria-label="버전 정보">V1.95</button></div>
   </section>
 
@@ -978,8 +982,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.22';
+var APP_VER='V2.23';
 var VER_HISTORY=[
+  {ver:'V2.23',date:'2026-12-21',note:'로그인 튕김 수정 — 다중 기기 동시 로그인 허용(PC·아이폰·브라우저별 세션 공존) · 기기 문자열이 달라져도 세션을 지우지 않게 변경 · 아이폰 ?k= 홈 화면 아이콘이 새 토큰을 덮어쓰지 않고 무시 · 일시 통신 오류에서는 토큰·캐시 보존 · 기기명을 UA 기준으로 단순화 · manifest.json·apple-mobile-web-app-capable 추가(iOS 7일 저장소 삭제 완화) · 구 /exec 주소는 새 주소로 안내'},
   {ver:'V2.22',date:'2026-12-18',note:'편집창 순서 조정 — 📍 지도에서 보기 → 📷 현장 사진 → 확인일자 → 현장 담당자(최종 확인자) → 현장상태 → 비고 → 계약구분(타사 업체명) → 시공사 → 관리제외 → 우선표시 순으로 재배치(확인일자를 사진 바로 아래로, 현장 담당자(최종 확인자)를 확인일자 바로 아래 단독 행으로 옮기고 시공사도 단독 행으로 분리) · 📷 현장 사진 버튼 문구를 「📷 사진 첨부 · 여러 장 가능 (반드시 첨부해주세요)」로 변경'},
   {ver:'V2.21',date:'2026-12-18',note:'편집창 피드백 반영 — 📷 현장 사진 아래 긴 안내 문구 삭제 · 현장상태 칩 순서를 미착공(허가) → 착공계 → 공사중 → 철거전 → 철거중 → 나대지로 변경 · 비고 원탭 메모 칩을 명함전달·견적서제출·담당자부재·타사견적중 4개로 간추리고, 누르면 클릭한 날의 월/일이 앞에 붙어 저장(12/18 명함전달 · 같은 날 같은 항목은 중복 추가하지 않고 안내)'},
   {ver:'V2.20',date:'2026-12-18',note:'현장 입력·사진 스마트 개편 — 리스트 카드 「편집」 옆 📷 원탭 사진 첨부(여러 장 선택) · 사진 가리기 화면 버튼 「가리기 완료 · 바로 첨부」와 1/3 진행 표시 · 편집창 순서를 현장 사진 → 현장상태 → 비고(원탭 메모 칩) → 계약구분 → 시공사·담당자 → 확인일자 → 관리제외 → 우선표시로 재배치 · 사진 업로드·현장상태 변경 시 확인일자(오늘)와 최종 확인자(로그인 본인) 자동 저장'},
@@ -1559,14 +1564,17 @@ function startPhotoBatch(s,fileList,opt){
   }
   next();
 }
-/* 잠금 화면으로 돌아간다(30일이 지났거나 토큰이 서버에서 사라졌을 때) */
-function lock(msg){
-  tokClear();     /* 30일 토큰과 옛 공용 비밀번호를 함께 지운다 */
-  clearLoginName();
-  cacheClear();   /* 보안: 잠금 상태에서는 저장해 둔 현장 데이터(localStorage)도 함께 지운다 */
-  viewClear();    /* 마지막에 보던 화면 기록도 지운다 — 로그아웃·만료 뒤에는 첫 화면부터 */
-  DATA=null;cur=null;show('home');$('regions').textContent='';
-  syncNewTop();   /* 잠금 화면에서는 NEW 배지를 감춘다(V2.14: 자리는 「권역별 현장」 제목 옆) */
+/* 잠금 화면으로 돌아간다(30일이 지났거나 토큰이 서버에서 사라졌을 때).
+   keepToken=true 면 토큰·캐시는 그대로 두고 잠금 화면만 띄운다(일시 통신 오류 보호, V2.23) */
+function lock(msg,keepToken){
+  if(!keepToken){
+    tokClear();     /* 30일 토큰과 옛 공용 비밀번호를 함께 지운다 */
+    clearLoginName();
+    cacheClear();   /* 보안: 잠금 상태에서는 저장해 둔 현장 데이터(localStorage)도 함께 지운다 */
+    viewClear();    /* 마지막에 보던 화면 기록도 지운다 — 로그아웃·만료 뒤에는 첫 화면부터 */
+    DATA=null;cur=null;show('home');$('regions').textContent='';
+    syncNewTop();   /* 잠금 화면에서는 NEW 배지를 감춘다(V2.14: 자리는 「권역별 현장」 제목 옆) */
+  }
   $('lock').hidden=false;$('pwInput').value='';$('codeInput').value='';$('pwBtn').disabled=false;CHAL='';
   pendClear();setupPwClear();stopResendTick();
   lockStep(1);
@@ -2908,7 +2916,7 @@ function openAddForm(){
 };
 
 /* ---------- 접속 잠금: 사내메일 아이디 + 비밀번호 + 메일 6자리 인증 + 30일 기기 토큰 ---------- */
-var TOK_KEY='hanilTok', LOGIN_NAME_KEY='hanilLoginName', LOGIN_ID='', LOGIN_PW='', CHAL='', RESET_MODE=false;
+var TOK_KEY='hanilTok', LOGIN_NAME_KEY='hanilLoginName', LOGIN_ID='', LOGIN_PW='', CHAL='', RESET_MODE=false, URL_TOK_TRIED='';
 var LOGIN_NAME=(function(){try{return localStorage.getItem(LOGIN_NAME_KEY)||''}catch(e){return ''}})();
 function setLoginName(n){n=String(n||'').trim();if(!n)return;LOGIN_NAME=n;try{localStorage.setItem(LOGIN_NAME_KEY,n)}catch(e){}}
 function clearLoginName(){LOGIN_NAME='';try{localStorage.removeItem(LOGIN_NAME_KEY)}catch(e){}}
@@ -3000,7 +3008,7 @@ function idbGet(k,cb){
     }catch(e){cb(null);try{db.close()}catch(x){}}
   });
 }
-function tokSave(t){PW=t;try{localStorage.setItem(TOK_KEY,t)}catch(e){}idbSet(TOK_KEY,t)}
+function tokSave(t){PW=t;try{localStorage.setItem(TOK_KEY,t)}catch(e){}idbSet(TOK_KEY,t);if(URL_TOK_TRIED&&t!==URL_TOK_TRIED)URL_TOK_TRIED=''}
 function tokClear(){PW='';try{localStorage.removeItem(TOK_KEY)}catch(e){}idbDel(TOK_KEY);try{localStorage.removeItem('hanilPw')}catch(e){}}
 function lockSay(m){$('lockMsg').textContent=m||''}
 function lockStep(n){
@@ -3011,7 +3019,7 @@ function lockStep(n){
     :(n===3)?(RESET_MODE?'새 비밀번호를 저장하면 기존 비밀번호는 더 이상 쓰이지 않습니다.':'본인만의 비밀번호로 바꾸면 다음부터는 초기 비밀번호(1212)를 쓰지 않습니다.')
     :'등록된 사내메일만 들어올 수 있습니다. 한 번 인증하면 이 기기에서 30일 동안 유지됩니다.';
 }
-function deviceName(){var ua=(navigator.userAgent||'').replace(/\s+/g,' ');var scr=(window.screen?(screen.width+'x'+screen.height):'');return (scr+'|'+ua).slice(0,70)}
+function deviceName(){var ua=(navigator.userAgent||'').replace(/\s+/g,' ');return ua.slice(0,80)}
 /* 새로고침 뒤 인증번호 입력 화면 되살리기 — 10분이 지났으면 지우고 첫 화면으로 안내 */
 function pendRestore(){
   var p=pendGet();if(!p)return false;
@@ -3187,7 +3195,13 @@ function boot(){
   gsRun('checkSession',[PW,deviceName()],function(res){
     if(res&&res.ok&&res.mustChange){RESET_MODE=false;$('pwIntro').textContent='처음 로그인입니다. 본인만의 새 비밀번호를 정해 주세요.';setupPwSave(res.email||'');$('lock').hidden=false;lockStep(3);lockSay('인증은 끝났습니다. 새 비밀번호를 정하면 이 기기에서 30일 동안 유지됩니다.');try{$('newPw1').focus()}catch(e){}}
     else if(res&&res.ok){if(res.name)setLoginName(res.name);$('lock').hidden=true;lockSay('');syncTopH();load()}
-    else{tokClear();clearLoginName();cacheClear();$('lock').hidden=false;lockStep(1);$('pwInput').value='';lockSay('30일이 지났거나 기기가 바뀌어 다시 인증이 필요합니다. 로그인해 주세요.');}
+    else if(res&&res.error==='AUTH_REQUIRED'){
+      /* 서버가 실제 만료(AUTH_REQUIRED)를 확인했을 때만 토큰을 지운다.
+         주소 ?k= 로 방금 시도한 토큰이 실패한 것이면 그 토큰만 지우고, 다른 로컬 토큰은 건드리지 않는다(V2.23) */
+      if(URL_TOK_TRIED&&PW&&PW!==URL_TOK_TRIED){$('lock').hidden=false;lockSay('확인하지 못했습니다. 잠시 후 다시 시도해 주세요.');return}
+      lock('30일이 지나 다시 인증이 필요합니다. 로그인해 주세요.');
+    }
+    else{$('lock').hidden=false;lockSay('확인하지 못했습니다. 잠시 후 다시 시도해 주세요.');}   /* 일시 오류 — 토큰을 지우지 않는다 */
   },function(){
     $('lock').hidden=false;lockSay('확인하지 못했습니다. 잠시 후 다시 시도해 주세요.');
   });
@@ -3197,12 +3211,20 @@ function boot(){
    캐시 화면을 그대로 두고, 서버 호출이 실제로 막히면 그때 call() 이 잠근다. */
 function checkSessionQuiet(){
   gsRun('checkSession',[PW,deviceName()],function(res){
-    if(!res||!res.ok){lock('30일이 지났거나 기기가 바뀌어 다시 인증이 필요합니다. 로그인해 주세요.');return}
-    if(res.name)setLoginName(res.name);
-    if(res.mustChange){
-      cacheClear();viewClear();DATA=null;cur=null;show('home');$('regions').textContent='';
-      RESET_MODE=false;$('pwIntro').textContent='처음 로그인입니다. 본인만의 새 비밀번호를 정해 주세요.';setupPwSave(res.email||'');
-      $('lock').hidden=false;lockStep(3);lockSay('인증은 끝났습니다. 새 비밀번호를 정하면 이 기기에서 30일 동안 유지됩니다.');try{$('newPw1').focus()}catch(e){}
+    if(res&&res.ok){
+      if(res.name)setLoginName(res.name);
+      if(res.mustChange){
+        cacheClear();viewClear();DATA=null;cur=null;show('home');$('regions').textContent='';
+        RESET_MODE=false;$('pwIntro').textContent='처음 로그인입니다. 본인만의 새 비밀번호를 정해 주세요.';setupPwSave(res.email||'');
+        $('lock').hidden=false;lockStep(3);lockSay('인증은 끝났습니다. 새 비밀번호를 정하면 이 기기에서 30일 동안 유지됩니다.');try{$('newPw1').focus()}catch(e){}
+      }
+      return;
+    }
+    /* 서버가 실제 세션 만료(AUTH_REQUIRED)를 응답했을 때만 토큰·캐시를 지운다(V2.23).
+       응답 없음·형식 오류 같은 일시 통신 오류에서는 캐시 화면을 그대로 유지한다. */
+    if(res&&res.error==='AUTH_REQUIRED'){
+      if(URL_TOK_TRIED&&PW&&PW!==URL_TOK_TRIED){toast('로그인 확인이 잠시 지연되었습니다. 잠시 후 다시 시도해 주세요.');return}
+      lock('30일이 지나 다시 인증이 필요합니다. 로그인해 주세요.');
     }
   });
 }
@@ -4973,40 +4995,43 @@ window.addEventListener('pagehide',viewSave);
 window.addEventListener('beforeunload',viewSave);
 window.addEventListener('scroll',viewSaveSoon);
 
-/* 부팅 전에 토큰을 먼저 찾는다 — ① 주소의 ?k=토큰(개인 자동로그인 링크) ② IndexedDB 사본(localStorage가 날아간 아이폰).
-   ②로 되살린 토큰은 localStorage에도 다시 써 넣어 그다음 실행부터는 예전처럼 빠르게 뜬다. */
+/* 부팅 전에 토큰을 먼저 찾는다 — ① 로컬 토큰(localStorage) ② IndexedDB 사본(localStorage가 날아간 아이폰) ③ 주소의 ?k=토큰(개인 자동로그인 링크).
+   V2.23: 로컬 토큰이 하나라도 있으면 주소의 ?k= 는 절대 덮어쓰지 않는다(옛 ?k= 아이콘이 새 토큰을 지우던 문제 방지).
+   ?k= 는 로컬·IndexedDB 가 모두 비었을 때만 쓴다. */
 function startApp(){
   var started=false;
   function go(){if(started)return;started=true;boot()}
-  function restore(){
-    if(PW){go();return}
-    idbGet(TOK_KEY,function(v){
-      if(v){PW=v;try{localStorage.setItem(TOK_KEY,v)}catch(e){}}
-      go();
-    });
-  }
+  function stripK(){try{history.replaceState(null,'',location.pathname+(location.hash||''))}catch(e){}}
+  var urlK='';
+  try{
+    var m=location.search&&location.search.match(/[?&]k=([^&#]+)/);
+    if(m&&m[1]){urlK=m[1];try{urlK=decodeURIComponent(String(urlK))}catch(e){urlK=String(urlK)}}
+  }catch(e){urlK=''}
   function applyUrl(loc){
     var k=loc&&loc.parameter&&loc.parameter.k;
     if(!k)return false;
     try{k=decodeURIComponent(String(k))}catch(e){k=String(k)}
     if(!k)return false;
+    if(PW)return false;   /* 로컬 토큰이 이미 있으면 URL의 ?k= 는 무시한다 */
+    URL_TOK_TRIED=String(k);   /* 방금 시도한 ?k= 토큰 — 실패 시 이 토큰만 지운다 */
     tokSave(k);
-    /* 주소창의 토큰은 지운다 — 만료된 토큰이 남아 로그인한 뒤에도 계속 되살아나는 것을 막는다.
-       홈 화면 아이콘의 주소에는 그대로 남아 있어 다음 실행 때 다시 시도된다. */
-    try{history.replaceState(null,'',location.pathname+(location.hash||''))}catch(e){}
+    stripK();
     return true;
   }
-  /* 일반 브라우저(GitHub Pages 등)의 URL 파라미터 ?k= 도 읽어 토큰을 적용한다 */
-  try{
-    var m=location.search&&location.search.match(/[?&]k=([^&#]+)/);
-    if(m&&m[1]){
-      applyUrl({parameter:{k:m[1]}});
-    }
-  }catch(e){}
+  function restore(){
+    if(PW){if(urlK)stripK();go();return}
+    idbGet(TOK_KEY,function(v){
+      if(v){PW=v;try{localStorage.setItem(TOK_KEY,v)}catch(e){}URL_TOK_TRIED='';if(urlK)stripK();go();return}
+      var k=urlK||locK;
+      if(k)applyUrl({parameter:{k:k}});
+      go();
+    });
+  }
+  var locK='';
   try{
     if(window.google&&google.script&&google.script.url&&google.script.url.getLocation){
       var answered=false;
-      google.script.url.getLocation(function(loc){answered=true;applyUrl(loc);restore()});
+      google.script.url.getLocation(function(loc){answered=true;if(loc&&loc.parameter&&loc.parameter.k)locK=loc.parameter.k;restore()});
       setTimeout(function(){if(!answered)restore()},2000);   /* 응답이 없어도 로그인 화면에 갇히지 않게 */
       return;
     }
@@ -5038,7 +5063,7 @@ $('kCopy').onclick=function(){
   var base=(location.origin&&location.origin!=='null') ? (location.href.split('?')[0].split('#')[0]) : APP_EXEC_URL;
   var url=base+'?k='+encodeURIComponent(PW);
   copyText(url,function(ok){
-    if(ok)toast('아이폰 사파리에서 이 주소로 열어 홈 화면에 추가하세요 (타인 공유 금지)');
+    if(ok)toast('자동로그인 링크를 복사했습니다(타인 공유 금지) · 홈 화면 아이콘은 ?k= 없는 기본 주소 https://kingslimes.github.io/factory-sales-db/ 로 추가하세요');
     else toast('주소를 복사하지 못했습니다. 잠시 후 다시 눌러 주세요');
   });
 };
