@@ -502,6 +502,7 @@ section[hidden]{display:none!important}
 /* 관리제외 확인 경고 팝업(V2.33) */
 .btn.danger{border-color:var(--danger);background:var(--danger);color:var(--panel)}
 .exmbox{max-width:340px}
+.rm-modal{z-index:120}
 .excl-msg{margin:0 0 8px;font-size:14px;font-weight:800;line-height:1.55;color:var(--ink);word-break:keep-all}
 .excl-sub{margin:0 0 16px;font-size:12px;line-height:1.55;color:var(--muted);word-break:keep-all}
 .excl-foot{display:flex;gap:8px}
@@ -979,10 +980,10 @@ section[hidden]{display:none!important}
       <p class="lockfoot" id="trMsg"></p>
     </div>
     <div class="ad-sec">
-      <div class="e-lbl">허용 명단에 사내메일 추가 (등록해야 로그인·인증메일이 됩니다)</div>
+      <div class="e-lbl">허용 명단에 사내메일 추가 (한일 사내메일 @hanil.com만 · 등록해야 로그인·인증메일이 됩니다)</div>
       <div class="row2">
-        <input id="nuName" type="text" placeholder="이름">
-        <input id="nuMail" type="text" placeholder="사내메일 (예: hong@hanil.com)" autocapitalize="off" spellcheck="false">
+        <input id="nuName" type="text" placeholder="이름 (예: 홍길동)">
+        <input id="nuMail" type="text" placeholder="사내메일 또는 아이디 (예: hong)" autocapitalize="off" spellcheck="false">
       </div>
       <p class="lockfoot" id="nuMsg"></p>
       <div class="list-head"><button class="btn acc" id="nuAdd" type="button">명단에 추가</button></div>
@@ -1040,6 +1041,19 @@ section[hidden]{display:none!important}
   </div>
 </div>
 
+<!-- ⚙️ 관리자: 허용 명단 제외 확인 팝업(V2.36) -->
+<div class="modal rm-modal" id="rmUserModal" hidden>
+  <div class="mbox exmbox" role="dialog" aria-modal="true" aria-labelledby="rmUserTitle">
+    <h2 id="rmUserTitle">허용 명단에서 제외</h2>
+    <p class="excl-msg" id="rmUserMsg"></p>
+    <p class="excl-sub">이 사내메일로는 로그인·인증메일을 받을 수 없게 되고, 그 사람의 30일 기기 토큰도 함께 폐기됩니다.</p>
+    <div class="excl-foot">
+      <button class="btn" id="rmUserCancel" type="button">취소</button>
+      <button class="btn danger" id="rmUserOk" type="button">명단에서 제외</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
 "use strict";
@@ -1056,8 +1070,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.35';
+var APP_VER='V2.36';
 var VER_HISTORY=[
+  {ver:'V2.36',date:'2026-12-21',note:'관리자 모드 허용 명단 — 부천레미콘공장 21명(기존 9명+품질관리팀 10명+관리팀 2명) 표시 · 사내메일 아이디만 입력해도 @hanil.com 자동 등록(협력사·타 도메인은 서버에서 거부) · 「명단에서 제외」 누르면 확인 팝업을 먼저 띄우고 승인 때만 제외(그 사람의 30일 기기 토큰도 폐기) · 추가·제외 즉시 목록 새로고침'},
   {ver:'V2.35',date:'2026-12-21',note:'편집창 관리제외 5버튼(완공·1군사·관급·타사계약·기타) 글자 크기를 바로 위 현장상태 4버튼과 같은 13px·같은 글자굵기(800)·같은 자간(-0.02em)으로 통일하고 안쪽 좌우 여백만 3px→2px로 줄임 — 5버튼 너비는 기존처럼 완전히 똑같이(flex 1 1 0 · 390px 63.2px·360px 57.2px) 유지하고 타사계약 잘림·줄바꿈 없음 · 트랙 배경색·계약구분 트랙·단일 선택·관리제외 확인 팝업·기타 사유 입력칸·5분 유예 동작 변경 없음'},
   {ver:'V2.34',date:'2026-12-21',note:'편집창 현장상태(철거전·철거중·나대지·공사중)·관리제외(완공·1군사·관급·타사계약·기타)·계약구분(미계약·한일·한일+타사) 세 줄 세그먼트 버튼의 바깥 트랙에 카드 배경과 확실히 구분되는 둥근 배경색 통일(라이트 웜베이지 회색 #e8e3d8 · 다크 #242c34) — 비선택 버튼 투명 배경·글씨 대비 4.5:1 이상(라이트 --seg-ink #4f5762 · 다크 #a7b1bd), 활성 버튼은 진한 단색+흰 글씨+9px 둥근 모서리·그림자 유지(계약구분 활성색 의미 그대로 미계약=검정 계열·한일=오렌지 계열·한일+타사=보라 계열, 대비 4.5:1 이상) · 동작·저장 로직 변경 없음'},
   {ver:'V2.33',date:'2026-12-21',note:'편집창 현장상태를 철거전·철거중·나대지·공사중 한 줄 세그먼트 버튼으로, 바로 아래 관리제외를 완공·1군사·관급·타사계약·기타 5개 한 줄 세그먼트 버튼(단일 선택 · 켜진 버튼을 다시 누르면 해제)으로 개편 — 꺼진 상태에서 제외 버튼을 누르면 「관리제외 확인」 경고 팝업(취소/승인)을 먼저 띄우고 5분 유예 루틴은 그대로 · 기존 접이식 관리제외 블록 제거 · 상태 4개 버튼에 없는 값(미착공(허가)·착공계·준공·관리제외)은 「현재: …」 배지로 보호'},
@@ -3349,7 +3364,7 @@ $('adminBtn').onclick=function(){
   loadAdUsers();
   try{$('adCur').focus()}catch(e){}
 };
-/* 등록된 허용 명단(9명) — 이 사내메일만 인증번호를 받고 들어올 수 있다 */
+/* 등록된 허용 명단(2026-12-21 부천레미콘공장 21명) — 이 사내메일만 인증번호를 받고 들어올 수 있다 */
 function loadAdUsers(){
   var box=$('adUsers');if(!box)return;
   box.textContent='등록된 사용자를 불러오는 중…';
@@ -3425,18 +3440,40 @@ $('nuAdd').onclick=function(){
     $('nuMsg').textContent=(e&&e.message)||String(e);
   });
 };
-/* 관리자: 명단에서 제외(그 사람 기기 토큰도 폐기) */
+/* 관리자: 명단에서 제외 — 확인 팝업(V2.36)을 띄우고 승인 때만 제외한다(그 사람 기기 토큰도 폐기) */
+var RM_USER=null;
 function removeUserAsk(u){
   var adm=$('adCur').value;
   if(!adm){$('adMsg').textContent='아래 관리자 비밀번호를 먼저 입력하세요.';return}
+  RM_USER=u;
+  $('rmUserMsg').textContent=u.name+' 님('+u.email+')을 허용 명단에서 뺄까요?';
+  $('rmUserModal').hidden=false;
+  try{$('rmUserCancel').focus()}catch(e){}
+}
+function closeRmUserConfirm(ok){
+  var m=$('rmUserModal');if(!m||m.hidden)return;
+  m.hidden=true;
+  var u=RM_USER;RM_USER=null;
+  if(ok&&u)doRemoveUser(u);
+}
+function doRemoveUser(u){
+  var adm=$('adCur').value;
+  if(!adm){$('adMsg').textContent='아래 관리자 비밀번호를 먼저 입력하세요.';return}
+  $('rmUserOk').disabled=true;
   gsRun('removeUser',[adm,u.email],function(res){
+    $('rmUserOk').disabled=false;
     if(res&&res.ok){$('adMsg').textContent=u.name+' 님을 명단에서 뺐습니다(그 사람 기기 토큰도 폐기).';loadAdUsers();}
-    else{$('adMsg').textContent='빼지 못했습니다.';}
+    else{$('adMsg').textContent='빼지 못했습니다.';loadAdUsers();}
   },function(e){
+    $('rmUserOk').disabled=false;
     var m=(e&&e.message)||String(e);
     $('adMsg').textContent=m.indexOf('ADMIN_AUTH_FAILED')>=0?'관리자 비밀번호가 맞지 않습니다.':m;
   });
 }
+$('rmUserCancel').addEventListener('click',function(){closeRmUserConfirm(false)});
+$('rmUserOk').addEventListener('click',function(){closeRmUserConfirm(true)});
+$('rmUserModal').addEventListener('click',function(ev){if(ev.target===this)closeRmUserConfirm(false)});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&$('rmUserModal')&&!$('rmUserModal').hidden)closeRmUserConfirm(false)});
 /* 관리자: 한 사람 비밀번호를 1212로 초기화 */
 function resetUser(u){
   var adm=$('adCur').value;
