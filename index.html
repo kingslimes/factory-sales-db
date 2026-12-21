@@ -310,6 +310,10 @@ section[hidden]{display:none!important}
 .gbadge.mgmtb{background:var(--mgmt-soft);color:var(--mgmt);border-color:var(--mgmt-line)}
 /* 🟤 해체·철거 = 갈색 계열(◆ 관리처분인가 보라·🟡 사업계획승인 노랑·빨강과 확실히 구분) */
 .gbadge.demb{background:var(--dem-soft);color:var(--dem);border-color:var(--dem-line)}
+/* ◆ 관리처분인가 ?/! 방문 배지(V2.38) — 안 가본 곳 ? (연회색) · 가본 곳 ! (초록). 카드 제목 줄·지도 팝업 공용 */
+.mgmtvb{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border:1.5px solid;border-radius:999px;font-size:11px;font-weight:900;line-height:1;letter-spacing:0;flex:0 0 auto;vertical-align:1px;white-space:nowrap;user-select:none}
+.mgmtvb.un{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.mgmtvb.cfm{background:#15803d;color:#fff;border-color:#16a34a}
 .maplink{margin-left:auto;font-size:13px;font-weight:700;color:var(--steel);border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 10px;text-decoration:none;background:var(--panel)}
 
 /* ---------- 편집창 ---------- */
@@ -1096,10 +1100,11 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.37';
+var APP_VER='V2.38';
 /* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.38',date:'2026-12-21',note:'◆ 관리처분인가 ?/! 방문 배지 — 관리처분인가 목록 카드 제목 줄과 지도 핀 팝업에 안 가본 곳(최종 확인자·확인일·우선표시·사진 모두 없음)은 연회색 「?」, 가본 곳(하나라도 있음)은 초록 「!」 배지 표시 · 관리처분인가 모아보기 부제에 「? 미방문 N · ! 방문 N」 한 줄 힌트 · 현장상태 변경·확인 저장·사진 첨부 시 즉시 ?→! 전환 · 지도 핀의 ?/! 판정은 기존과 동일'},
   {ver:'V2.37',date:'2026-12-21',note:'열람 권한 분리 — 로그인 허용 21명(부천공장 출하 달력 SSO 공용)과 레미콘 영업지도 열람·편집 권한 9명(영업팀·공장장·관리팀장)을 서버에서 분리 · 권한 없는 사내메일은 checkSession salesmapAllowed:false 또는 데이터 API SALESMAP_FORBIDDEN → 깔끔한 접근 안내 화면(부천공장 출하 달력 열기 · 로그아웃) 표시 및 남아 있던 캐시 즉시 삭제 · 관리자 모드 허용 명단 각 행에 영업지도/출하 달력 전용 배지'},
   {ver:'V2.36',date:'2026-12-21',note:'관리자 모드 허용 명단 — 부천레미콘공장 21명(기존 9명+품질관리팀 10명+관리팀 2명) 표시 · 사내메일 아이디만 입력해도 @hanil.com 자동 등록(협력사·타 도메인은 서버에서 거부) · 「명단에서 제외」 누르면 확인 팝업을 먼저 띄우고 승인 때만 제외(그 사람의 30일 기기 토큰도 폐기) · 추가·제외 즉시 목록 새로고침'},
   {ver:'V2.35',date:'2026-12-21',note:'편집창 관리제외 5버튼(완공·1군사·관급·타사계약·기타) 글자 크기를 바로 위 현장상태 4버튼과 같은 13px·같은 글자굵기(800)·같은 자간(-0.02em)으로 통일하고 안쪽 좌우 여백만 3px→2px로 줄임 — 5버튼 너비는 기존처럼 완전히 똑같이(flex 1 1 0 · 390px 63.2px·360px 57.2px) 유지하고 타사계약 잘림·줄바꿈 없음 · 트랙 배경색·계약구분 트랙·단일 선택·관리제외 확인 팝업·기타 사유 입력칸·5분 유예 동작 변경 없음'},
@@ -1202,6 +1207,10 @@ function isNew(s){
   var memo=String(s.memo||'');if(memo.indexOf('고시번호')===0)memo='';
   return !(s.chk||s.owner||s.con||memo||(s.ct&&s.ct!=='미정')||s.st==='철거전'||s.st==='철거중'||s.st==='나대지'||s.st==='착공계'||s.st==='공사중'||s.st==='관리제외'||s.st==='준공'||s.tier1||s.prio||(s.photos&&s.photos.length));
 }
+/* ◆ 관리처분인가 방문·확인 판정(V2.38) — 지도 핀의 ?/! 와 같은 기준(기존 isConfirmed).
+   최종 확인자(owner)·확인일(chk)·우선표시(prio)·현장 사진(photos) 중 하나라도 있으면 '가본 곳(!)',
+   모두 없으면 '안 가본 곳(?)'. 자동 수집이 채워 두는 현장상태(st)·비고(memo, 세대수)·업데이트일(upd)은 방문 기록으로 보지 않는다. */
+function isVisited(s){return !!(s&&(s.owner||s.chk||s.prio||(s.photos&&s.photos.length)))}
 /* 기타 제외사유 — 열을 늘리지 않고 비고(N열) 맨 앞에 태그 하나로 저장한다(V1.78).
    예) '[제외사유: 허가취소] 철거 예정' → 사유 '허가취소', 비고 본문 '철거 예정'.
    태그가 없으면 null, 태그는 있는데 내용이 비었거나 '기타'면 ''(사유 없이 기타만 체크). */
@@ -2383,6 +2392,11 @@ function subText(){
     var pc=0,pg=0;cur.sites.forEach(function(x){if(hasPrio(x,'착공임박'))pc++;if(hasPrio(x,'관심'))pg++});
     return nf(cur.sites.length)+'곳 · 착공임박 '+nf(pc)+' · 관심 '+nf(pg)+(rnn?' · NEW '+rnn:'');
   }
+  /* ◆ 관리처분인가 모아보기 — ? 미방문 · ! 방문 건수 힌트(V2.38) */
+  if(cur.mode==='mgmt'){
+    var mu=0,mv=0,mex=0;cur.sites.forEach(function(x){if(isStruck(x)){mex++;return}if(isVisited(x))mv++;else mu++});
+    return nf(mu+mv)+'곳'+(rnn?' · NEW '+rnn:'')+' · ? 미방문 '+nf(mu)+' · ! 방문 '+nf(mv)+(mex?' · 관리제외 '+nf(mex):'');
+  }
   var t=(isAll?(cur.name==='전체 검색'?'전 권역에서 "'+F.q+'" 검색':nf(cur.sites.length)+'곳')
     :((occ?occ+' — ':(cur.manual?'수기 입력 — ':''))+'신축 '+nf(cur.sites.length)+'곳'))+(rnn?' · NEW '+rnn:'');
   if(!isAll&&exn)t+=' · 관리제외 '+nf(exn);
@@ -2542,6 +2556,8 @@ function card(s){
   /* ① 1줄 — 현장명 + 핵심 배지(상태 · NEW/우선표시) */
   var nmEl=el('div','site-nm'),nmTxt=el('span','nm-t');nmTxt.textContent=s.nm||s.ad;nmEl.appendChild(nmTxt);
   var bgr=el('div','site-badges');
+  var mvb=null;
+  if(s.gb==='관리처분인가'){mvb=el('span','mgmtvb un','?');mvb.title='관리처분인가 · 미방문';bgr.appendChild(mvb)}
   var bd=el('span','badge',s.st);bgr.appendChild(bd);
   var nb=el('span','newbadge','NEW');bgr.appendChild(nb);
   var wb=el('span','weekbadge','⏰ 1주 경과');bgr.appendChild(wb);
@@ -2607,6 +2623,7 @@ function card(s){
     c.className=cardClass(s,!!c.querySelector('.editor'));
     c.style.setProperty('--bd',dotFor(s.st));
     bd.textContent=s.st;
+    if(mvb){var mv=isVisited(s);mvb.textContent=mv?'!':'?';mvb.className='mgmtvb '+(mv?'cfm':'un');mvb.title=mv?'관리처분인가 · 방문 확인':'관리처분인가 · 미방문';mvb.setAttribute('aria-label',mv?'관리처분인가 방문 확인':'관리처분인가 미방문')}
     paintReasons(c,s);
     xb.hidden=!isPendingExclude(s);if(!xb.hidden)xb.textContent=pendLabel(s);
     var isN=isNew(s);nb.hidden=!isN;ok2.hidden=!isN;
@@ -4825,7 +4842,7 @@ function drawMarkers(keepView){
     var c=pinColor(s);if(!c)return;
     var latlng=fixedPinLL(s);
     var pend=isPendingExclude(s);
-    var isConfirmed=!!(s.owner||s.chk||s.prio||(s.photos&&s.photos.length));
+    var isConfirmed=isVisited(s);
     var sym=isConfirmed?'<svg width="8" height="9" viewBox="0 0 8 10" style="display:block"><rect x="3" y="0.8" width="2" height="5" rx="1" fill="currentColor"/><circle cx="4" cy="8.3" r="1.2" fill="currentColor"/></svg>':'?';
     var isAged=isSiteAged(s);
     var isMgmt=(s.gb==='관리처분인가'&&!isStruck(s));
@@ -4869,7 +4886,8 @@ function drawMarkers(keepView){
       }).join('')+'</div>'
         +(phs.length>2?('<div class="mapphotos-more">외 '+nf(phs.length-2)+'장 · 전체 사진은 현장 상세/편집</div>'):'');
     }
-    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+(ownTxt?('<div class="mappop-own">최종 확인자: <b>'+esc(ownTxt)+'</b></div>'):'')+(memoTxt?('<div class="mappop-memo">📝 '+esc(memoTxt)+'</div>'):'')+'<div class="mappop-act"><button type="button" class="naver" data-naver="'+esc(String(s.id))+'">📍 네이버 지도</button><button type="button" class="distbtn" data-dist="'+esc(String(s.id))+'">🚚 거리 재기</button><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
+    var mgBadge=(s.gb==='관리처분인가')?(' <span class="mgmtvb '+(isConfirmed?'cfm':'un')+'" title="'+(isConfirmed?'관리처분인가 · 방문 확인':'관리처분인가 · 미방문')+'">'+(isConfirmed?'!':'?')+'</span>'):'';
+    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+mgBadge+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+(ownTxt?('<div class="mappop-own">최종 확인자: <b>'+esc(ownTxt)+'</b></div>'):'')+(memoTxt?('<div class="mappop-memo">📝 '+esc(memoTxt)+'</div>'):'')+'<div class="mappop-act"><button type="button" class="naver" data-naver="'+esc(String(s.id))+'">📍 네이버 지도</button><button type="button" class="distbtn" data-dist="'+esc(String(s.id))+'">🚚 거리 재기</button><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
     mk._openPop=function(){
       openInfoWin(mk,pop,function(root){
         var b=root.querySelector('button[data-pk]');
