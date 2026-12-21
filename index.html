@@ -632,13 +632,8 @@ section[hidden]{display:none!important}
 .ntpop .nt-row{display:block;font-size:12px;color:#374151;margin-top:2px}
 .ntpop .nt-row i{font-style:normal;color:#6b7280;font-weight:700;margin-right:4px}
 .mgmtpin-wrap{background:none;border:0}
-/* ◆ 관리처분인가 지도 핀(V2.39 → V2.40) — 보라 다이아몬드(45° 회전) 위에 ?/! 를 0° 정방향 원형 배지로 선명하게.
-   글자는 회전한 다이아몬드 안이 아니라 회전 밖(.mgmtpin-vb)에 두어 기울지 않는다.
-   V2.40: 배지 자리를 다이아몬드 정중앙 → 12시 방향 위 꼭지점 정중앙(left:50% 좌우 대칭)에 걸치게 옮겼다. */
-.mgmtpin{position:relative;display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;background:#7c3aed;border:2px solid #fff;border-radius:2px;transform:rotate(45deg);box-shadow:0 1px 2px rgba(0,0,0,.45)}
-.mgmtpin-vb{position:absolute;left:50%;top:-11px;width:13px;height:13px;margin:0 0 0 -6.5px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:50%;font-size:10px;font-weight:900;line-height:1;letter-spacing:0;transform:none;user-select:none;pointer-events:none;z-index:2;box-shadow:0 1px 2px rgba(0,0,0,.35)}
-.mgmtpin-vb.un{background:#fff;color:#5b21b6;border:1.5px solid #7c3aed}
-.mgmtpin-vb.cfm{background:#15803d;color:#fff;border:1.5px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.mgmtpin{position:relative;display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;background:#7c3aed;border:1.5px solid #fff;border-radius:1.5px;transform:rotate(45deg);box-shadow:0 1px 2px rgba(0,0,0,.45)}
+.mgmtpin>span{display:inline-flex;align-items:center;justify-content:center;transform:rotate(-45deg);color:#fff;font-size:9px;font-weight:900;line-height:1;user-select:none}
 .fac-pin{background:none;border:0}
 .fac-pin svg{display:block;filter:drop-shadow(0 1px 2px rgba(20,24,30,.35))}
 .facmini-wrap{background:none;border:0}
@@ -1105,12 +1100,11 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.40';
+var APP_VER='V2.41';
 /* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
-  {ver:'V2.40',date:'2026-12-21',note:'◆ 관리처분인가 지도 핀 ?/! 배지 위치 — 다이아몬드 정중앙에 덮고 있던 원형 배지를 다이아몬드 12시 방향 맨 위 꼭지점 정중앙에 걸치게 옮김(좌우 대칭 0px, 배지 아랫부분만 꼭지점에 살짝 걸침) · 보라 다이아몬드 본체(45° 회전·19px)는 온전히 보이고 배지는 정방향(0°), 나머지 스타일·문구·판정 기준은 V2.39 그대로'},
-  {ver:'V2.39',date:'2026-12-21',note:'◆ 관리처분인가 지도 핀 ?/! 배지 — 보라 다이아몬드 핀 위에 정방향(0°) 원형 배지(안 가본 곳 흰 바탕 보라 「?」 · 가본 곳 초록 바탕 흰 「!」)를 선명하게 표시 · 다이아몬드 13px→19px 확대·흰 테두리 2px, 배지가 회전 밖에 있어 글자가 기울지 않음 · 목록 카드·지도 팝업·모아보기 부제의 ?/! 배지와 판정 기준(isVisited)은 V2.38 그대로'},
+  {ver:'V2.41',date:'2026-12-21',note:'◆ 관리처분인가 지도 핀 최초 원복 — V2.39·V2.40에서 보라 다이아몬드 위에 덧붙인 원형 ?/! 배지(.mgmtpin-vb)를 CSS·drawMarkers()에서 완전히 제거하고, 지도 핀을 V2.38 최초 상태(13px 보라 다이아몬드·흰 테두리 1.5px·앵커 8·다이아몬드 안 ?/!)로 정확히 되돌림 · 목록 카드·지도 팝업 ?/! 배지와 판정 기준(isVisited)·권한(RBAC)·세션·PRE_GEO는 V2.38 그대로'},
   {ver:'V2.38',date:'2026-12-21',note:'◆ 관리처분인가 ?/! 방문 배지 — 관리처분인가 목록 카드 제목 줄과 지도 핀 팝업에 안 가본 곳(최종 확인자·확인일·우선표시·사진 모두 없음)은 연회색 「?」, 가본 곳(하나라도 있음)은 초록 「!」 배지 표시 · 관리처분인가 모아보기 부제에 「? 미방문 N · ! 방문 N」 한 줄 힌트 · 현장상태 변경·확인 저장·사진 첨부 시 즉시 ?→! 전환 · 지도 핀의 ?/! 판정은 기존과 동일'},
   {ver:'V2.37',date:'2026-12-21',note:'열람 권한 분리 — 로그인 허용 21명(부천공장 출하 달력 SSO 공용)과 레미콘 영업지도 열람·편집 권한 9명(영업팀·공장장·관리팀장)을 서버에서 분리 · 권한 없는 사내메일은 checkSession salesmapAllowed:false 또는 데이터 API SALESMAP_FORBIDDEN → 깔끔한 접근 안내 화면(부천공장 출하 달력 열기 · 로그아웃) 표시 및 남아 있던 캐시 즉시 삭제 · 관리자 모드 허용 명단 각 행에 영업지도/출하 달력 전용 배지'},
   {ver:'V2.36',date:'2026-12-21',note:'관리자 모드 허용 명단 — 부천레미콘공장 21명(기존 9명+품질관리팀 10명+관리팀 2명) 표시 · 사내메일 아이디만 입력해도 @hanil.com 자동 등록(협력사·타 도메인은 서버에서 거부) · 「명단에서 제외」 누르면 확인 팝업을 먼저 띄우고 승인 때만 제외(그 사람의 30일 기기 토큰도 폐기) · 추가·제외 즉시 목록 새로고침'},
@@ -4857,12 +4851,10 @@ function drawMarkers(keepView){
     var isGosi=(s.gb==='사업계획승인'&&!isStruck(s)&&!isAged);
     var isCt=!isStruck(s)&&(s.ct==='한일'||s.ct==='한일+타사');   /* 계약 현장 — 노란 스마일 핀 */
     var showSym=!isStruck(s)&&!isDem&&!isAged;
-    /* ◆ 관리처분인가 핀 ?/! 배지(V2.39, V2.40 꼭지점 위) — 다이아몬드 회전과 별개로 0° 정방향, 미방문 흰 바탕 「?」·방문 초록 바탕 「!」 */
-    var mgmtVb=isMgmt?'<span class="mgmtpin-vb '+(isConfirmed?'cfm':'un')+'" title="'+(isConfirmed?'관리처분인가 · 방문 확인':'관리처분인가 · 미방문')+'" aria-label="'+(isConfirmed?'관리처분인가 방문 확인':'관리처분인가 미방문')+'">'+(isConfirmed?'!':'?')+'</span>':'';
     var core=isCt
       ? smileySVG(pend)
       : isMgmt
-      ? '<span class="mgmtpin" style="'+(pend?'border-color:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.35)':'')+'"></span>'
+      ? '<span class="mgmtpin" style="'+(pend?'border-color:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.35)':'')+'">'+(showSym?'<span>'+sym+'</span>':'')+'</span>'
       : isDem
         ? demolishSVG(pend)
         : '<span class="nv-dot'+(pend?' pend':'')+(isGosi?' gosi':'')+'" style="background:'+c+'">'+(showSym?sym:'')+'</span>';
@@ -4873,12 +4865,12 @@ function drawMarkers(keepView){
     var badgesH=demSym+gov+fire+love;
     var tip=pend?('<span class="pin-excl-tip">'+esc(pendLabel(s))+'</span>')
       :(isNew(s)?'<span class="pin-new-tip">NEW</span>':'');
-    var html='<div class="nv-pin-wrap">'+(badgesH?'<div class="pin-badges">'+badgesH+'</div>':'')+core+mgmtVb+tip+'</div>';
+    var html='<div class="nv-pin-wrap">'+(badgesH?'<div class="pin-badges">'+badgesH+'</div>':'')+core+tip+'</div>';
     var zi=isCt?780:(isMgmt?800:(isDem?750:(isStruck(s)?50:300)));
     var mk=new naver.maps.Marker({
       position:new naver.maps.LatLng(latlng[0],latlng[1]),
       map:LMAP,
-      icon:{content:html,anchor:new naver.maps.Point(isMgmt?9.5:((isDem||isCt)?10:8),isMgmt?9.5:((isDem||isCt)?10:8))},
+      icon:{content:html,anchor:new naver.maps.Point((isDem||isCt)?10:8,(isDem||isCt)?10:8)},
       title:(s.nm||s.ad),
       zIndex:zi
     });
