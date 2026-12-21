@@ -982,8 +982,8 @@ section[hidden]{display:none!important}
     <div class="ad-sec">
       <div class="e-lbl">허용 명단에 사내메일 추가 (한일 사내메일 @hanil.com만 · 등록해야 로그인·인증메일이 됩니다)</div>
       <div class="row2">
-        <input id="nuName" type="text" placeholder="이름 (예: 홍길동)">
-        <input id="nuMail" type="text" placeholder="사내메일 또는 아이디 (예: hong)" autocapitalize="off" spellcheck="false">
+        <input id="nuName" type="text" placeholder="이름">
+        <input id="nuMail" type="text" placeholder="사내메일 또는 아이디" autocapitalize="off" spellcheck="false">
       </div>
       <p class="lockfoot" id="nuMsg"></p>
       <div class="list-head"><button class="btn acc" id="nuAdd" type="button">명단에 추가</button></div>
@@ -3371,7 +3371,7 @@ function loadAdUsers(){
   gsRun('getUsers',[PW],function(res){
     if(!res||!res.ok||!res.users){box.textContent='등록된 사용자 명단을 불러오지 못했습니다.';return}
     box.innerHTML='';
-    var hd=el('div','e-lbl','등록된 사용자 '+res.users.length+'명 — 이 사내메일만 들어올 수 있습니다');
+    var hd=el('div','e-lbl','등록된 사용자 '+res.users.length+'명 — 이 사내메일만 허용');
     box.appendChild(hd);
     res.users.forEach(function(u){
       var row=el('div','ad-user');
