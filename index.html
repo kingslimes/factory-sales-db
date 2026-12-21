@@ -336,7 +336,7 @@ section[hidden]{display:none!important}
 .seg-row{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--seg-track)}
 .seg-row button{flex:1 1 0;min-width:0;min-height:36px;padding:0 5px;border:0;border-radius:9px;background:transparent;color:var(--seg-ink);font-weight:800;font-size:13px;letter-spacing:-.02em;white-space:nowrap;transition:background .15s ease,color .15s ease,box-shadow .15s ease}
 .seg-row button[aria-pressed="true"]{background:var(--accent-ink);color:var(--panel);box-shadow:0 2px 6px rgba(223,85,24,.28)}
-.seg-row.seg-excl button{font-size:12px;padding:0 3px}
+.seg-row.seg-excl button{font-size:13px;padding:0 2px} /* V2.35 — 현장상태 4버튼과 같은 13px·같은 패딩, 5버튼 너비는 flex 1 1 0 동일 유지 */
 .seg-row.seg-excl button[aria-pressed="true"]{background:var(--danger);color:var(--panel);box-shadow:0 2px 6px rgba(179,38,30,.28)}
 /* V2.34 — 계약구분(미계약 | 한일 | 한일+타사)도 같은 세그먼트 트랙으로 통일(스타일만, 동작·저장 규칙 동일) */
 .chips.seg-ct{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--seg-track)}
@@ -1056,8 +1056,9 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.34';
+var APP_VER='V2.35';
 var VER_HISTORY=[
+  {ver:'V2.35',date:'2026-12-21',note:'편집창 관리제외 5버튼(완공·1군사·관급·타사계약·기타) 글자 크기를 바로 위 현장상태 4버튼과 같은 13px·같은 글자굵기(800)·같은 자간(-0.02em)으로 통일하고 안쪽 좌우 여백만 3px→2px로 줄임 — 5버튼 너비는 기존처럼 완전히 똑같이(flex 1 1 0 · 390px 63.2px·360px 57.2px) 유지하고 타사계약 잘림·줄바꿈 없음 · 트랙 배경색·계약구분 트랙·단일 선택·관리제외 확인 팝업·기타 사유 입력칸·5분 유예 동작 변경 없음'},
   {ver:'V2.34',date:'2026-12-21',note:'편집창 현장상태(철거전·철거중·나대지·공사중)·관리제외(완공·1군사·관급·타사계약·기타)·계약구분(미계약·한일·한일+타사) 세 줄 세그먼트 버튼의 바깥 트랙에 카드 배경과 확실히 구분되는 둥근 배경색 통일(라이트 웜베이지 회색 #e8e3d8 · 다크 #242c34) — 비선택 버튼 투명 배경·글씨 대비 4.5:1 이상(라이트 --seg-ink #4f5762 · 다크 #a7b1bd), 활성 버튼은 진한 단색+흰 글씨+9px 둥근 모서리·그림자 유지(계약구분 활성색 의미 그대로 미계약=검정 계열·한일=오렌지 계열·한일+타사=보라 계열, 대비 4.5:1 이상) · 동작·저장 로직 변경 없음'},
   {ver:'V2.33',date:'2026-12-21',note:'편집창 현장상태를 철거전·철거중·나대지·공사중 한 줄 세그먼트 버튼으로, 바로 아래 관리제외를 완공·1군사·관급·타사계약·기타 5개 한 줄 세그먼트 버튼(단일 선택 · 켜진 버튼을 다시 누르면 해제)으로 개편 — 꺼진 상태에서 제외 버튼을 누르면 「관리제외 확인」 경고 팝업(취소/승인)을 먼저 띄우고 5분 유예 루틴은 그대로 · 기존 접이식 관리제외 블록 제거 · 상태 4개 버튼에 없는 값(미착공(허가)·착공계·준공·관리제외)은 「현재: …」 배지로 보호'},
   {ver:'V2.32',date:'2026-12-21',note:'신도시 블록(부천대장·인천계양) 편집창에 「시공사(건설사)」 입력칸 추가 — 블록마다 시공사를 웹앱에서 직접 바꿔 저장(시트 「신도시_블록」 F열) · 비우고 저장하면 「미정」으로 저장 · 저장 즉시 카드 배지·정보줄·지도 핀 색(착공 초록 유지 / 확정 예정 파랑 / 미정 주황)·팝업·검색·NEW 배지에 반영 · 진행단계 인자(stage)는 그대로 두고 시공사만 보냄'},
