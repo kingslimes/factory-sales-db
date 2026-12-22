@@ -995,8 +995,8 @@ section[hidden]{display:none!important}
     <h2>레미콘 영업지도</h2>
     <div class="fbicon" aria-hidden="true">🔒</div>
     <p class="fbmsg" id="fbMsg">레미콘 영업지도는 영업팀·공장장·관리팀장만 열람할 수 있습니다.</p>
-    <p class="fbsub">부천공장 출하 달력은 같은 계정으로 계속 이용할 수 있습니다.</p>
-    <a class="btn acc" id="fbDispatch" href="https://kingslimes.github.io/bucheon-dispatch/" target="_top">부천공장 출하 달력 열기</a>
+    <p class="fbsub">한일시멘트 부천공장 레미콘 업무보드는 같은 계정으로 계속 이용할 수 있습니다.</p>
+    <a class="btn acc" id="fbDispatch" href="https://kingslimes.github.io/bucheon-dispatch/" target="_top">한일시멘트 부천공장 레미콘 업무보드 열기</a>
     <button class="btn" id="fbLogout" type="button">로그아웃</button>
   </div>
 </div>
@@ -1127,10 +1127,11 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.42';
+var APP_VER='V2.43';
 /* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.43',date:'2026-12-22',note:'차단 안내 문구 갱신 — 레미콘 영업지도 열람 권한이 없는 계정(품질관리팀·관리팀 12명)의 접근 안내 화면과 관리자 명단 배지의 옛 이름 「부천공장 출하 달력」을 새 이름 「한일시멘트 부천공장 레미콘 업무보드」로 통일 · 안내 문구·열기 버튼·관리자 배지(레미콘 업무보드 전용) 변경, 권한 명단(SALESMAP_USERS 9명 · LOGIN_USERS 21명)과 기능은 그대로'},
   {ver:'V2.42',date:'2026-12-22',note:'UI 테마 통일 — 부천공장 출하현황과 같은 한일시멘트 부천공장 진남색 디자인 시스템(#1e3a5f · 아이스블루 #edf2f9 / #dbe6f4 · 슬레이트 눈금 · 흰 카드 16px 모서리·그림자)으로 상단 헤더(진남색 그라데이션·흰 글씨·아이스블루 기준선)·로그인 화면(아이스블루 글로우·흰 카드 24px·남색 상단 바·진남색 버튼)·카드·버튼·활성 탭·링크·포커스 링·모달 헤더 강조선·카운트 배지·NEW 배지 톤을 개편 · 편집창 세그먼트 트랙은 라이트 #e8eef6·다크 #1e293b, 선택 버튼은 진남색 #1e3a5f+흰 글씨(다크는 밝은 아이스블루 #60a5fa+진한 글씨) · 다크 모드는 #60a5fa / #93c5fd 포인트로 대비 확보 · 첫 화면 착공임박·관심 모아보기 카드도 흰 바탕(#fff)+1px #dbe6f4 테두리+왼쪽 4px 진남색 #1e3a5f 강조선·진남색 제목(다크 #131d2c·#334155·왼쪽 4px #60a5fa·#93c5fd)으로 통일 · 지도 핀·의미 있는 상태 색(착공=초록·착공임박=주황·관리처분인가=보라 13px 다이아몬드·관급/주의=빨강·한일/타사 계약 색)은 그대로 유지 · Code.gs·데이터·권한·기능 변경 없음'},
   {ver:'V2.41',date:'2026-12-21',note:'◆ 관리처분인가 지도 핀 최초 원복 — V2.39·V2.40에서 보라 다이아몬드 위에 덧붙인 원형 ?/! 배지(.mgmtpin-vb)를 CSS·drawMarkers()에서 완전히 제거하고, 지도 핀을 V2.38 최초 상태(13px 보라 다이아몬드·흰 테두리 1.5px·앵커 8·다이아몬드 안 ?/!)로 정확히 되돌림 · 목록 카드·지도 팝업 ?/! 배지와 판정 기준(isVisited)·권한(RBAC)·세션·PRE_GEO는 V2.38 그대로'},
   {ver:'V2.40',date:'2026-12-21',note:'◆ 관리처분인가 지도 핀 ?/! 배지 위치 — 다이아몬드 정중앙에 덮고 있던 원형 배지를 다이아몬드 12시 방향 맨 위 꼭지점 정중앙에 걸치게 옮김(좌우 대칭 0px, 배지 아랫부분만 꼭지점에 살짝 걸침) · 보라 다이아몬드 본체(45° 회전·19px)는 온전히 보이고 배지는 정방향(0°), 나머지 스타일·문구·판정 기준은 V2.39 그대로'},
@@ -3491,7 +3492,7 @@ function loadAdUsers(){
       var row=el('div','ad-user');
       var who=el('div','ad-who',u.name+' · '+u.email+(!u.set?' (아직 첫 로그인 전)':(u.must?' (초기 비밀번호 상태)':' (설정됨)')));
       var sm=(typeof u.salesmap==='boolean')?u.salesmap:(SALESMAP_USERS.indexOf(String(u.email||'').trim().toLowerCase())>=0);
-      who.appendChild(el('span','ad-badge'+(sm?' sm':''),sm?'영업지도':'출하 달력 전용'));
+      who.appendChild(el('span','ad-badge'+(sm?' sm':''),sm?'영업지도':'레미콘 업무보드 전용'));
       row.appendChild(who);
       row.appendChild(el('div',u.lastLogin?'ad-ll':'ad-ll none',u.lastLogin?'최종 접속: '+u.lastLogin:'접속 기록 없음'));
       var acts=el('div','ad-acts');
