@@ -956,8 +956,8 @@ html.home-map #map{position:absolute;inset:0;width:100%;height:100%;min-height:0
 .sumchip b{font-weight:800;font-variant-numeric:tabular-nums}
 .legitem{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--ink);line-height:1.2}
 .legitem i{display:inline-block;width:10px;height:10px;border-radius:50%;font-style:normal}
-.legitem i.pin-smile,.legitem i.pin-fac{background:none;width:12px;height:12px;border-radius:0}
-.legitem i.pin-smile svg,.legitem i.pin-fac svg{display:block;width:12px;height:12px}
+.legitem i.pin-smile,.legitem i.pin-fac,.legitem i.pin-dem{background:none;width:12px;height:12px;border-radius:0}
+.legitem i.pin-smile svg,.legitem i.pin-fac svg,.legitem i.pin-dem svg{display:block;width:12px;height:12px}
 .legitem i.lmgmt{width:8px;height:8px;background:#7c3aed;border-radius:1px;transform:rotate(45deg);margin:0 2px}
 .legitem i.lheart{background:#fefce8;border:1.5px solid #eab308;font-size:8px;line-height:8px;text-align:center;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;width:11px;height:11px}
 .legitem i.lfire{background:#fff8f1;border:1.5px solid #f97316;font-size:8px;line-height:8px;text-align:center;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;width:11px;height:11px}
@@ -1838,10 +1838,11 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.6.5';
+var APP_VER='V2.6.6';
 /* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.6.6',date:'2026-12-23',note:'🏗️ 지도 범례 정리 — ① 해체·철거 범례 아이콘을 회색 공장(legendFacSvg)에서 지도 핀과 같은 갈색 포크레인(#b45309 원·흰 굴삭기, legendDemSvg)으로 복원 ② 개인·단종·1군사 범례 맨 뒤에 레미콘 공장 아이콘(legendFacSvg) 추가 ③ 회색 점 라벨 「21일 경과」 → 「기간 경과」'},
   {ver:'V2.6.5',date:'2026-12-23',note:'🧹 1군사 「삭제대상」 제외 + 시황 가독성 개선 — ① 현장상태·제외사유·비고 등 어느 칸에든 「삭제대상」·「삭제 대상」·낱말 「삭제」가 있는 1군사 현장은 1군사 지도 핀·건수(범례·헤더)·관리제외 목록·홈 건수·지도 열기에서 제외(시트 원본 그대로 — 화면 필터만) · ② 비교권 표기를 「권역 경쟁사 15곳(당사 포함)」·「권역 경쟁사 15곳」으로 통일 · ③ 요약 탭 — 제목 「출하 4년 연속 감소 · 2027년 보합 예상」 + 2025년 YoY -11.4% → 2026년 추정 402 → 2027년 기준 402 1줄 + 「· 허가 YoY +46.4% — 기저효과, 서부트럭 제외 / · 착공 YoY +6.5% — 바닥 다짐, CJ·목동 제외 / · 총계는 10년 평균의 절반(착공 52%·허가 66%)」 3줄 · ④ 전망·근거 탭 — 신도시 카드·2027 전망 주석·외부 전망을 짧은 불릿으로 압축, 「인천계양은 인천권 우선 발주이나 부천권 근접성으로 납품 여지 있음」, 「하방 리스크: 고금리·PF 경색·공사비 부담으로 허가 이후 착공 지연 위험 큼」 1줄 · ⑤ 전망·근거 탭에 기본 접힘 「🏭 권역 경쟁사 15곳 보기 ▾」 — 2025년 협회 통계연보 공장 소재지 기준 15곳(부천 6·광명 1·김포 8) 회사명·공장명·2025년 출하량 ㎥ 합계 4,268,832㎥(426.9만㎥) · ⑥ 추이 탭 「막대 = 우리 권역 면적 ⓘ」 버튼 — 누르면 부천시·강서구·양천구·구로구·영등포구(84개 법정동, 신축 전체)·김포·시흥 제외 안내 2줄 · 탭1·2 스크롤 0 · 지도·권한·V2.6.4 수치·다른 모드 변경 없음'},
   {ver:'V2.6.4',date:'2026-12-23',note:'📊 V2.6.4 — V264_최종 시장 시황 전면 반영(외부 공유용 · 자사 개별 실적·업체명 0) — ① 비교권을 부천·광명·김포 15곳(인천 서구·서울 동쪽 제외)으로 전환: 2021~2025 679.4 / 570.2 / 541.7 / 482.0 / 426.9만㎥, 지수 100/84/80/71/63, 2026* 추정 하 378 / 중 402 / 상 432만㎥(지수 56/59/64) · ② 현재 국면 헤드라인 「내년 상반기까지 감소 압력 우세, 하반기 회복은 착공 전환에 달림」, 착공 해석 정정 「바닥 다지는 조짐(대형 제외 시 +6.5%) · 총계는 평년 절반 수준」, 대형 제외 명시(허가 서부트럭 복합시설 56.6만㎡ 제외 시 83.0만㎡(+46.4%) · 착공 가양동 CJ 3블록 75.8만㎡·목동 924 23.1만㎡ 제외 시 68.9 → 73.4만㎡(+6.5%)), 2026 건축허가 각주(신축 기준 · 주택법 사업계획승인 30세대 이상 별도, 서부트럭 지원시설 22.7만㎡ · 그 외 14.6만㎡) · ③ 신도시 카드: 인천계양 제외 → 부천대장 단독(42블록 · 23,222세대 · 공공(관급) 74.0% / 민간·혼합 26.0% · 착공 7블록 대부분 공공(관급) · 시공사 미정 30블록 60.0%) · ④ 2027년 시장 전망 표(부천·광명·김포 15곳 합계 · 경쟁사 포함 시장 전체): 하방 356(-11.4% · 25년 대비 -16.5%) / 기준 402(0.0% · -5.7%) / 상방 442(+10.0% · +3.6%) · ⑤ 상관계수 r 15곳 기준(n=5): 건축허가면적 +0.99/+0.47/+0.17/-0.14 · 건축착공면적 +0.80/+0.59/+0.39/+0.04 · 탭2 지역 칩 15곳 합계·부천·김포·광명 · MKT3D 데이터 교체 · 3탭·큰 숫자 강조 0·2버튼 접힘·탭1·2 390×844 스크롤 0·바깥 큰 테두리 1개 유지'},
   {ver:'V2.6.3',date:'2026-12-23',note:'🎯 2027년 흐름 전망을 「2026* 중(948만㎥)」 기준 단일 논리로 통일 — 보수 872만㎥(2026* 중 대비 -8.0% · \'25 대비 -6.1%) · 기준 971만㎥(+2.4% · \'25 대비 +4.6%) · 낙관 1,059만㎥(+11.7% · \'25 대비 +14.1%) · 기준은 2026* 중(948) × 한국시멘트협회 2027년 전망(+2.4%), 낙관은 허가 반등분의 실제 착공 전환 시나리오 · 주석 「기준(971)은 2026* 중(948) × 한국시멘트협회 2027년 전망(+2.4%). 낙관(1,059)은 허가 반등분의 실제 착공 전환 시나리오. 서부트럭터미널 지연 시 보수~기준(872~971만㎥) 구간 현실적.」 · 섹션 헤더 단위 「부천 인접 출하권 · 2026* 중(948만㎥) 대비」 · 표 열 「구분 | 전제 | 2027년 출하 | 2026* 중 대비」 · MKT3D.fc 데이터 동기화(옛 낙관 수치 제거) · 탭1 요약·탭2 추이(상 1,088·중 948·하 849)와 일관성 통일 · V2.6.2 표현 정정·2버튼 접힘 · V2.5.9 상·중·하 · V2.5.5 바깥 큰 테두리 1개 유지'},
@@ -4495,6 +4496,7 @@ function updateFrameBar(){
   }
 }
 function legendFacSvg(){return '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21V9l6-3.5L14 9v12z" fill="#64748b"/><path d="M14 21V6h7v15z" fill="#475569"/><path d="M1 21.5h22" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/></svg>'}
+function legendDemSvg(){return '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="#b45309" stroke="#ffffff" stroke-width="1.8"/><rect x="6" y="13.5" width="9" height="3.6" rx="1.8" fill="#fff"/><rect x="6.8" y="9" width="6.5" height="4.5" rx="1" fill="#fff"/><path d="M13.3 11.2L17 6.5l2.4 4.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 function legendSmiley(){return '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="#facc15" stroke="#854d0e" stroke-width="1.8"/><circle cx="8.7" cy="9.6" r="1.45" fill="#713f12"/><circle cx="15.3" cy="9.6" r="1.45" fill="#713f12"/><path d="M7.4 13.5Q12 18.4 16.6 13.5" fill="none" stroke="#713f12" stroke-width="2" stroke-linecap="round"/></svg>'}
 function bndToggleHtml(){
   if(isNtMode(MAPMODE))return '';
@@ -4543,19 +4545,21 @@ function renderLegend(){
       +'<span class="legitem"><i class="pin-excl"></i>1군사 현장 (관리제외 검은 점)</span>'
       +'<span class="legitem"><i class="pin-gosi"></i>사업계획승인</span>'
       +'<span class="legitem"><i class="lmgmt"></i>관리처분인가</span>'
-      +'<span class="legitem"><i class="pin-fac">'+legendFacSvg()+'</i>해체·철거</span>';
+      +'<span class="legitem"><i class="pin-dem">'+legendDemSvg()+'</i>해체·철거</span>'
+      +'<span class="legitem"><i class="pin-fac">'+legendFacSvg()+'</i>레미콘 공장</span>';
   }else{
     bar.innerHTML=bndToggleHtml()+'<span class="sumchip">표시 <b>'+nf(MAP_SHOWN_N)+'</b>곳'+(PRIO_ONLY?' · 🔥⭐관심·착공임박':'')+'</span>'
       +'<span class="legitem"><i class="pin-smile">'+legendSmiley()+'</i>당사계약</span>'
       +'<span class="legitem"><i class="lmgmt"></i>관리처분인가</span>'
-      +'<span class="legitem"><i class="pin-fac">'+legendFacSvg()+'</i>해체·철거</span>'
+      +'<span class="legitem"><i class="pin-dem">'+legendDemSvg()+'</i>해체·철거</span>'
       +'<span class="legitem"><i class="pin-red pin-sym">!</i>확인</span>'
       +'<span class="legitem"><i class="pin-blue pin-sym">?</i>미확인</span>'
-      +'<span class="legitem"><i class="pin-gray"></i>21일 경과</span>'
+      +'<span class="legitem"><i class="pin-gray"></i>기간 경과</span>'
       +'<span class="legitem"><i class="lheart">⭐</i>관심</span>'
       +'<span class="legitem"><i class="lfire">🔥</i>착공임박</span>'
       +'<span class="legitem"><i class="pin-gosi"></i>사업계획승인</span>'
-      +'<span class="legitem"><i class="pin-excl"></i>관리제외</span>';
+      +'<span class="legitem"><i class="pin-excl"></i>관리제외</span>'
+      +'<span class="legitem"><i class="pin-fac">'+legendFacSvg()+'</i>레미콘 공장</span>';
   }
 }
 function renderMapControls(){
