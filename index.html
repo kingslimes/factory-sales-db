@@ -1037,7 +1037,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
   .ov-br .ovchip{min-height:28px;padding:0 8px;font-size:10.5px}
 }
 
-/* ---------- 📈 시황 모달 (V2.5.3 — 2줄 시황 배너·올해 위치 상세 분석 스위치·2026 뉴스) ---------- */
+/* ---------- 📈 시황 모달 (V2.5.4 — 배너 제거·올해 위치 컬러 칩·레미콘 출하량 2021~2025 비교 차트·논문식 통계 분석) ---------- */
 .mkt-box{width:100%;max-width:480px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:13px 14px 15px;box-shadow:0 12px 40px rgba(8,15,30,.35);max-height:calc(100dvh - 24px);max-height:calc(100vh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;margin:auto}
 .mkt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px}
 .mkt-kick{font-size:10px;font-weight:800;color:var(--accent-ink);letter-spacing:.01em}
@@ -1048,17 +1048,11 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 .mkt-chips::-webkit-scrollbar{display:none}
 .mkt-chip{flex:0 0 auto;min-height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:12px;font-weight:800;white-space:nowrap;line-height:1}
 .mkt-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
-.mkt-banner{margin:2px 0 9px;padding:0;border:0;background:none;display:flex;flex-direction:column;gap:6px}
-.mkt-brow{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:11px;border:1px solid var(--line);border-left:4px solid #94a3b8;background:var(--panel);color:#64748b;font-size:12.5px;font-weight:800;line-height:1.35;letter-spacing:-.02em;word-break:keep-all}
-.mkt-brow.up{border-color:#bfdbfe;border-left-color:#1d4ed8;color:#1d4ed8}
-.mkt-brow.down{border-color:#fecaca;border-left-color:#dc2626;color:#dc2626}
-.mkt-brow.flat{border-color:var(--line);border-left-color:#94a3b8;color:#64748b}
-.mkt-bname{flex:none;font-size:12.5px;font-weight:800}
-.mkt-bchip{flex:none;display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.mkt-brow.up .mkt-bchip{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8}
-.mkt-brow.down .mkt-bchip{background:#fef2f2;border:1px solid #fecaca;color:#dc2626}
-.mkt-brow.flat .mkt-bchip{background:var(--panel2);border:1px solid var(--line);color:#64748b}
-.mkt-bref{margin-left:auto;flex:none;font-size:9.5px;font-weight:700;color:var(--muted);opacity:.9}
+/* V2.5.4 — 올해 위치 카드 안 증감 칩 (+ 파랑 / - 빨강 / 0% 회색) */
+.mkt-ychip{flex:none;display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.3;border:1px solid var(--line);background:var(--panel2);color:#64748b}
+.mkt-ychip.up{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.mkt-ychip.down{background:#fef2f2;border-color:#fecaca;color:#dc2626}
+.mkt-ysub{margin-left:auto;text-align:right}
 .mkt-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10.5px;font-weight:700;color:var(--muted);margin:0 0 2px}
 .mkt-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .mkt-legend i.bar-permit{background:#1e3a5f}
@@ -1112,6 +1106,67 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 .mkt-src cite{font-style:normal;color:var(--ink);font-weight:700}
 .mkt-mdetail{margin-top:6px}
 .mkt-mwrap{margin-top:4px}
+/* V2.5.4 — 주변 권역 레미콘 출하량 (2021~2025) 비교 카드 */
+.mkt-rmc{margin:10px 0 0;padding:9px 10px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.mkt-rmc .mkt-sec-h{margin:0 0 2px}
+.mkt-rmc-sub{margin:0 0 5px;font-size:9.5px;font-weight:700;color:var(--muted);line-height:1.4;word-break:keep-all}
+.mkt-rchips{display:flex;gap:4px;margin:4px 0 0}
+.mkt-rchip{flex:1 1 0;min-width:0;min-height:28px;padding:0 2px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;font-weight:800;white-space:nowrap;line-height:1;cursor:pointer}
+.mkt-rchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.mkt-vchips{display:inline-flex;gap:2px;margin:6px 0 1px;padding:2px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.mkt-vchip{min-height:25px;padding:0 10px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:10.5px;font-weight:800;line-height:1;cursor:pointer;white-space:nowrap}
+.mkt-vchip.on{background:var(--navy);color:#fff}
+.mkt-rmc-chart{margin:2px 0 0}
+.mkt-rmc-legend{display:flex;flex-wrap:wrap;gap:2px 9px;margin:0 0 2px;font-size:9.5px;font-weight:800;color:var(--muted);line-height:1.4}
+.mkt-rmc-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+.mkt-rmc-legend i.lg-p{background:#1e3a5f}
+.mkt-rmc-legend i.lg-s{background:#df5518}
+.mkt-rmc-legend i.lg-r{border-radius:50%;background:#047857}
+.mkt-cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0 0}
+.mkt-cmp-chip{padding:6px 4px 6px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);text-align:center;min-width:0}
+.mkt-cmp-chip .cl{display:block;font-size:9.5px;font-weight:800;color:var(--muted);line-height:1.3;white-space:nowrap}
+.mkt-cmp-chip b{display:block;margin-top:1px;font-size:15px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mkt-cmp-chip .cs{display:block;font-size:8.5px;font-weight:700;color:var(--dim);line-height:1.35;word-break:keep-all}
+.mkt-cmp-chip b.up,.mkt-cmp-chip .cs i.up{color:#1d4ed8}
+.mkt-cmp-chip b.down,.mkt-cmp-chip .cs i.down{color:#dc2626}
+.mkt-cmp-chip b.flat,.mkt-cmp-chip .cs i.flat{color:#64748b}
+.mkt-cmp-chip .cs i{font-style:normal;font-weight:900;font-variant-numeric:tabular-nums}
+.mkt-insight{margin:8px 0 0;padding:8px 9px;border:1px solid var(--navy-line);border-radius:10px;background:var(--navy-soft);font-size:10.5px;line-height:1.55;color:var(--navy-strong);word-break:keep-all}
+.mkt-insight-t{display:block;margin:0 0 3px;font-size:11px;font-weight:900;color:var(--navy-strong)}
+.mkt-insight p{margin:0 0 3px;font-weight:700}
+.mkt-insight p:last-child{margin-bottom:0}
+.mkt-insight b{font-weight:900}
+.mkt-paper{margin:7px 0 0;border:1px solid var(--line2);border-radius:10px;background:var(--panel);padding:0 8px}
+.mkt-paper summary{cursor:pointer;padding:7px 0;font-size:11px;font-weight:900;color:var(--navy-strong);line-height:1.35;list-style-position:inside}
+.mkt-paper-body{padding:0 0 8px}
+.mkt-subh{margin:8px 0 3px;font-size:10.5px;font-weight:900;color:var(--navy-strong);line-height:1.35}
+.mkt-txt{margin:0 0 4px;font-size:10px;line-height:1.55;color:var(--ink);font-weight:600;word-break:keep-all}
+.mkt-txt b{font-weight:900;color:var(--navy-strong)}
+.mkt-corr-tbl th,.mkt-corr-tbl td{padding:4px 2px;font-size:10px;line-height:1.3}
+.mkt-corr-tbl th small,.mkt-corr-tbl td small{display:block;font-size:8px;font-weight:700;color:var(--dim);white-space:nowrap}
+.mkt-corr-tbl td.best{background:var(--navy-soft);color:var(--navy-strong);font-weight:900}
+.mkt-corr-tbl td.neg{color:var(--muted)}
+.mkt-fc{margin:6px 0 0;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);padding:6px 7px}
+.mkt-fc-h{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:2px;font-size:10px;font-weight:900;color:var(--navy-strong)}
+.mkt-fc-h span:last-child{font-size:8.5px;font-weight:700;color:var(--muted)}
+.mkt-fc-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;align-items:center;gap:4px;padding:4px 0;border-top:1px dashed var(--line)}
+.mkt-fc-row b{font-size:10px;font-weight:900;text-align:center;padding:2px 0;border-radius:6px;background:var(--navy-soft);color:var(--navy-strong)}
+.mkt-fc-row span{font-size:8.5px;font-weight:700;color:var(--muted);line-height:1.3;word-break:keep-all}
+.mkt-fc-row em{font-style:normal;font-size:11px;font-weight:900;color:var(--navy-strong);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mkt-fc-row i{font-style:normal;font-size:10.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mkt-fc-row i.up{color:#1d4ed8}
+.mkt-fc-row i.down{color:#dc2626}
+.mkt-fc-row i.flat{color:#64748b}
+.mkt-rmc-note{margin:6px 0 0;font-size:9px;line-height:1.45;color:var(--dim);word-break:keep-all}
+.mkt-act{margin:8px 0 0}
+.mkt-act-row{margin-top:5px;padding:6px 8px 7px;border:1px solid var(--line2);border-radius:10px;background:var(--panel)}
+.mkt-act-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:2px}
+.mkt-act-h b{font-size:10.5px;font-weight:900;color:var(--navy-strong);line-height:1.35;word-break:keep-all}
+.mkt-act-h span{flex:none;font-size:9px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mkt-act-row p{margin:0;font-size:9.5px;line-height:1.5;color:var(--ink);font-weight:600;word-break:keep-all}
+.mkt-act-row p.do{margin-top:2px;color:var(--navy-strong);font-weight:800}
+.mkt-act-basis{margin:0 0 2px;font-size:9px;line-height:1.45;color:var(--dim);word-break:keep-all}
+.mkt-rmc-src{margin:4px 0 0;font-size:9px;line-height:1.45;color:var(--dim);word-break:keep-all}
 .mkt-meta{margin:7px 0 0;font-size:9.5px;color:var(--dim);line-height:1.45;word-break:keep-all}
 /* V2.5.3 — 올해 위치 상세 분석 스위치(기본 닫힘, 부드럽게 펼침) + 실데이터 요약 + 2026 뉴스 */
 .mkt-mtog{display:flex;align-items:center;gap:7px;width:100%;min-height:34px;margin:7px 0 0;padding:7px 2px 0;border:0;border-top:1px dashed var(--line);background:none;color:var(--navy-strong);font-size:11.5px;font-weight:800;line-height:1;cursor:pointer;text-align:left}
@@ -1173,6 +1228,29 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
   .mkt-brow.down .mkt-bchip{background:rgba(220,38,38,.25);border-color:#ef4444;color:#fecaca}
   .mkt-ysub b.up,.mkt-stat i.pup{color:#93c5fd}
   .mkt-ysub b.down,.mkt-stat i.pdn{color:#fca5a5}
+  .mkt-ychip.up{background:rgba(29,78,216,.28);border-color:#3b82f6;color:#bfdbfe}
+  .mkt-ychip.down{background:rgba(220,38,38,.25);border-color:#ef4444;color:#fecaca}
+  .mkt-rchip{background:var(--panel);border-color:var(--line);color:var(--muted)}
+  .mkt-rchip.on,.mkt-vchip.on{background:#2563eb;border-color:#2563eb;color:#fff}
+  .mkt-vchips{background:var(--panel);border-color:var(--line)}
+  .mkt-rmc-legend i.lg-p{background:#93c5fd}
+  .mkt-rmc-legend i.lg-s{background:#ff9a63}
+  .mkt-rmc-legend i.lg-r{background:#34d399}
+  .mkt-rmc-chart .rmc-permit{fill:#5b9ae6}
+  .mkt-rmc-chart .rmc-start{fill:#ff7a3d}
+  .mkt-rmc-chart .rmc-line{stroke:#34d399}
+  .mkt-rmc-chart .rmc-dot{fill:#34d399;stroke:#0f1826}
+  .mkt-rmc-chart .rmc-lbl{fill:#6ee7b7}
+  .mkt-rmc-chart .rmc-vp{fill:#93c5fd}
+  .mkt-rmc-chart .rmc-vs{fill:#ffb08a}
+  .mkt-rmc-chart .rmc-base{stroke:#475569}
+  .mkt-cmp-chip b.up,.mkt-cmp-chip .cs i.up,.mkt-fc-row i.up{color:#93c5fd}
+  .mkt-cmp-chip b.down,.mkt-cmp-chip .cs i.down,.mkt-fc-row i.down{color:#fca5a5}
+  .mkt-paper summary,.mkt-subh,.mkt-txt b,.mkt-fc-h,.mkt-fc-row em,.mkt-fc-row b,.mkt-insight-t{color:var(--accent-ink)}
+  .mkt-insight{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink)}
+  .mkt-act-h b,.mkt-act-row p.do{color:var(--accent-ink)}
+  .mkt-fc-row b{background:var(--accent-soft);color:var(--accent-ink)}
+  .mkt-corr-tbl td.best{background:var(--accent-soft);color:var(--accent-ink)}
   .mkt-cards{background:var(--panel2);border-color:var(--line)}
   .mkt-ybig{color:var(--accent-ink)}
   .mkt-term .teq{color:var(--ink)}
@@ -1496,7 +1574,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
   </div>
 </div>
 
-<!-- 📈 시황 모달 (V2.5.3) — 2줄 시황 배너 + 연도별 큰 막대 10개 + 올해 위치(상세 분석 스위치) + 튀는 달 + 월별 상세 접기 + 논문 주석 접기 -->
+<!-- 📈 시황 모달 (V2.5.4) — 연도별 큰 막대 10개 + 올해 위치(컬러 칩·상세 분석 스위치) + 주변 권역 레미콘 출하량(2021~2025) 비교·통계 분석 + 튀는 달 + 월별 상세 접기 + 논문 주석 접기 -->
 <div class="modal" id="marketModal" hidden>
   <div class="mbox mkt-box" role="dialog" aria-modal="true" aria-labelledby="mktTitle">
     <div class="mkt-head">
@@ -1524,10 +1602,11 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.5.3';
+var APP_VER='V2.5.4';
 /* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.5.4',date:'2026-12-23',note:'📊 시황 모달 — ① 맨 위 2줄 컬러 배너(#mktBanner) 제거(권역 칩 아래 바로 10년치 허가·착공 막대 그래프) · ② 올해 위치 카드 원래 레이아웃 유지 + 건축허가면적 반등(+146.2%) 파랑 칩 / 건축착공면적 감소(-33.3%) 빨강 칩 통합(권역 전환 시 자동 갱신, 상세 분석 스위치 유지) · ③ 주변 권역 레미콘 출하량 (2021~2025) 카드 추가 — 우리 권역(전체 합계: 부천+강서·양천+구로·영등포) 건축허가면적(진남색 막대)·건축착공면적(주황 막대) vs 한국레미콘공업협회 통계연보 레미콘 실제 출하량(진초록 꺾은선·원형 점·연도별 값 라벨) 비교 차트, 보기 전환 실제량 | 2021=100 지수, 지역 칩 수도권 전체 | 서울 | 인천 | 경기(협회 공장별 출하 실적을 공장 소재지 기준으로 묶어 합산 — 수도권 전체는 협회 공식 서울·경인 합계와 5개년 오차 0), 2021→2025 하락률 비교 칩 3개(허가·착공·레미콘 +2024→2025), 💡 레미콘 시황 해석(단기 착공 -33.3% 출하 압박 / 중기 허가 +146.2%의 2026-10 신정동 서부트럭터미널 56.6만㎡ 쏠림·보수적 대응) · ④ 📐 논문식 통계 분석 — 피어슨 상관계수 r 표(동일 표본 n=5, lag 0~3년: lag0 2021~2025 · lag1 2020~2024 · lag2 2019~2023 · lag3 2018~2022), 2021 르웨스트 스파이크 1줄, 선행연구(박철한 2023·김동민 외 2025·박명수 1999) 비교 2줄, 2027년 레미콘 시황 전망 3단계 시나리오(보수/기준/낙관, 로그-로그 탄력성 회귀 lag 1년 n=5) + 외부 전망(한국시멘트협회·삼표·건정연) 대조, 방법론·한계 각주(n=5·84개 법정동 신축 만㎡ vs 회원사 출하 만㎥·외생변수 미통제) · ⑤ 🎯 2027년 영업 방향 제언 — 지도 등록 현장 205건(활성 182건)·신도시 블록 71개 직접 집계(1군사 10건 59.0만㎡·미착공 4 / 개인·단종 활성 172건·2026년 허가 147건·1만㎡ 미만 89% / 부천대장·인천계양 71블록·2027년 착공 예정 22블록·시공사 미정 45) + 한계 각주 · 데이터: 협회 2021~2025년 통계연보 지역별출하(서울·경인)·출하총괄표·업체현황 · 지도·권한·동작 변경 없음'},
   {ver:'V2.5.3',date:'2026-12-23',note:'📈 시황 모달 시인성 강화 — 상단 결론을 2줄 컬러 배너로 개편(건축허가면적 반등 +146.2% 파랑 #1d4ed8 / 건축착공면적 감소 -33.3% 빨강 #dc2626, 권역 칩을 바꾸면 실제 증감 부호에 따라 반등·증가(파랑)/감소(빨강)/보합(회색) 자동 전환) · 올해 위치 카드에 「상세 분석」 스위치(기본 닫힘, 누르면 부드럽게 펼침) 추가 — 내 권역 10년 평균·최고/최저 연도·허가 대비 착공 비율·2026년 큰 달 + 2026년 12월 미등록 안내 + 2026 하반기 시장·업계 주요 뉴스 4건(시사저널e·한국금융신문/건산연·머니투데이/한국시멘트협회·뉴스핌/건정연, 출처 링크) · 올해 위치 카드 전년 대비 색도 +파랑/-빨강으로 통일 · 논문 주석 접기·연도 막대 10개·월별 120개월·지도·권한·동작 변경 없음'},
   {ver:'V2.5.2',date:'2026-12-23',note:'📈 시황 모달 공식 명칭 통일·군더더기 설명 삭제 — 범례·한 줄 배너·올해 위치 카드·툴팁·월별 상세 범례의 「허가(지을 계획)」「착공(공사 시작)」을 「건축허가면적」「건축착공면적」으로 통일(짧은 배지·태그만 허가·착공 유지) · 괄호 설명·쉬운 용어 2줄 박스·튀는 달 부제 삭제 · 긴 주석·출처 논문 3편(DOI)·중복 17건 보정 설명·데이터 메타는 「📄 논문 주석 보기」 버튼에 접어 두고 누르면 아래로 펼침(다시 누르면 접힘), 그래프 아래엔 「* 2026년은 1~11월 누계 · 원자료 중복 17건 보정」 1줄만 · 지도·권한·동작 변경 없음'},
   {ver:'V2.5.1',date:'2026-12-23',note:'📈 시황 모달을 10년치(2017~2026, 120개월, 원자료 중복 17건 보정 B안) 쉬운 버전으로 전면 교체 — 한 줄 결론 배너(권역 칩 전환 시 자동 갱신)·연도별 큰 막대 10개(진남색 허가=지을 계획 vs 주황 착공=공사 시작, 2026*은 1~11월 누계)·올해 위치 카드(2026* 허가 139.6만㎡ 0.66배 +146% / 착공 96.5만㎡ 0.52배 -33%)·쉬운 용어 2줄·튀는 달 4개·월별 상세 그래프(120개월) 접기 펼치기·출처 논문 3편·원자료 중복 17건 보정 주석 · 지도에 영업 권역 외곽선 9개 추가(시·구 5곳 진남색 얇은 실선 + 읍·동 4곳 주황 점선, naver.maps.Polygon clickable:false zIndex 1 로 핀 클릭 방해 0, 신도시 부천대장·인천계양 모드에서는 숨김)·범례 바 왼쪽 권역 외곽선 ON/OFF 토글 기본 ON · 모바일 344~430 너비 개인·단종 현장 기본 화면을 사용자 스크린샷과 같은 zoom 11로 맞춤(좌우 프레임 -8px 확장 + fit 여백 정밀 조정, 잘린 핀 0·컨트롤 겹침 0)'},
@@ -6299,16 +6378,234 @@ function mktAvgPeriod(A,y1,y2,key){
 }
 function mktSumm(key){return (MKT10Y.summary&&MKT10Y.summary[key])||{}}
 function mktPct1(v){var n=Number(v)||0;if(Math.abs(n)<0.05)return '0.0%';return (n>0?'+':'-')+Math.abs(n).toFixed(1)+'%'}
-function mktBannerRow(name,pct,kind){
-  var cls=Math.abs(pct)<0.05?'flat':(pct>0?'up':'down');
-  var word=(cls==='flat')?'보합':((pct>0)?(kind==='permit'?'반등':'증가'):'감소');
-  return '<div class="mkt-brow '+cls+'" data-kind="'+kind+'" data-dir="'+cls+'"><span class="mkt-bname">'+name+'</span><span class="mkt-bchip">'+word+' ('+mktPct1(pct)+')</span><span class="mkt-bref">2025 대비</span></div>';
+/* ---------- V2.5.4 — 주변 권역 레미콘 출하량 (한국레미콘공업협회 통계연보 2021~2025) ---------- */
+/* 협회 공식 지역 구분은 서울·경인(서울+인천+경기)까지다. 수도권 전체(metro)는 협회 공식 서울·경인 합계를 그대로 쓰고,
+   서울/인천/경기는 지역별출하 서울·경인 섹션의 공장별 년계(계 행)를 업체현황 공장 소재지(시·도) 기준으로 묶어 합산했다.
+   5개년 모두 공장별 합산 = 출하총괄표 서울·경인 계 (오차 0). 단위 ㎥. */
+var MKT_RMC={
+  years:['2021','2022','2023','2024','2025'],
+  regions:{
+    metro:{label:'수도권 전체', m3:[66103165,62412625,58576751,46893591,40421795.34]},
+    seoul:{label:'서울', m3:[3839825,2545691,2060721,1852690,1920906]},
+    incheon:{label:'인천', m3:[10960497,9532370,8607392,6620970,5893718]},
+    gyeonggi:{label:'경기', m3:[51302843,50334564,47908638,38419931,32607171.3]}
+  }
+};
+/* 피어슨 상관계수 r (동일 표본 n=5) — x: 우리 권역(전체 합계) 건축HUB 건축허가·건축착공면적(만㎡), y: 협회 레미콘 출하량(만㎥)
+   lag k = x가 y보다 k년 앞선 대응 (lag0 2021~2025, lag1 2020~2024, lag2 2019~2023, lag3 2018~2022 ↔ y 2021~2025) */
+var MKT_RMC_CORR={
+  years:{'0':'2021~2025','1':'2020~2024','2':'2019~2023','3':'2018~2022'},
+  metro:{permit:[0.895,0.671,0.346,-0.237],start:[0.610,0.779,0.569,-0.085]},
+  seoul:{permit:[0.944,0.276,-0.116,-0.215],start:[0.965,0.417,0.052,-0.039]},
+  incheon:{permit:[0.951,0.592,0.235,-0.272],start:[0.748,0.721,0.448,-0.107]},
+  gyeonggi:{permit:[0.845,0.707,0.409,-0.222],start:[0.518,0.803,0.632,-0.081]}
+};
+/* 2027년 전망 (수도권 전체) — 로그-로그 탄력성 회귀 lag 1년(n=5): ln(레미콘 만㎥) = a + b·ln(허가 또는 착공 만㎡)
+   models: permit a=6.5941 b=0.3742 R²=0.609 / start a=7.2674 b=0.2663 R²=0.838 */
+var MKT_RMC_FC={
+  y2025:4042.2,
+  models:{permit:{a:6.5941,b:0.3742,r2:0.609},start:{a:7.2674,b:0.2663,r2:0.838}},
+  scenarios:[
+    {key:'conservative',label:'보수',inputs:{permit:56.7,start:57.6},inpText:'허가 56.7 · 착공 57.6만㎡ (2024~25 저점)',permit:3311,start:4217,mean:3764,pct:-6.9},
+    {key:'baseline',label:'기준',inputs:{permit:139.6,start:96.5},inpText:'허가 139.6 · 착공 96.5만㎡ (2026* 관측)',permit:4638,start:4838,mean:4738,pct:17.2},
+    {key:'optimistic',label:'낙관',inputs:{permit:139.6,start:144.7},inpText:'허가 139.6 · 착공 144.7만㎡ (2026* 허가 + 2025 착공)',permit:4638,start:5389,mean:5014,pct:24.0}
+  ]
+};
+/* 2026-12-23 지도 등록 현장 스냅샷(app-data · getAll 205건, 준공·관리제외 포함 · 활성 182건) + 신도시 블록 71개 직접 집계 */
+var MKT_RMC_ACT={
+  basis:'기준: 레미콘 영업지도 등록 현장 205건(활성 182건) · 신도시 블록 71개(부천대장 42 · 인천계양 29) · 2026-12-23 데이터',
+  rows:[
+    {k:'tier1', title:'1군사 — 대형은 착공 전 단계에서 선점', stat:'10건 · 59.0만㎡',
+     ev:'미착공 4 · 철거전 2 · 철거중 2 · 착공계 2(행 기준, GD 메트로 타워 2행) · 3만㎡ 이상 대형 4곳 · 2026년 허가 7건',
+     act:'→ 미착공 4곳(BYC 복합빌딩 · 우리금융사옥 · 여의도동 35-8 · 당산동4가 91)은 2027년 착공 전환 후보 — 허가·철거 단계부터 발주 정보와 공정 일정을 먼저 확보'},
+    {k:'personal', title:'개인·단종 — 꾸준한 허가를 단기 회전으로', stat:'활성 172건 · 157.9만㎡',
+     ev:'2026년 허가 147건(9월 19·5월 17·11월 17건) · 1만㎡ 미만 153건(89%) · 착공계+공사중 44건 · 관심 10·착공임박 5곳',
+     act:'→ 착공임박 5·관심 10곳을 우선 방문하고, 소규모 허가 건은 인접 동 묶음 방문으로 2027년 상반기 공백을 단기 회전 물량으로 메우기'},
+    {k:'newtown', title:'부천대장·인천계양 — 2027년 착공 예정 22블록 선제 관리', stat:'71블록 (대장 42·계양 29)',
+     ev:'착공·공사 중 13 · 분양·공급 예정 30 · 계획·미정 15(시공사 미정 45) · 민간발주 11 · 시작(예정) 시점 2027년 22블록·2028년 15블록',
+     act:'→ 2027년에 22블록이 몰려 하반기 물동량 기대 — 시공사 미정 45블록은 선정 단계부터 접점을 만들고, 레미콘 발주사·담당이 입력된 블록은 6개뿐이라 블록별 담당 지정을 선제적으로'}
+  ],
+  limit:'※ 본 제언은 현재 지도 등록 현장·2021~2025 공개 통계 기준의 방향성 참고이며, 단가·수익성·경쟁사 배정 여건은 팀 내부 판단과 함께 적용하세요.'
+};
+var MKT_RMC_KEYS=[['metro','수도권 전체'],['seoul','서울'],['incheon','인천'],['gyeonggi','경기']];
+var MKT_RMC_VIEWS=[['vol','실제량'],['idx','2021=100 지수']];
+var MKT_RMC_KEY='metro';
+var MKT_RMC_VIEW='vol';
+function mktRmcPct(a,b){a=Number(a)||0;b=Number(b)||0;if(!(a>0)||!(b>0))return 0;return (b/a-1)*100}
+function mktRmcDir(v){return Math.abs(v)<0.05?'flat':(v>0?'up':'down')}
+function mktRfmt(v){v=Number(v)||0;return (v>0?'+':(v<0?'-':''))+Math.abs(v).toFixed(2)}
+/* 우리 권역(전체 합계: 부천+강서·양천+구로·영등포) 2021~2025 건축허가면적·건축착공면적 (만㎡) */
+function mktRmcBars(){
+  var py=MKT10Y.years||{},p=[],st=[];
+  MKT_RMC.years.forEach(function(y){var a=py[y]||{};p.push((Number(a.permitArea)||0)/10000);st.push((Number(a.startArea)||0)/10000)});
+  return {permit:p,start:st};
 }
-/* 2줄 결론 배너 — 건축허가면적(반등/감소) + 건축착공면적(증가/감소), 부호에 따라 파랑(+)/빨강(-)/회색(0) 자동 전환 */
-function mktBanner(key,R){
-  var sp=mktSumm(key),p=sp.permitArea||{},s=sp.startArea||{};
-  var py=Number(p.yoyPct)||0,sy=Number(s.yoyPct)||0;
-  return mktBannerRow('건축허가면적',py,'permit')+mktBannerRow('건축착공면적',sy,'start');
+/* 비교 차트 — 막대: 우리 권역 건축허가면적(진남색)·건축착공면적(주황) / 꺾은선: 협회 레미콘 실제 출하량(진초록) */
+function mktRmcChart(key,view){
+  var YRS=MKT_RMC.years, R=MKT_RMC.regions[key]||MKT_RMC.regions.metro;
+  var rm=R.m3.map(function(v){return v/10000});
+  var B=mktRmcBars(), pm=B.permit, st=B.start;
+  var idx=(view==='idx');
+  var pmv=idx?pm.map(function(v){return pm[0]>0?v/pm[0]*100:0}):pm;
+  var stv=idx?st.map(function(v){return st[0]>0?v/st[0]*100:0}):st;
+  var rmv=idx?rm.map(function(v){return rm[0]>0?v/rm[0]*100:0}):rm;
+  var W=360,H=216,padL=30,padR=36,padT=20,padB=22;
+  var plotW=W-padL-padR,plotH=H-padT-padB;
+  var lMax=idx?100:mktNiceMax(Math.max.apply(null,pmv.concat(stv)));
+  var rMax=idx?100:mktNiceMax(Math.max.apply(null,rmv));
+  if(!(lMax>0))lMax=1; if(!(rMax>0))rMax=1;
+  var out='<svg class="mkt-chart mkt-rmc-chart" id="mktRmcChart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="2021~2025 우리 권역 건축허가면적·건축착공면적과 '+mktEsc(R.label)+' 레미콘 출하량 비교 '+(idx?'2021년=100 지수':'실제량')+' 그래프">';
+  for(var g=0;g<=2;g++){
+    var yv=lMax*(2-g)/2, yy=padT+plotH*g/2;
+    out+='<line x1="'+padL+'" y1="'+yy.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+yy.toFixed(1)+'" stroke="'+(g===2?'#cbd5e1':'#e2e8f0')+'" stroke-width="1"/>';
+    out+='<text x="'+(padL-4)+'" y="'+(yy+3).toFixed(1)+'" font-size="7.5" text-anchor="end" fill="#64748b">'+mktFmt(yv,0)+'</text>';
+    if(!idx)out+='<text x="'+(W-padR+4)+'" y="'+(yy+3).toFixed(1)+'" font-size="7.5" text-anchor="start" fill="#047857">'+mktFmt(rMax*(2-g)/2,0)+'</text>';
+  }
+  if(idx){
+    out+='<line class="rmc-base" x1="'+padL+'" y1="'+padT.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+padT.toFixed(1)+'" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>';
+    out+='<text x="'+(padL-4)+'" y="'+(padT-8).toFixed(1)+'" font-size="7" text-anchor="end" fill="#64748b">지수</text>';
+    out+='<text x="'+(W-2)+'" y="'+(padT-8).toFixed(1)+'" font-size="7" text-anchor="end" fill="#64748b">2021=100</text>';
+  }else{
+    out+='<text x="'+(padL-4)+'" y="'+(padT-8).toFixed(1)+'" font-size="7" text-anchor="end" fill="#64748b">만㎡</text>';
+    out+='<text x="'+(W-padR+4)+'" y="'+(padT-8).toFixed(1)+'" font-size="7" text-anchor="start" fill="#047857">만㎥</text>';
+  }
+  var grp=plotW/5,bw=Math.min(10.5,grp*0.2),gap=1.6;
+  var pts=[];
+  YRS.forEach(function(y,i){
+    var cx=padL+grp*(i+0.5);
+    var hp=pmv[i]/lMax*plotH, hs=stv[i]/lMax*plotH;
+    var pTop=padT+plotH-hp, sTop=padT+plotH-hs;
+    var ly=padT+plotH-rmv[i]/rMax*plotH;
+    var lineLblY=(ly-padT>12)?(ly-6):(ly+11);
+    var skipP=(idx&&i===0)||Math.abs(pTop-lineLblY)<9||Math.abs(pTop-ly)<7;
+    var skipS=(idx&&i===0)||Math.abs(sTop-lineLblY)<9||Math.abs(sTop-ly)<7;
+    out+='<rect class="rmc-permit" x="'+(cx-bw-gap/2).toFixed(1)+'" y="'+pTop.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(hp,0).toFixed(1)+'" fill="#1e3a5f" rx="1.2"><title>'+y+' 건축허가면적 '+mktFmt(pm[i],1)+'만㎡'+(idx?' (2021=100 → '+mktFmt(pmv[i],1)+')':'')+'</title></rect>';
+    out+='<rect class="rmc-start" x="'+(cx+gap/2).toFixed(1)+'" y="'+sTop.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(hs,0).toFixed(1)+'" fill="#df5518" rx="1.2"><title>'+y+' 건축착공면적 '+mktFmt(st[i],1)+'만㎡'+(idx?' (2021=100 → '+mktFmt(stv[i],1)+')':'')+'</title></rect>';
+    if(!skipP)out+='<text class="rmc-vp" x="'+(cx-bw/2-gap/2).toFixed(1)+'" y="'+(pTop-2.2).toFixed(1)+'" font-size="6.3" font-weight="800" fill="#1e3a5f" text-anchor="middle">'+mktFmt(pmv[i],0)+'</text>';
+    if(!skipS)out+='<text class="rmc-vs" x="'+(cx+bw/2+gap/2).toFixed(1)+'" y="'+(sTop-2.2).toFixed(1)+'" font-size="6.3" font-weight="800" fill="#c2410c" text-anchor="middle">'+mktFmt(stv[i],0)+'</text>';
+    pts.push({x:cx,y:ly,v:rmv[i],raw:rm[i]});
+    out+='<text class="yl'+(i===4?' yl-last':'')+'" x="'+cx.toFixed(1)+'" y="'+(H-7)+'" font-size="8.5" font-weight="'+(i===4?'800':'700')+'" text-anchor="middle" fill="'+(i===4?'#1e3a5f':'#475569')+'">'+y+'</text>';
+  });
+  var d='';
+  pts.forEach(function(p,i){d+=(i?' L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)});
+  out+='<path class="rmc-line" d="'+d+'" fill="none" stroke="#047857" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  pts.forEach(function(p,i){
+    out+='<circle class="rmc-dot" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="2.8" fill="#047857" stroke="#fff" stroke-width="1"><title>'+YRS[i]+' '+mktEsc(R.label)+' 레미콘 출하량 '+mktFmt(p.raw,1)+'만㎥'+(idx?' (2021=100 → '+mktFmt(p.v,1)+')':'')+'</title></circle>';
+    var above=(p.y-padT>12);
+    var ly2=above?(p.y-6):(p.y+11);
+    out+='<text class="rmc-lbl" x="'+p.x.toFixed(1)+'" y="'+ly2.toFixed(1)+'" font-size="8.2" font-weight="900" fill="#047857" text-anchor="middle" paint-order="stroke" stroke="var(--panel)" stroke-width="2.6" stroke-linejoin="round">'+mktFmt(p.v,0)+'</text>';
+  });
+  out+='</svg>';
+  return out;
+}
+/* 📐 논문식 통계 분석 — 피어슨 r 표(lag 0~3, n=5) + 2021 스파이크 + 선행연구 비교 + 2027 시나리오 + 방법론·한계 */
+function mktRmcStats(key){
+  var C=MKT_RMC_CORR[key]||MKT_RMC_CORR.metro, LBL=(MKT_RMC.regions[key]||MKT_RMC.regions.metro).label;
+  var lags=['0','1','2','3'];
+  function best(arr){var bi=0;for(var i=1;i<arr.length;i++){if(arr[i]>arr[bi])bi=i}return bi}
+  var bp=best(C.permit), bs=best(C.start);
+  function row(name,arr){
+    var b=best(arr);
+    return '<tr><td>'+name+'</td>'+arr.map(function(v,i){
+      var cls=(i===b?'best ':'')+(v<0?'neg':'');
+      return '<td class="'+cls.trim()+'">'+mktRfmt(v)+(i===b?'<small>최강</small>':'')+'</td>';
+    }).join('')+'</tr>';
+  }
+  var tbl='<table class="mkt-tbl mkt-corr-tbl" id="mktCorrTbl"><thead><tr><th>구분</th>'
+    +lags.map(function(l){return '<th>lag '+l+'년<small>'+MKT_RMC_CORR.years[l]+'</small></th>'}).join('')
+    +'</tr></thead><tbody>'+row('건축허가면적',C.permit)+row('건축착공면적',C.start)+'</tbody></table>';
+  var bestTxt='<b>건축허가면적</b>은 lag '+bp+'년(r='+mktRfmt(C.permit[bp])+'), <b>건축착공면적</b>은 lag '+bs+'년(r='+mktRfmt(C.start[bs])+')에서 양의 상관이 가장 강했습니다.';
+  /* 선행연구 비교 2줄 */
+  var paper='<p class="mkt-txt"><b>선행연구와 비교</b> — 박명수(1999)·박철한(2023)·김동민 외(2025)는 건축허가 → 건축착공 → 건설투자·자재수요 순의 시차를 제시하며, 특히 착공면적이 레미콘·시멘트 실제 출하량에 약 2년 선행한다고 봤습니다. '
+    +'우리 권역 실측(n=5)에서는 '+LBL+' 기준 '+bestTxt+' lag 2년은 r='+mktRfmt(C.start[2])+'(착공)·'+mktRfmt(C.permit[2])+'(허가)로 방향은 선행연구와 같으나 힘이 더 약해, 5개년 표본에서는 1년 시차·동행 효과가 더 크게 나타났습니다.</p>';
+  var spike='<p class="mkt-txt"><b>2021년 스파이크 주의</b> — 2021년 값에는 르웨스트 시티(마곡동 767번지, 허가 32.6만㎡ · 착공 32.6만㎡) 등 대형 건이 몰려(2021-03 허가 105.5만㎡ · 2021-05 착공 101.0만㎡) lag 0~1년 상관을 끌어올렸을 수 있습니다.</p>';
+  /* 2027 시나리오 3행 미니 표 */
+  var fc='<div class="mkt-fc" id="mktForecast"><div class="mkt-fc-h"><span>2027년 레미콘 시황 전망 (참고 시나리오 · 수도권 전체)</span><span>2025년 실제 4,042만㎥ 대비</span></div>';
+  MKT_RMC_FC.scenarios.forEach(function(s){
+    var d=mktRmcDir(s.pct);
+    fc+='<div class="mkt-fc-row" data-sc="'+s.key+'"><b>'+s.label+'</b><span>'+s.inpText+'</span><em>'+mktFmt(s.mean,0)+'만㎥</em><i class="'+d+'">'+mktPct1(s.pct)+'</i></div>';
+  });
+  fc+='</div>';
+  var modTxt='<p class="mkt-txt">모형: 로그-로그 탄력성 회귀 lag 1년(허가 R²=0.61 · 착공 R²=0.84, n=5)의 두 결과 평균 — 보수 '+MKT_RMC_FC.scenarios[0].permit.toLocaleString('en-US')+'~'+MKT_RMC_FC.scenarios[0].start.toLocaleString('en-US')+'만㎥('+mktPct1(-18.1)+'~'+mktPct1(4.3)+'), 기준 '+MKT_RMC_FC.scenarios[1].permit.toLocaleString('en-US')+'~'+MKT_RMC_FC.scenarios[1].start.toLocaleString('en-US')+'만㎥('+mktPct1(14.7)+'~'+mktPct1(19.7)+'), 낙관 '+MKT_RMC_FC.scenarios[2].permit.toLocaleString('en-US')+'~'+MKT_RMC_FC.scenarios[2].start.toLocaleString('en-US')+'만㎥('+mktPct1(14.7)+'~'+mktPct1(33.3)+').</p>';
+  var ext='<p class="mkt-txt"><b>외부 전망 대조</b> — 한국시멘트협회(2026.11.15) 2027년 시멘트 수요 3,965만톤(2026년 대비 +2.4%) · 삼표 마켓리서치센터(2026.11.12) 2026·2027 레미콘·시멘트 수요 2025년 대비 +3% 내외 · 대한건설정책연구원(2026.09.30) 본격 회복은 2027년 이후. 업계 전망은 우리 권역 실측 기준 시나리오(+17.2%)보다 보수적입니다.</p>';
+  var disc='<p class="mkt-rmc-note">※ n=5 소표본 회귀 기반 참고 시나리오이며, 공사비·금리·대형 프로젝트 착공 지연에 따라 크게 달라질 수 있습니다.</p>';
+  var act='<div class="mkt-act" id="mktAction"><div class="mkt-subh">🎯 2027년 영업 방향 제언 (우리 권역 실데이터 기반)</div>'
+    +'<p class="mkt-act-basis">'+mktEsc(MKT_RMC_ACT.basis)+'</p>'
+    +MKT_RMC_ACT.rows.map(function(r){
+      return '<div class="mkt-act-row" data-act="'+r.k+'"><div class="mkt-act-h"><b>'+mktEsc(r.title)+'</b><span>'+mktEsc(r.stat)+'</span></div>'
+        +'<p>'+mktEsc(r.ev)+'</p><p class="do">'+mktEsc(r.act)+'</p></div>';
+    }).join('')
+    +'<p class="mkt-rmc-note">'+mktEsc(MKT_RMC_ACT.limit)+'</p>'
+    +'</div>';
+  var method='<p class="mkt-rmc-note"><b>방법론·한계</b> — ① 표본 n=5로 통계적 유의성 검정력은 제한적(참고 상관 지표) ② 집계 범위 차이: 건축HUB 부천·강서·양천·구로·영등포 84개 법정동 신축 연면적(만㎡) vs 협회 통계연보 수도권 회원사 출하 실적(만㎥) ③ 공사비·금리·대형 프로젝트 집중·타 권역 유입 등 외생변수 미통제.</p>';
+  return '<details class="mkt-paper" id="mktPaper" open><summary>📐 통계 분석 — 피어슨 상관계수 r · 선행연구 비교 · 2027년 전망</summary>'
+    +'<div class="mkt-paper-body">'
+    +'<div class="mkt-subh">피어슨 상관계수 r (동일 표본 n=5 · x = 우리 권역 건축HUB 허가·착공 만㎡, y = '+mktEsc(LBL)+' 레미콘 출하량 만㎥)</div>'
+    +tbl
+    +'<p class="mkt-rmc-note">lag k = x(허가·착공)가 y(레미콘)보다 k년 앞선 대응 — 표본 5개년(n=5) 참고 수치이며, 청색 칸이 각 행의 최강 양의 상관입니다.</p>'
+    +paper+spike
+    +'<div class="mkt-subh">2027년 레미콘 시황 전망 (참고 시나리오)</div>'
+    +fc+modTxt+disc+ext+method
+    +act
+    +'</div></details>';
+}
+/* V2.5.4 — 주변 권역 레미콘 출하량 카드: 지역 칩 4개 + 보기 전환(실제량 | 2021=100 지수) + 차트 + 비교 칩 3개 + 시황 해석 + 통계 분석 + 출처 */
+function mktRmcCard(){
+  var key=MKT_RMC_KEY, view=MKT_RMC_VIEW;
+  if(!MKT_RMC.regions[key])key=MKT_RMC_KEY='metro';
+  if(view!=='idx')view=MKT_RMC_VIEW='vol';
+  var R=MKT_RMC.regions[key], YRS=MKT_RMC.years;
+  var rm=R.m3.map(function(v){return v/10000});
+  var B=mktRmcBars(), pm=B.permit, st=B.start;
+  var pctP=mktRmcPct(pm[0],pm[4]), pctS=mktRmcPct(st[0],st[4]);
+  var pctR=mktRmcPct(rm[0],rm[4]), pctR2=mktRmcPct(rm[3],rm[4]), pctR23=mktRmcPct(rm[2],rm[3]);
+  var sp=mktSumm('total'), spP=sp.permitArea||{}, spS=sp.startArea||{};
+  var yoyP=Number(spP.yoyPct)||0, yoyS=Number(spS.yoyPct)||0;
+  function cls(v){return mktRmcDir(v)}
+  var chips='<div class="mkt-rchips" id="mktRchips" role="tablist" aria-label="레미콘 출하 지역 선택">'
+    +MKT_RMC_KEYS.map(function(k){return '<button type="button" class="mkt-rchip'+(k[0]===key?' on':'')+'" role="tab" aria-selected="'+(k[0]===key?'true':'false')+'" data-rmc="'+k[0]+'">'+k[1]+'</button>'}).join('')
+    +'</div>';
+  var views='<div class="mkt-vchips" id="mktVchips" role="tablist" aria-label="보기 전환">'
+    +MKT_RMC_VIEWS.map(function(v){return '<button type="button" class="mkt-vchip'+(v[0]===view?' on':'')+'" role="tab" aria-selected="'+(v[0]===view?'true':'false')+'" data-rmcview="'+v[0]+'">'+v[1]+'</button>'}).join('')
+    +'</div>';
+  var legend='<div class="mkt-rmc-legend"><span><i class="lg-p"></i>건축허가면적(우리 권역)</span><span><i class="lg-s"></i>건축착공면적(우리 권역)</span><span><i class="lg-r"></i>레미콘 출하량('+mktEsc(R.label)+')</span></div>';
+  var cmp='<div class="mkt-cmp" id="mktCmp">'
+    +'<div class="mkt-cmp-chip" data-cmp="permit"><span class="cl">건축허가면적</span><b class="'+cls(pctP)+'">'+mktPct1(pctP)+'</b><span class="cs">2021→2025</span></div>'
+    +'<div class="mkt-cmp-chip" data-cmp="start"><span class="cl">건축착공면적</span><b class="'+cls(pctS)+'">'+mktPct1(pctS)+'</b><span class="cs">2021→2025</span></div>'
+    +'<div class="mkt-cmp-chip" data-cmp="rmc"><span class="cl">레미콘 출하량</span><b class="'+cls(pctR)+'">'+mktPct1(pctR)+'</b><span class="cs">2021→2025 · 2024→2025 <i class="'+cls(pctR2)+'">'+mktPct1(pctR2)+'</i></span></div>'
+    +'</div>';
+  /* 💡 레미콘 시황 해석 — 실측 통계연보 + 건축HUB 수치만 인용 (추정·과장 없음) */
+  var site=(((((MKT10Y.regions||{}).total||{}).topSpikes||{}).byYear||{})['2026']||[]).filter(function(x){return x.kind==='permit'})[0]||{};
+  var site0=((site.sites||[])[0])||{};
+  var monArea=Number(site.area||0), siteArea=Number(site0.area||0);
+  var siteShare=(monArea>0)?Math.round(siteArea/monArea*100):0;
+  var short2=pctR2>0.05?('2024→2025 '+mktPct1(pctR2)+' 반등'):('2024→2025 '+mktPct1(pctR2));
+  var C=MKT_RMC_CORR[key]||MKT_RMC_CORR.metro;
+  var bp=0,bs=0;for(var i=1;i<4;i++){if(C.permit[i]>C.permit[bp])bp=i;if(C.start[i]>C.start[bs])bs=i}
+  var insight='<div class="mkt-insight" id="mktInsight">'
+    +'<span class="mkt-insight-t">💡 레미콘 시황 해석</span>'
+    +'<p><b>단기(현재~내년 상반기)</b> — 2026*(1~11월) 건축착공면적 '+mktManTxt(spS.y2026||0,1)+'만㎡가 2025년 대비 <b>'+mktPct1(yoyS)+'</b>(감소)로, 착공 감소는 곧바로 골조 물량으로 이어져 출하 압박이 이어집니다. 통계연보에서도 2021→2025 '+mktEsc(R.label)+' 레미콘 출하량이 <b>'+mktPct1(pctR)+'</b>(2023→2024 '+mktPct1(pctR23)+' · '+short2+')로, 허가·착공이 꺾인 뒤 시차를 두고 낙폭이 커졌습니다(논문 주석 기준 착공면적은 레미콘 실제 출하량에 약 2년 선행).</p>'
+    +'<p><b>중기(1~2년 뒤)</b> — 2026*(1~11월) 건축허가면적 '+mktManTxt(spP.y2026||0,1)+'만㎡ 반등('+mktPct1(yoyP)+')은 긍정 신호이지만, 2026-10 허가 '+mktManTxt(monArea,1)+'만㎡ 중 신정동 서부트럭터미널 1건이 '+mktManTxt(siteArea,1)+'만㎡('+siteShare+'%)를 차지한 쏠림입니다. 공사비·PF 여건에 따라 실제 착공 전환이 지연될 수 있어 보수적 대응이 필요합니다.</p>'
+    +'<p><b>상관계수 연결</b> — 5개년 실측(동일 표본 n=5)에서 건축허가면적은 lag '+bp+'년(r='+mktRfmt(C.permit[bp])+'), 건축착공면적은 lag '+bs+'년(r='+mktRfmt(C.start[bs])+')에서 양의 상관이 가장 강했습니다.</p>'
+    +'</div>';
+  var note='<p class="mkt-rmc-note">※ 막대(건축허가면적·건축착공면적)는 이 지도 건축HUB 기준 우리 권역(전체 합계: 부천+강서·양천+구로·영등포) 실데이터이고, 레미콘 출하량의 수도권 전체는 협회 공식 서울·경인 합계, 서울·인천·경기는 협회 통계연보의 공장별 출하 실적을 공장 소재지 기준으로 묶어 합산한 값입니다.</p>';
+  var src='<p class="mkt-rmc-src">출처: 한국레미콘공업협회 2021~2025년 통계연보 (회원사 출하 실적 기준 · 2026년 통계연보는 미발간)</p>';
+  return '<div class="mkt-rmc" id="mktRmc">'
+    +'<div class="mkt-sec-h"><span>주변 권역 레미콘 출하량 (2021~2025)</span><span>한국레미콘공업협회</span></div>'
+    +'<p class="mkt-rmc-sub">한국레미콘공업협회 통계연보 (협회 회원사 기준 · 단위 만㎥)</p>'
+    +chips+views
+    +mktRmcChart(key,view)
+    +legend+cmp+insight+mktRmcStats(key)+note+src
+    +'</div>';
+}
+/* 레미콘 카드만 다시 그림 (차트·칩·요약 갱신 — 상세 분석 스위치 등 나머지 상태는 그대로) */
+function refreshRmc(){
+  var el=$('mktRmc');
+  if(!el)return;
+  var t=document.createElement('div');
+  t.innerHTML=mktRmcCard();
+  var nw=t.firstElementChild;
+  if(nw)el.parentNode.replaceChild(nw,el);
 }
 /* 연도별 큰 막대 10개 — 진남색 건축허가면적 vs 주황 건축착공면적 */
 function mktChartYears(R){
@@ -6435,19 +6732,21 @@ function mktDetail(key,R){
     +'</div>';
   return h;
 }
-/* 올해 위치 요약 카드 — 2026* 건축허가면적/건축착공면적 · 10년 평균 대비 배수 · 전년 대비 */
+/* 올해 위치 요약 카드 — 2026* 건축허가면적/건축착공면적 · 10년 평균 대비 배수 · 증감 칩(V2.5.4: 반등/증가 파랑 · 감소 빨강 · 보합 회색) */
 function mktYearCard(key,R){
   var sp=mktSumm(key),p=sp.permitArea||{},s=sp.startArea||{};
-  function row(label,cls,o){
+  function row(label,cls,o,kind){
     var ratio=Number(o.ratio2026VsAvg10y),yoy=Number(o.yoyPct)||0;
-    var yoyTxt=(yoy>=0?'+':'-')+Math.round(Math.abs(yoy))+'%';
-    return '<div class="mkt-yrow"><span class="mkt-yk"><i class="mkt-dot '+cls+'"></i>'+label+'</span>'
+    var dir=Math.abs(yoy)<0.05?'flat':(yoy>0?'up':'down');
+    var word=(dir==='flat')?'보합':((yoy>0)?(kind==='permit'?'반등':'증가'):'감소');
+    return '<div class="mkt-yrow" data-kind="'+kind+'" data-dir="'+dir+'"><span class="mkt-yk"><i class="mkt-dot '+cls+'"></i>'+label+'</span>'
       +'<b class="mkt-ybig">'+mktManTxt(o.y2026||0,1)+'만㎡</b>'
-      +'<span class="mkt-ysub">10년 평균 <b>'+mktFmt(ratio,2)+'배</b> · 전년 대비 <b class="'+(yoy>=0?'up':'down')+'">'+yoyTxt+'</b></span></div>';
+      +'<span class="mkt-ychip '+dir+'">'+word+' ('+mktPct1(yoy)+')</span>'
+      +'<span class="mkt-ysub">10년 평균 <b>'+mktFmt(ratio,2)+'배</b></span></div>';
   }
   return '<div class="mkt-cards" id="mktYearCard">'
     +'<div class="mkt-cards-h"><span>올해 위치</span><span>2026* = 1~11월 누계</span></div>'
-    +row('2026* 건축허가면적','p',p)+row('2026* 건축착공면적','s',s)
+    +row('2026* 건축허가면적','p',p,'permit')+row('2026* 건축착공면적','s',s,'start')
     +'<button type="button" class="mkt-mtog" id="mktMoreBtn" aria-expanded="false" aria-controls="mktMoreBox"><span class="mkt-sw" aria-hidden="true"></span><span>상세 분석</span></button>'
     +'<div class="mkt-more" id="mktMoreBox" hidden><div class="mkt-more-in">'+mktDetail(key,R)+'</div></div>'
     +'</div>';
@@ -6495,11 +6794,11 @@ function renderMarket(){
   }
   var b=$('mktBody');if(!b)return;
   b.innerHTML=''
-    +'<div class="mkt-banner" id="mktBanner">'+mktBanner(MKT_KEY,R)+'</div>'
     +'<div class="mkt-legend"><span><i class="bar-permit"></i>건축허가면적</span><span><i class="bar-start"></i>건축착공면적</span><span style="margin-left:auto">'+mktEsc(R.label)+' · 신축 기준</span></div>'
     +mktChartYears(R)
     +'<p class="mkt-cap">* 2026년은 1~11월 누계 · 원자료 중복 17건 보정</p>'
     +mktYearCard(MKT_KEY,R)
+    +mktRmcCard()
     +mktSpikes(R)
     +'<details class="mkt-src mkt-mdetail" id="mktMonthly"><summary>월별 상세 그래프(120개월) 보기</summary><div class="mkt-mwrap">'+mktChartMonthly(R)+'<p class="mkt-cap">2017.01–2026.12 · 120개월 · 막대 = 건축허가면적 · 주황 선 = 건축착공면적 · 2026.12 미등록</p></div></details>'
     +'<button type="button" class="mkt-srcbtn" id="mktSrcBtn" aria-expanded="false" aria-controls="mktSrcBox">📄 논문 주석 보기</button>'
@@ -6534,6 +6833,11 @@ if($('mktBody'))$('mktBody').addEventListener('click',function(ev){
     t.setAttribute('aria-expanded',box.hidden?'false':'true');
     return;
   }
+  /* V2.5.4 — 레미콘 출하량 카드: 지역 칩(수도권 전체/서울/인천/경기)·보기 전환(실제량/2021=100 지수) */
+  var rc=ev.target.closest?ev.target.closest('.mkt-rchip'):null;
+  if(rc){var nk=rc.getAttribute('data-rmc')||'metro';if(nk!==MKT_RMC_KEY){MKT_RMC_KEY=nk;refreshRmc()}return}
+  var vc=ev.target.closest?ev.target.closest('.mkt-vchip'):null;
+  if(vc){var nv=vc.getAttribute('data-rmcview')||'vol';if(nv!==MKT_RMC_VIEW){MKT_RMC_VIEW=nv;refreshRmc()}return}
   /* V2.5.3 — 올해 위치 「상세 분석」 스위치: 기본 닫힘, 누르면 부드럽게 펼침(다시 누르면 접힘) */
   var more=ev.target.closest?ev.target.closest('#mktMoreBtn'):null;
   if(!more)return;
