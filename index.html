@@ -816,6 +816,277 @@ section[hidden]{display:none!important}
 }
 @media (max-width:400px){.kpi-foot{gap:6px;padding:0}.score-btn{font-size:12px;padding:9px 2px}}
 @media (max-width:340px){.score-btn{font-size:11px}}
+
+/* =====================================================================
+   V2.5 — 지도 중심 홈 (2026-12-23)
+   · 홈 = 「지도(기본) | 목록」 2탭 · 지도 탭은 4버튼 슬라이드 세그먼트 +
+     진남색 카드 틀(2px #1e3a5f · 18px · 깊이감 그림자 · 헤더 바) + 귀퉁이 컨트롤 + 얇은 범례 바만.
+   · html.home-map 일 때만 화면 높이(100dvh)에 딱 맞춰 고정 — 페이지 스크롤 0.
+   ===================================================================== */
+html.home-map,html.home-map body{height:100%;overflow:hidden}
+html.home-map body{height:100dvh;padding-bottom:0;display:flex;flex-direction:column}
+html.home-map .top{position:relative;flex:none}
+html.home-map main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0 12px;width:100%;max-width:1020px}
+html.home-map #vHome{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+
+/* ---------- 헤더(슬림 · V2.5) ---------- */
+.top-in{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:8px;padding:6px 12px 5px}
+.top-in>div:first-child{min-width:0;flex:0 1 auto}
+.top .kicker{font-size:10px;line-height:1.2}
+.top h1{font-size:16px;margin-top:0;line-height:1.15;white-space:nowrap}
+.top-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0;flex-shrink:0;text-align:right}
+.top-right .when{font-size:10px;color:#cbd9ea;white-space:nowrap;line-height:1.15;text-align:right;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top-right .acts{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:4px;margin-top:0;min-width:0}
+.adm{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;line-height:1.5;margin-top:0}
+.adm.market{background:rgba(96,165,250,.26);border-color:rgba(147,197,253,.68);color:#f0f9ff}
+
+/* ---------- 메인 2탭: 지도 | 목록 ---------- */
+.tabs{flex:none;display:flex;gap:4px;margin:6px 0 0;padding:3px;background:var(--seg-track);border-radius:11px}
+.tab{flex:1 1 0;min-width:0;min-height:30px;border-radius:8px;font-size:12.5px;font-weight:800;color:var(--seg-ink);display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:-.01em;white-space:nowrap}
+.tab.on{background:var(--navy);color:#fff;box-shadow:0 1px 2px rgba(15,23,42,.18)}
+.tab:active{opacity:.85}
+.tab .newmini{font-size:10px;padding:1px 7px;line-height:1.4}
+.tab.on .newmini{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.38);color:#fff}
+.tab.on .newmini::before{background:#fca5a5}
+.tab .newmini[hidden]{display:none!important}
+
+.pane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#paneList{padding:8px 0 26px}
+@media (min-width:700px){#paneList{max-width:920px;margin:0 auto;width:100%}}
+
+/* ---------- 상단 슬라이드(세그먼트) 4버튼 ---------- */
+.segtrack{
+  flex:none;position:relative;display:flex;align-items:stretch;
+  margin:6px 0 0;padding:3px;border-radius:999px;
+  background:linear-gradient(180deg,#e5ecf5,#eef3f9);
+  border:1px solid #d3deec;
+  box-shadow:inset 0 1px 3px rgba(15,23,42,.09), 0 1px 0 rgba(255,255,255,.8);
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+}
+.segtrack::-webkit-scrollbar{display:none}
+.seg-pill{
+  position:absolute;top:3px;bottom:3px;left:0;width:0;z-index:0;pointer-events:none;
+  border-radius:999px;
+  background:linear-gradient(180deg,#2d588a 0%,#1e3a5f 62%,#17304f 100%);
+  box-shadow:0 2px 7px rgba(16,36,59,.38), inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .26s cubic-bezier(.22,.72,.24,1), width .26s cubic-bezier(.22,.72,.24,1);
+}
+.seg{
+  position:relative;z-index:1;flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  min-height:36px;padding:0 11px;border-radius:999px;white-space:nowrap;scroll-snap-align:center;
+  font-size:12.5px;font-weight:800;letter-spacing:-.03em;color:var(--seg-ink);
+  transition:color .18s ease;
+}
+.seg.on{color:#fff}
+.seg:active{opacity:.86}
+
+/* ---------- 지도 카드 틀(강조) ---------- */
+.mapframe{
+  flex:1 1 auto;min-height:0;position:relative;
+  display:flex;flex-direction:column;
+  margin:8px 0 0;
+  border:2px solid #1e3a5f;
+  border-radius:18px;
+  background:#fff;
+  box-shadow:
+    0 12px 26px rgba(16,36,59,.22),
+    0 3px 8px rgba(16,36,59,.16),
+    0 0 0 4px rgba(30,58,95,.07);
+  overflow:hidden;
+  isolation:isolate;
+}
+.mapframe::after{
+  content:'';position:absolute;inset:0;border-radius:16px;pointer-events:none;z-index:540;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.42), inset 0 1px 8px rgba(16,36,59,.10);
+}
+.framebar{
+  flex:none;display:flex;align-items:center;gap:8px;
+  min-height:31px;padding:0 9px 0 11px;
+  background:linear-gradient(100deg,#132b46 0%,#1e3a5f 42%,#2b4c7e 100%);
+  border-bottom:1px solid #10243b;
+  color:#fff;
+}
+.fb-title{display:inline-flex;align-items:center;gap:5px;flex:none;font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;line-height:1.2}
+.fbdot{width:7px;height:7px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 0 2px rgba(125,211,252,.25);flex:none}
+.fb-sub{flex:1 1 auto;min-width:0;font-size:10.5px;color:#c6d8ec;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;letter-spacing:-.01em}
+.fb-count{flex:none;margin-left:auto;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.5;color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:1px 8px}
+
+html.home-map .mapbox{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#e6edf6}
+html.home-map #map{position:absolute;inset:0;width:100%;height:100%;min-height:0}
+
+/* 지도틀 내부 4귀퉁이 컨트롤 */
+.ovchip{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-height:30px;padding:0 10px;border-radius:999px;
+  border:1px solid rgba(30,58,95,.24);background:rgba(255,255,255,.97);color:var(--navy-strong);
+  font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;line-height:1;
+  box-shadow:0 2px 7px rgba(15,23,42,.2),0 1px 2px rgba(15,23,42,.12);
+  pointer-events:auto;
+}
+.ovchip:active{transform:scale(.97)}
+.ovchip.on{background:linear-gradient(180deg,#2d588a,#1e3a5f);border-color:#1e3a5f;color:#fff}
+.ovchip[hidden]{display:none!important}
+.prio-chip{position:absolute;top:10px;left:10px;z-index:520;min-height:32px;padding:0 11px;font-size:12px}
+.prio-chip .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:18px;padding:0 5px;border-radius:999px;background:#fde68a;color:#7c2d12;font-size:10.5px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.prio-chip.on .cnt{background:#fff;color:#1e3a5f}
+.prio-chip:disabled{cursor:default;background:#eef2f7;border-color:#c9d4e2;color:#7a8aa0;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.prio-chip:disabled .cnt{background:#dde5ef;color:#64748b}
+.loc-chip{position:absolute;bottom:10px;left:10px;z-index:520;min-height:32px;padding:0 11px;border-color:#a9d9e4;color:#0e7490;background:rgba(255,255,255,.97)}
+.loc-chip:active{background:#ecfeff}
+.loc-chip.busy{opacity:.65;pointer-events:none}
+.ov-br{position:absolute;bottom:10px;right:10px;z-index:520;display:flex;align-items:center;gap:5px;pointer-events:none}
+.ov-br .ovchip{min-height:30px;padding:0 10px;font-size:11px}
+
+/* 지도틀 아래 얇은 요약(범례) 바 */
+.legendbar{
+  flex:none;display:flex;align-items:center;gap:8px;height:30px;margin:6px 0 8px;padding:0 10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow-sm);
+  overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 16px),rgba(0,0,0,.25) 100%);
+  mask-image:linear-gradient(to right,#000 calc(100% - 16px),rgba(0,0,0,.25) 100%);
+}
+.legendbar::-webkit-scrollbar{display:none}
+.sumchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:var(--navy-strong);background:var(--navy-soft);border:1px solid var(--navy-line);border-radius:999px;padding:1px 8px;line-height:1.45}
+.sumchip b{font-weight:800;font-variant-numeric:tabular-nums}
+.legitem{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--ink);line-height:1.2}
+.legitem i{display:inline-block;width:10px;height:10px;border-radius:50%;font-style:normal}
+.legitem i.pin-smile,.legitem i.pin-fac{background:none;width:12px;height:12px;border-radius:0}
+.legitem i.pin-smile svg,.legitem i.pin-fac svg{display:block;width:12px;height:12px}
+.legitem i.lmgmt{width:8px;height:8px;background:#7c3aed;border-radius:1px;transform:rotate(45deg);margin:0 2px}
+.legitem i.lheart{background:#fefce8;border:1.5px solid #eab308;font-size:8px;line-height:8px;text-align:center;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;width:11px;height:11px}
+.legitem i.lfire{background:#fff8f1;border:1.5px solid #f97316;font-size:8px;line-height:8px;text-align:center;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;width:11px;height:11px}
+.legitem i.pin-sym{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;color:#fff;font-size:8px;font-weight:900;line-height:1}
+.legitem i.lgov{background:var(--steel);color:#fff;font-size:7px;font-weight:900;line-height:10px;text-align:center;border:1px solid #fff;box-shadow:0 0 0 1px var(--line);width:11px;height:11px;border-radius:50%}
+.legitem i.ntdot-lg{width:11px;height:11px;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(17,24,39,.22)}
+
+/* 신도시 블록 라벨 — 확대(zoom>=14)에서만 표시하고 겹치는 라벨은 syncLabels 가 숨긴다 */
+html.home-map #map .ntlbl{display:none}
+html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
+
+/* ---------- 목록 탭 · 신도시 블록 목록 ---------- */
+.ntpick{display:flex;gap:6px;margin-bottom:8px}
+.ntpick-btn{flex:1 1 0;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.ntpick-btn b{font-variant-numeric:tabular-nums}
+.ntpick-btn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.ntbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm);overflow:hidden}
+.ntbox .ntlist-hd{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line2);font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.ntbox .ntlist-hd b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ntrow{display:flex;align-items:center;gap:7px;width:100%;padding:0 10px;border-bottom:1px solid var(--line2);min-height:36px;text-align:left;background:none}
+.ntrow:last-child{border-bottom:0}
+.ntrow:active{background:var(--panel2)}
+.ntrow-dot{flex:none;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 0 0 2px var(--line)}
+.ntrow-name{flex:none;min-width:46px;font-size:12.5px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+.ntrow-type{flex:1 1 auto;min-width:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.ntrow-unit{flex:none;font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ntrow-gov{flex:none;width:14px;height:14px;border-radius:50%;background:var(--steel);color:#fff;font-size:8px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.ntrow-st{flex:none;font-size:10px;font-weight:800;white-space:nowrap;padding:0 4px;border-radius:5px;line-height:15px}
+.ntrow-st.s0{color:#0a6b47;background:#e2f2ea}
+.ntrow-st.s1{color:#1d4ed8;background:#e4edff}
+.ntrow-st.s2{color:#8a5a00;background:#fbf0d9}
+
+@media (min-width:640px){
+  .top-in{padding:8px 18px 6px}
+  .top .kicker{font-size:11px}
+  .top h1{font-size:18px}
+  .adm{font-size:11px;padding:2px 8px}
+  .tabs{margin:8px 0 0}
+  .tab{min-height:34px;font-size:13.5px}
+  .segtrack{margin:8px 0 0;padding:4px}
+  .seg{min-height:40px;padding:0 18px;font-size:14px}
+  .seg-pill{top:4px;bottom:4px}
+  .mapframe{margin:10px 0 0;border-radius:20px}
+  .mapframe::after{border-radius:18px}
+  .framebar{min-height:36px;padding:0 12px 0 14px}
+  .fb-title{font-size:13.5px}
+  .fb-sub{font-size:11.5px}
+  .fb-count{font-size:11.5px;padding:1px 10px}
+  .prio-chip{top:12px;left:12px;min-height:36px;padding:0 13px;font-size:13px}
+  .prio-chip .cnt{height:20px;min-width:24px;font-size:11.5px}
+  .loc-chip{bottom:12px;left:12px;min-height:36px;padding:0 13px;font-size:13px}
+  .ov-br{bottom:12px;right:12px;gap:6px}
+  .ov-br .ovchip{min-height:34px;padding:0 13px;font-size:12.5px}
+  .legendbar{height:34px;margin:8px 0 10px;padding:0 14px;gap:12px}
+  .legitem,.sumchip{font-size:11.5px}
+}
+@media (max-width:380px){
+  .top-in{padding:5px 10px 4px;gap:6px}
+  .top .kicker{font-size:9.5px}
+  .top h1{font-size:15px}
+  .top-right .acts{gap:3px}
+  .adm{font-size:9.5px;padding:1px 5px}
+  .top-right .when{font-size:9.5px}
+  .tabs{margin:5px 0 0}
+  .tab{min-height:28px;font-size:12px}
+  .segtrack{margin:5px 0 0}
+  .seg{min-height:36px;padding:0 8px;font-size:12px}
+  .mapframe{margin:6px 0 0}
+  .legendbar{margin:5px 0 7px}
+  .prio-chip{min-height:30px;padding:0 9px;font-size:11px}
+  .loc-chip{min-height:30px;padding:0 9px;font-size:11px}
+  .ov-br .ovchip{min-height:28px;padding:0 8px;font-size:10.5px}
+}
+
+/* ---------- 📈 시황 모달 (V2.5) ---------- */
+.mkt-box{width:100%;max-width:480px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:13px 14px 15px;box-shadow:0 12px 40px rgba(8,15,30,.35);max-height:calc(100dvh - 24px);max-height:calc(100vh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;margin:auto}
+.mkt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px}
+.mkt-kick{font-size:10px;font-weight:800;color:var(--accent-ink);letter-spacing:.01em}
+.mkt-box h2{font-size:17px;margin:1px 0 0;padding:0;border:0}
+.mkt-box h2::after{display:none}
+.mkt-x{flex:none;width:32px;height:32px;border-radius:999px;background:var(--panel2);color:var(--muted);font-size:13px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center}
+.mkt-chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0;margin:4px 0 8px}
+.mkt-chips::-webkit-scrollbar{display:none}
+.mkt-chip{flex:0 0 auto;min-height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:12px;font-weight:800;white-space:nowrap;line-height:1}
+.mkt-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.mkt-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10.5px;font-weight:700;color:var(--muted);margin:0 0 2px}
+.mkt-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.mkt-legend i.bar-permit{background:#1e3a5f}
+.mkt-legend i.bar-start{background:#df5518}
+.mkt-chart{display:block;width:100%;height:auto}
+.mkt-chart text{font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif}
+.mkt-cap{font-size:10px;color:var(--dim);line-height:1.4;margin:0 0 2px}
+.mkt-sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:9px 0 3px;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.mkt-sec-h span{font-size:10px;font-weight:700;color:var(--muted)}
+.mkt-tbl{width:100%;border-collapse:collapse;font-size:10.5px;font-variant-numeric:tabular-nums}
+.mkt-tbl th,.mkt-tbl td{border-bottom:1px solid var(--line2);padding:4px 3px;text-align:right;white-space:nowrap}
+.mkt-tbl th:first-child,.mkt-tbl td:first-child{text-align:left;font-weight:800;padding-left:2px}
+.mkt-tbl thead th{color:var(--muted);font-weight:800;font-size:9.5px;padding-bottom:3px}
+.mkt-tbl tr.sum td{border-top:1.5px solid var(--navy-line);border-bottom:0;background:var(--navy-soft);font-weight:900;color:var(--navy-strong)}
+.mkt-foot{margin:9px 0 0;padding:8px 10px;border-radius:10px;background:var(--navy-soft);border:1px solid var(--navy-line);font-size:10.5px;line-height:1.55;color:var(--navy-strong);word-break:keep-all}
+.mkt-src{margin-top:7px;font-size:11px;color:var(--muted)}
+.mkt-src summary{font-weight:800;color:var(--accent-ink);cursor:pointer;padding:5px 0;font-size:11.5px;list-style-position:inside}
+.mkt-src ol{margin:4px 0 0;padding-left:18px;line-height:1.55}
+.mkt-src li{margin-bottom:5px}
+.mkt-src a{color:var(--accent-ink);word-break:break-all}
+.mkt-src cite{font-style:normal;color:var(--ink);font-weight:700}
+.mkt-meta{margin:7px 0 0;font-size:9.5px;color:var(--dim);line-height:1.45;word-break:keep-all}
+
+@media (prefers-color-scheme:dark){
+  .ovchip{background:rgba(19,29,44,.96);color:#e2e8f0;border-color:#3d4a5c}
+  .ovchip.on{background:linear-gradient(180deg,#2d588a,#1e3a5f);border-color:#60a5fa;color:#fff}
+  .loc-chip{background:rgba(19,29,44,.96);color:#67e8f9;border-color:#155e75}
+  .prio-chip:disabled{background:#1b2534;border-color:#334155;color:#7c8da5}
+  .segtrack{background:linear-gradient(180deg,#1b283a,#16263c);border-color:#2a4260;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+  .seg{color:#cbd5e1}
+  .seg-pill{background:linear-gradient(180deg,#3b82f6 0%,#2563eb 62%,#1d4ed8 100%)}
+  .mapframe{background:#0f1826;border-color:#3b82f6;box-shadow:0 12px 26px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.4),0 0 0 4px rgba(59,130,246,.12)}
+  .framebar{background:linear-gradient(100deg,#0b1a2e 0%,#132b46 42%,#1e3a5f 100%);border-bottom-color:#0b1a2e}
+  .fb-sub{color:#a9c2dd}
+  .legendbar{background:var(--panel);border-color:var(--line)}
+  .sumchip{background:var(--navy-soft);border-color:var(--navy-line);color:var(--accent-ink)}
+  .ntpick-btn{background:var(--panel);border-color:var(--line);color:var(--muted)}
+  .ntpick-btn.on{background:#2563eb;border-color:#2563eb;color:#fff}
+  .ntbox{background:var(--panel);border-color:var(--line)}
+  .mkt-box{background:var(--panel);border-color:var(--line)}
+  .mkt-chip{background:var(--panel2);border-color:var(--line);color:var(--muted)}
+  .mkt-chip.on{background:#2563eb;border-color:#2563eb;color:#fff}
+  .mkt-foot{background:var(--navy-soft);border-color:var(--navy-line);color:var(--accent-ink)}
+  .mkt-tbl tr.sum td{background:var(--navy-soft);color:var(--accent-ink)}
+  .mkt-legend i.bar-permit{background:#93c5fd}
+  .mkt-legend i.bar-start{background:#ff9a63}
+}
+
 </style>
 <script>
 /* ---------- 첫 화면 깜빡임 방지 (본문 파싱 전에 실행) ----------
@@ -840,10 +1111,10 @@ section[hidden]{display:none!important}
 <header class="top">
   <div class="top-in">
     <div><div class="kicker">한일시멘트 부천공장</div><h1>레미콘 영업지도</h1></div>
-    <div class="when-wrap">
+    <div class="top-right">
       <div class="when"><span id="topAt">불러오는 중</span></div>
       <div class="acts">
-        <button class="adm homebtn-top" id="homeBtn" type="button" title="첫 화면으로">🏠 홈</button>
+        <button class="adm market" id="marketBtn" type="button" title="5년치 권역별 건축허가·착공면적 시황">📈 시황</button>
         <button class="adm" id="scoreBtn" type="button">🏆 관리 스코어</button>
         <button class="adm" id="adminBtn" type="button">⚙️ 관리자</button>
       </div>
@@ -853,30 +1124,74 @@ section[hidden]{display:none!important}
 </header>
 <main>
   <section id="vHome">
-    <div class="kpi">
-      <div class="kpi-foot"><button class="score-btn" id="mapBtn" type="button">🗺️ 권역지도</button><button class="score-btn" id="mapBtnDaejang" type="button">🏙️ 부천대장</button><button class="score-btn" id="mapBtnGyeyang" type="button">🏙️ 인천계양</button></div>
-    </div>
-    <div class="regions" id="prioTop" style="margin-top:10px"></div>
-    <div class="search"><input id="q" type="search" placeholder="현장명·주소·시공사·비고 검색 (전 권역)" autocomplete="off"></div>
-    <div class="sec">
-      <div class="sec-hd"><div class="sec-hd-left"><h2>권역별 현장</h2><button class="newmini newtop-btn" id="newTopBtn" type="button" title="미확인 NEW 현장 모아보기" hidden>NEW <span id="newTopN">0</span></button></div><button id="reload">새로고침</button></div>
-      <div class="regions" id="regions"><div class="loading">시트를 읽는 중…</div></div>
-    </div>
-    <div class="sec">
-      <div class="sec-hd"><h2>모아보기</h2><span class="sd">전 권역에서 한 번에</span></div>
-      <div class="regions" id="moreRows"></div>
-    </div>
-    <div class="sec">
-      <div class="sec-hd"><h2>신도시</h2><span class="sd">부천대장 · 인천계양</span></div>
-      <div class="regions" id="ntRows"></div>
-    </div>
-    <div class="sec">
-      <div class="sec-hd"><h2>모아보기 · 보관함</h2><span class="sd">착공임박·관심 · 당사계약 · 관리제외</span></div>
-      <div class="regions" id="boxRows"></div>
-    </div>
-    <p class="note" id="note"></p>
-    <div class="kline"><button class="kcopy" id="kCopy" type="button" title="이 기기의 30일 토큰이 붙은 주소를 복사합니다 — 홈 화면 추가는 ?k= 없는 기본 주소로">📌 아이폰 자동로그인 링크 복사</button></div>
-    <div class="eggline"><button class="eggtap" id="eggTap" type="button" aria-label="버전 정보">V1.95</button></div>
+    <nav class="tabs" role="tablist" aria-label="화면 전환">
+      <button class="tab on" id="tabBtnMap" type="button" role="tab" aria-selected="true" data-tab="map">🗺️ 지도</button>
+      <button class="tab" id="tabBtnList" type="button" role="tab" aria-selected="false" data-tab="list">📋 목록 <span class="newmini" id="tabNewBadge">NEW 0</span></button>
+    </nav>
+
+    <section class="pane" id="paneMap" data-mode="personal" aria-label="지도">
+      <div class="segtrack" id="segTrack" role="tablist" aria-label="지도 구분">
+        <span class="seg-pill" id="segPill" aria-hidden="true"></span>
+        <button class="seg" type="button" role="tab" aria-selected="false" data-mode="tier1">1군사</button>
+        <button class="seg on" type="button" role="tab" aria-selected="true" data-mode="personal">개인·단종 현장</button>
+        <button class="seg" type="button" role="tab" aria-selected="false" data-mode="daejang">부천대장</button>
+        <button class="seg" type="button" role="tab" aria-selected="false" data-mode="gyeyang">인천계양</button>
+      </div>
+      <div class="mapframe" id="mapFrame">
+        <div class="framebar" id="frameBar">
+          <span class="fb-title"><i class="fbdot"></i><span id="fbTitle">개인·단종 현장</span></span>
+          <span class="fb-sub" id="fbSub"></span>
+          <span class="fb-count" id="fbCount"></span>
+        </div>
+        <div class="mapbox" id="mapBox">
+          <div id="map" aria-label="지도"></div>
+          <button class="ovchip prio-chip" id="prioChip" type="button" aria-pressed="false" title="관심·착공임박 현장만 보기">🔥⭐ 관심·착공임박 <span class="cnt" id="prioCnt">0</span></button>
+          <button class="ovchip loc-chip" id="locBtn" type="button" aria-label="현재 내 위치로 이동" title="현재 내 위치로 이동">📍 내 위치</button>
+          <div class="ov-br" id="exclBox" role="group" aria-label="지도 현장 표시 필터">
+            <button class="ovchip excl-chip on" id="ctToggleBtn" type="button" aria-pressed="true" title="계약 현장 숨김 (누르면 계약현장 포함)">계약현장 제외</button>
+            <button class="ovchip excl-chip on" id="govToggleBtn" type="button" aria-pressed="true" title="관리제외 현장 숨김 (누르면 관리제외 포함)">관리제외 제외</button>
+            <button class="ovchip excl-chip" id="ntGovBtn" type="button" aria-pressed="false" hidden>관급 포함</button>
+          </div>
+          <div class="routecard" id="routeCard" role="region" aria-label="거리 재기 결과" hidden></div>
+        </div>
+      </div>
+      <div class="legendbar" id="legendBar" role="region" aria-label="지도 요약과 범례"></div>
+    </section>
+
+    <section class="pane" id="paneList" aria-label="목록" hidden>
+      <div class="regions" id="prioTop"></div>
+      <div class="search"><input id="q" type="search" placeholder="현장명·주소·시공사·비고 검색 (전 권역)" autocomplete="off"></div>
+      <div class="sec">
+        <div class="sec-hd"><div class="sec-hd-left"><h2>권역별 현장</h2><button class="newmini newtop-btn" id="newTopBtn" type="button" title="미확인 NEW 현장 모아보기" hidden>NEW <span id="newTopN">0</span></button></div><button id="reload">새로고침</button></div>
+        <div class="regions" id="regions"><div class="loading">시트를 읽는 중…</div></div>
+      </div>
+      <div class="sec">
+        <div class="sec-hd"><h2>모아보기</h2><span class="sd">전 권역에서 한 번에</span></div>
+        <div class="regions" id="moreRows"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-hd"><h2>신도시</h2><span class="sd">부천대장 · 인천계양</span></div>
+        <div class="regions" id="ntRows"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-hd"><h2>신도시 블록 목록</h2><span class="sd">부천대장 · 인천계양</span></div>
+        <div class="ntpick" id="ntPick">
+          <button class="ntpick-btn on" type="button" data-key="daejang">부천대장지구 <b>42</b></button>
+          <button class="ntpick-btn" type="button" data-key="gyeyang">인천계양지구 <b>29</b></button>
+        </div>
+        <div class="ntbox" id="listNtBox">
+          <div class="ntlist-hd" id="listNtHd"></div>
+          <div id="listNtBody"></div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-hd"><h2>모아보기 · 보관함</h2><span class="sd">당사계약 · 관리제외 · 스코어</span></div>
+        <div class="regions" id="boxRows"></div>
+      </div>
+      <p class="note" id="note"></p>
+      <div class="kline"><button class="kcopy" id="kCopy" type="button" title="이 기기의 30일 토큰이 붙은 주소를 복사합니다 — 홈 화면 추가는 ?k= 없는 기본 주소로">📌 아이폰 자동로그인 링크 복사</button></div>
+      <div class="eggline"><button class="eggtap" id="eggTap" type="button" aria-label="버전 정보">V2.5</button></div>
+    </section>
   </section>
 
   <section id="vRegion" hidden>
@@ -896,48 +1211,6 @@ section[hidden]{display:none!important}
     <div class="list-head"><div class="cnt"><b id="rCnt">0</b>개 현장</div><span><button class="btn" id="rReload">새로고침</button> <button class="btn acc" id="addBtn">+ 현장 추가</button></span></div>
     <div id="addArea"></div>
     <div id="list"></div>
-  </section>
-
-  <section id="vMap" hidden>
-    <button class="navback" id="mapBack" type="button">← 뒤로</button>
-    <div class="rhead maphead" style="padding:10px 2px 0"><div class="mh-txt"><div class="rn" id="mapTitle">🗺️ 권역지도</div><div class="subline"><div class="rs" id="mapSub"></div><button class="leg-tgl" id="legBtn" type="button" aria-expanded="false" aria-controls="legWrap">ⓘ 범례</button></div></div></div>
-    <div class="mapwrap">
-      <div id="legWrap" hidden>
-      <div class="maplegend" id="legSites">
-        <span><i class="pin-smile" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2" fill="#facc15" stroke="#854d0e" stroke-width="1.8"/><circle cx="8.7" cy="9.6" r="1.45" fill="#713f12"/><circle cx="15.3" cy="9.6" r="1.45" fill="#713f12"/><path d="M7.4 13.5Q12 18.4 16.6 13.5" fill="none" stroke="#713f12" stroke-width="2" stroke-linecap="round"/></svg></i>당사 계약건</span>
-        <span><i class="pin-gosi"></i>사업계획승인</span>
-
-        <span><i class="pin-mgmt"></i>◆ 관리처분인가</span>
-        <span><i class="pin-fac" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#b45309" stroke="#fff" stroke-width="1.8"/><rect x="6" y="13.5" width="9" height="3.6" rx="1.8" fill="#fff"/><rect x="6.8" y="9" width="6.5" height="4.5" rx="1" fill="#fff"/><path d="M13.3 11.2L17 6.5l2.4 4.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>해체·철거</span>
-        <span><i class="pin-red pin-sym">!</i>확인</span>
-        <span><i class="pin-blue pin-sym">?</i>미확인</span>
-        <span><i class="pin-gray"></i>방문 21일 경과 (착공임박 7일·관심 14일)</span>
-        <span><i class="pin-excl"></i>관리제외 현장</span>
-        <span><i class=lheart>⭐</i>관심</span>
-        <span><i class=lfire>🔥</i>착공임박</span>
-        <span><i class="pin-fac" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24"><path d="M2 21V9l6-3.5L14 9v12z" fill="#64748b"/><path d="M14 21V6h7v15z" fill="#475569"/><path d="M1 21.5h22" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/></svg></i>레미콘 공장 (25)</span>
-      </div>
-      <div class="maplegend" id="legNewtown" hidden>
-        <span><i class="ntdot-lg" style="background:#10b981"></i>시공사 확정(착공)</span>
-        <span><i class="ntdot-lg" style="background:#3b82f6"></i>시공사 확정(예정)</span>
-        <span><i class="ntdot-lg" style="background:#f59e0b"></i>시공사 미정</span>
-        <span><i class=lgov>관</i>관급</span>
-        <span><i class="pin-fac" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24"><path d="M2 21V9l6-3.5L14 9v12z" fill="#64748b"/><path d="M14 21V6h7v15z" fill="#475569"/><path d="M1 21.5h22" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/></svg></i>레미콘 공장 (25)</span>
-      </div>
-      </div>
-      <div class="mapbox">
-        <div id="map"></div>
-        <div class="mapgov" id="mapGov" role="group" aria-label="지도 현장 표시 필터">
-          <button class="mapgov-btn on" id="ctToggleBtn" type="button" aria-pressed="true" title="계약 현장 숨김 (누르면 계약현장 포함)">계약현장 제외</button>
-          <button class="mapgov-btn on" id="govToggleBtn" type="button" aria-pressed="true" title="관리제외 현장 숨김 (누르면 관리제외 포함)">관리제외 제외</button>
-        </div>
-        <button class="mapgov-btn mapprio-btn" id="prioOnlyBtn" type="button" aria-pressed="false" title="착공임박·관심 현장만 표시">🔥⭐ 착공임박·관심</button>
-        <button class="maploc-btn" id="mapLocBtn" type="button" aria-label="현재 내 위치로 이동" title="현재 내 위치로 이동">📍 내 위치</button>
-        <div class="routecard" id="routeCard" role="region" aria-label="거리 재기 결과" hidden></div>
-      </div>
-    </div>
-    <div class="mapregbar" id="mapRegBar" hidden></div>
-    <p class="note" id="mapNote">관리제외(1군현장·타사계약·준공·관급)는 기본으로 지도에서 숨기고, 위 「관리제외 포함」을 누르면 검은 점으로 보입니다(6개월 유지 뒤 지도·목록에서 빠지고 시트 기록은 남습니다). 핀을 누르면 현장 사진과 정보, 편집 버튼이 열립니다.</p>
   </section>
 
   <section id="vNt" hidden>
@@ -1111,6 +1384,18 @@ section[hidden]{display:none!important}
   </div>
 </div>
 
+<!-- 📈 시황 모달 (V2.5) — 5년치 권역별 월별 건축허가·착공면적 -->
+<div class="modal" id="marketModal" hidden>
+  <div class="mbox mkt-box" role="dialog" aria-modal="true" aria-labelledby="mktTitle">
+    <div class="mkt-head">
+      <div><div class="mkt-kick">국토교통부 건축HUB · 신축 기준 · 5년</div><h2 id="mktTitle">📈 권역 시황</h2></div>
+      <button class="mkt-x" id="mktClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mkt-chips" id="mktChips" role="tablist" aria-label="권역 선택"></div>
+    <div id="mktBody"></div>
+  </div>
+</div>
+
 <script>
 (function(){
 "use strict";
@@ -1127,10 +1412,11 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.44';
+var APP_VER='V2.5';
 /* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.5',date:'2026-12-23',note:'지도 중심 홈 개편 — 첫 화면을 「지도(기본) | 목록」 2탭으로 나누고 지도 탭에 상단 4버튼 슬라이드 세그먼트(1군사 | 개인·단종 현장(기본) | 부천대장 | 인천계양), 진남색 지도틀(2px 테두리·18px 모서리·깊이감 그림자·모드명/상태/건수 헤더 바), 네 귀퉁이 컨트롤(왼쪽 위 🔥⭐ 관심·착공임박 칩 · 왼쪽 아래 📍 내 위치 · 오른쪽 아래 계약현장/관리제외·관급 토글 · 오른쪽 위 네이버 줌 +/-), 얇은 범례 바 · Web Mercator 정수 줌 자동 fit으로 모든 기종에서 스크롤·겹침 0 · 헤더에 📈 시황 추가: 5년치(2022.01~2026.12, 60개월) 권역별(전체·부천·강서·양천·구로·영등포) 월별 허가면적 vs 착공면적 SVG 차트·연도별 요약표·선행지표 주석·출처 논문 보기 · 목록 탭에 신도시 블록 목록(부천대장·인천계양) 추가 · 기존 로그인·권한 9명·현장 상세 팝업·편집·저장·관리 스코어·관리자·김포·시흥은 그대로'},
   {ver:'V2.44',date:'2026-12-23',note:'김포(고촌읍·풍무동·북변동)·시흥(대야동) 권역 추가 — 시트에 김포·시흥 탭과 요약 탭 권역 행을 넣어 앱이 자동으로 읽음 · 지도 중심 CENTERS에 김포·시흥 추가, 주소 좌표 PRE_GEO에 3곳(고촌읍 전호리 646·북변동 264-1·대야동 672)과 DONG_GEO 대야동 추가 · 화면·기능 변경 없음'},
   {ver:'V2.43',date:'2026-12-22',note:'차단 안내 문구 갱신 — 레미콘 영업지도 열람 권한이 없는 계정(품질관리팀·관리팀 12명)의 접근 안내 화면과 관리자 명단 배지의 옛 이름 「부천공장 출하 달력」을 새 이름 「한일시멘트 부천공장 레미콘 업무보드」로 통일 · 안내 문구·열기 버튼·관리자 배지(레미콘 업무보드 전용) 변경, 권한 명단(SALESMAP_USERS 9명 · LOGIN_USERS 21명)과 기능은 그대로'},
   {ver:'V2.42',date:'2026-12-22',note:'UI 테마 통일 — 부천공장 출하현황과 같은 한일시멘트 부천공장 진남색 디자인 시스템(#1e3a5f · 아이스블루 #edf2f9 / #dbe6f4 · 슬레이트 눈금 · 흰 카드 16px 모서리·그림자)으로 상단 헤더(진남색 그라데이션·흰 글씨·아이스블루 기준선)·로그인 화면(아이스블루 글로우·흰 카드 24px·남색 상단 바·진남색 버튼)·카드·버튼·활성 탭·링크·포커스 링·모달 헤더 강조선·카운트 배지·NEW 배지 톤을 개편 · 편집창 세그먼트 트랙은 라이트 #e8eef6·다크 #1e293b, 선택 버튼은 진남색 #1e3a5f+흰 글씨(다크는 밝은 아이스블루 #60a5fa+진한 글씨) · 다크 모드는 #60a5fa / #93c5fd 포인트로 대비 확보 · 첫 화면 착공임박·관심 모아보기 카드도 흰 바탕(#fff)+1px #dbe6f4 테두리+왼쪽 4px 진남색 #1e3a5f 강조선·진남색 제목(다크 #131d2c·#334155·왼쪽 4px #60a5fa·#93c5fd)으로 통일 · 지도 핀·의미 있는 상태 색(착공=초록·착공임박=주황·관리처분인가=보라 13px 다이아몬드·관급/주의=빨강·한일/타사 계약 색)은 그대로 유지 · Code.gs·데이터·권한·기능 변경 없음'},
@@ -1759,7 +2045,7 @@ function showForbidden(){
   try{viewClear()}catch(e){}
   DATA=null;cur=null;REPS=[];PENDING_DATA=null;DIRTY_SITES={};
   ['admin','verModal','exclModal','rmUserModal','lightbox','pmModal'].forEach(function(id){var n=$(id);if(n)n.hidden=true});
-  ['vHome','vRegion','vNt','vScore','vMap'].forEach(function(id){var n=$(id);if(n)n.hidden=true});
+  ['vHome','vRegion','vNt','vScore'].forEach(function(id){var n=$(id);if(n)n.hidden=true});
   ['prioTop','regions','moreRows','ntRows','boxRows'].forEach(function(id){var n=$(id);if(n)n.textContent=''});
   var ta=$('topAt');if(ta)ta.textContent='';
   $('lock').hidden=true;lockSay('');
@@ -1879,6 +2165,7 @@ function viewSave(){
   var lk=$('lock');if(lk&&!lk.hidden)return;     /* 잠금 화면이 떠 있으면 저장하지 않는다 */
   if(FORBIDDEN)return;                           /* 열람 권한 안내 화면에서는 저장하지 않는다(V2.37) */
   var nv={v:NAV.v||'home',mode:NAV.mode||'',arg:NAV.arg||'',layer:'',pk:''};
+  if(view==='home'){nv.v='home';nv.tab=HOME_TAB;nv.hmode=HMODE;}
   /* 전체 검색은 NAV를 거치지 않으므로 화면에 열려 있는 것으로 다시 만든다(편집창 레이어는 저장하지 않는다) */
   if(view==='region'&&cur){
     nv=(cur.mode?{v:'region',mode:cur.mode,arg:(cur.mode==='tab'?(cur.tab||''):(cur.arg||'')),layer:'',pk:''}
@@ -1887,8 +2174,8 @@ function viewSave(){
   var s={ts:Date.now(),nav:nv,
     F:{q:F.q||'',sg:F.sg||'',st:F.st||'',ct:F.ct||'',size:F.size||'',pr:F.pr||''},
     scp:SCP,scrollY:window.scrollY||0};
-  if(view==='map'&&LMAP){
-    s.mapMode=MAPMODE;
+  if(view==='home'&&HOME_TAB==='map'&&LMAP){
+    s.mapMode=HMODE;
     try{var c=LMAP.getCenter();s.mapView={lat:(typeof c.lat==='function'?c.lat():c.lat),lng:(typeof c.lng==='function'?c.lng():c.lng),z:LMAP.getZoom()}}catch(e){}
   }
   try{localStorage.setItem(VIEW_KEY,JSON.stringify(s))}catch(e){}
@@ -1912,7 +2199,13 @@ function restoreLastView(){
     if(s.F)F=Object.assign({q:'',sg:'',st:'',ct:'',size:'',pr:''},s.F);
     if($('q2'))$('q2').value=F.q||'';
     if(s.scp==='month'||s.scp==='all')SCP=s.scp;
-    if(nv.v==='map'&&s.mapView)PENDING_MAPVIEW=s.mapView;   /* 지도는 마커를 그린 뒤 openMap 안에서 옮긴다 */
+    if(nv.v==='home'){
+      HOME_TAB=(nv.tab==='list')?'list':'map';
+      if(nv.hmode)HMODE=normHomeMode(nv.hmode);
+      MAPMODE=HMODE;
+      if(HOME_TAB==='map'&&s.mapView)PENDING_MAPVIEW=s.mapView;   /* 지도는 마커를 그린 뒤 옮긴다 */
+    }
+    if(nv.v==='map'){HOME_TAB='map';if(s.mapView)PENDING_MAPVIEW=s.mapView}
     if(nv.v==='region'&&nv.mode==='search'&&F.q){
       cur={name:'전체 검색',tab:'',sgg:[],mgr:'',sites:allSites()};renderRegion();show('region');
     }else if(nv.v==='home'){if(DATA)renderHome();show('home')}
@@ -1968,7 +2261,7 @@ function applyData(d){
   d=mergeDirtySites(d);
   DATA=d;REPS=d.reps||[];ntIndex();fillRepList();cacheSave(d);lockClose();
   syncNewTop();   /* 화면을 다시 그리기 전에 NEW 총계부터 맞춘다(V2.14: 「권역별 현장」 제목 옆) */
-  if(view==='home'){renderHome();return}
+  if(view==='home'){renderHome();syncHomeLayout();if(HOME_TAB==='map')refreshHomeMap(false);return}
   if(view==='nt'){renderNt();return}
   if(view==='score'){renderScore();return}
   if(view==='region'&&cur){
@@ -2122,6 +2415,7 @@ function renderHome(){
     if(parts.length)sub.appendChild(el('span',null,parts.join(' / ')));
   },openExcl);
   syncNewTop();   /* 「NEW N」 배지도 같은 자료로 맞춘다(V2.14: 「권역별 현장」 제목 옆) */
+  renderListNt();
   $('note').textContent='데이터: 구글 시트(매일 공공데이터포털 건축인허가정보 + 5개 권역 사업계획승인·관리처분인가 고시로 자동 갱신, 기타 지역은 수기 입력) · 신축·사업계획승인 표시 · '+(DATA.info[0]||'')+' · 입력값은 시트에 바로 저장되어 전 직원이 함께 봅니다.';
 }
 /* 첫 화면 맨 아래 1줄 카드 — 부천대장/인천계양 카드와 같은 모양 */
@@ -2187,7 +2481,24 @@ function topAfterPaint(){
   setTimeout(pin,90);                                      /* 늦게 되살아나는 스크롤 */
   setTimeout(function(){syncTopH();pin()},260);
 }
-function show(v){preRestoreOff();view=v;if(v!=='map')closeDist();syncTopH();$('vHome').hidden=v!=='home';$('vRegion').hidden=v!=='region';$('vNt').hidden=v!=='nt';$('vScore').hidden=v!=='score';$('vMap').hidden=v!=='map';window.scrollTo(0,0);topAfterPaint();syncNewTop()}
+function syncHomeLayout(){
+  var mapTab=(view==='home'&&HOME_TAB==='map');
+  document.documentElement.classList.toggle('home-map',mapTab);
+  document.body.classList.toggle('home-map',mapTab);
+  if(view==='home'){$('paneMap').hidden=!mapTab;$('paneList').hidden=mapTab;syncTabs()}
+  return mapTab;
+}
+function show(v){
+  preRestoreOff();view=v;
+  var mapTab=(v==='home'&&HOME_TAB==='map');
+  if(!mapTab)closeDist();
+  syncTopH();
+  $('vHome').hidden=v!=='home';$('vRegion').hidden=v!=='region';$('vNt').hidden=v!=='nt';$('vScore').hidden=v!=='score';
+  syncHomeLayout();
+  if(!mapTab)window.scrollTo(0,0);
+  topAfterPaint();syncNewTop();
+  if(mapTab&&DATA){renderSegChips();refreshHomeMap(false)}
+}
 function openRegion(tab){cur=DATA.regions.find(function(r){return r.tab===tab});if(cur)cur.mode='tab';F={q:'',sg:'',st:'',ct:'',size:'',pr:''};FPANEL=false;$('q2').value='';$('addArea').textContent='';renderRegion();show('region');pushNav({v:'region',mode:'tab',arg:tab,layer:'',pk:''})}
 function openGosi(){
   if(!DATA)return;
@@ -2251,13 +2562,21 @@ function applyNav(st){
   NAV=st||{v:'home'};closeOverlays();
   /* 편집창이 열린 카드로 가는 화면 전환이면 show()의 맨 위 고정을 미리 비켜 둔다(V1.77) */
   if(NAV.layer==='editor'){SCROLL_KEEP=Date.now()+1200;SCROLL_GEN++}
-  if(NAV.v==='home'){if(DATA)renderHome();show('home');return}
+  if(NAV.v==='home'||NAV.v==='map'){
+    if(DATA)renderHome();
+    HOME_TAB=(NAV.v==='home'&&NAV.tab==='list')?'list':'map';
+    if(NAV.hmode)HMODE=normHomeMode(NAV.hmode);
+    else if(NAV.v==='map')HMODE=normHomeMode(NAV.mode);
+    MAPMODE=HMODE;
+    if(HOME_TAB==='map')MAP_AUTOFIT=true;
+    show('home');
+    return;
+  }
   if(NAV.v==='score'){if(DATA){renderScore();show('score')}return}
   /* 지도 팝업에서 바꾼 「민간발주 있음」·NEW 해제가 리스트 카드·부제·열린 편집창에 그대로 보이도록 돌아올 때마다 다시 그린다 */
   if(NAV.v==='nt'){NT.key=NAV.mode||'daejang';renderNt();ntSubRefresh();show('nt');
     if(NAV.layer==='editor'&&NAV.pk)scrollCardEl(ntOpenEditorByPk(NAV.pk));
     return}
-  if(NAV.v==='map'){openMap(NAV.mode||'sites');return}
   if(NAV.v==='region'&&DATA){
     if(NAV.mode==='gosi'){cur={name:'🟡 사업계획승인 모아보기',tab:'',sgg:[],mgr:'',sites:[],mode:'gosi',arg:''}}
 
@@ -2444,8 +2763,9 @@ function newCountTop(){
   return allSites().filter(function(s){return !isExpiredExclude(s)&&!isStruck(s)&&isNew(s)}).length;
 }
 function syncNewTop(){
-  var b=$('newTopBtn');if(!b)return;
   var n=newCountTop(),s=$('newTopN');
+  var tb=$('tabNewBadge');if(tb){tb.textContent='NEW '+nf(n);tb.hidden=!n}
+  var b=$('newTopBtn');if(!b)return;
   if(s)s.textContent=nf(n);
   b.hidden=!n;
   b.title='미확인 NEW 현장 '+nf(n)+'곳 — 누르면 한 번에 모아 봅니다';
@@ -3660,6 +3980,349 @@ $('trGo').onclick=function(){
 
 /* ---------- 🗺️ 권역현장 ---------- */
 var LMAP=null,LMARKS=[],MAPMODE='sites',LMCG=null,LEGON=false;
+
+/* ---------- 🗺️ V2.5 지도 중심 홈 ---------- */
+var HOME_TAB='map',HMODE='personal',MAP_SHOWN_N=0,MAP_AUTOFIT=true,NT_PICK='daejang';
+var MODE_TITLE={tier1:'1군사',personal:'개인·단종 현장',daejang:'부천대장',gyeyang:'인천계양'};
+function isNtMode(m){return m==='daejang'||m==='gyeyang'}
+function isSiteMode(m){return m==='personal'||m==='tier1'}
+function normHomeMode(m){if(m==='sites'||!m)return HMODE||'personal';if(m==='personal'||m==='tier1'||NEWTOWN[m])return m;return 'personal'}
+function homeNavState(){return {v:'home',mode:'',arg:'',layer:'',pk:'',tab:HOME_TAB,hmode:HMODE}}
+function sitePoolFor(mode){
+  if(!DATA)return [];
+  var all=allSites().filter(function(s){return !isExpiredExclude(s)});
+  if(mode==='tier1')return all.filter(function(s){return s.tier1});
+  return all.filter(function(s){return !s.tier1});
+}
+function prioCountFor(){
+  if(!DATA||!isSiteMode(HMODE))return 0;
+  return sitePoolFor(HMODE).filter(function(s){return !isStruck(s)&&(hasPrio(s,'관심')||hasPrio(s,'착공임박'))}).length;
+}
+function regSelLabel(){
+  if(!DATA||!DATA.regions)return '';
+  var ks=Object.keys(MAP_REGS);if(!ks.length)return '';
+  return DATA.regions.filter(function(r){return !!MAP_REGS[r.tab]}).map(function(r){return r.name}).join('·');
+}
+function updateFrameBar(){
+  var t=$('fbTitle');if(!t)return;
+  var sub=$('fbSub'),cnt=$('fbCount');
+  t.textContent=MODE_TITLE[MAPMODE]||'';
+  if(MAPMODE==='personal'){
+    var tot=sitePoolFor('personal').length;
+    var rl=regSelLabel();
+    sub.textContent=(rl?rl+' · ':'')+(PRIO_ONLY?'관심·착공임박만 보기':('전체 '+nf(tot)+'곳'))+(EXCL_ON?' · 관리제외 포함':'')+(CT_ON?' · 계약 포함':'');
+    cnt.textContent=nf(MAP_SHOWN_N)+'곳';
+  }else if(MAPMODE==='tier1'){
+    sub.textContent='1군현장 체크';
+    cnt.textContent=nf(MAP_SHOWN_N)+'곳';
+  }else if(isNtMode(MAPMODE)){
+    var all=ntBlocks(MAPMODE);
+    var govN=all.filter(function(b){return isGovNt(b)}).length;
+    var blocks=GOVON?all:all.filter(function(b){return !isGovNt(b)});
+    var u=0;blocks.forEach(function(b){u+=(b.units||0)});
+    sub.textContent=(GOVON?'관급 '+govN+' 포함':'관급 '+govN+' 제외');
+    cnt.textContent=nf(blocks.length)+'블록 · '+nf(u)+'세대';
+  }
+}
+function legendFacSvg(){return '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21V9l6-3.5L14 9v12z" fill="#64748b"/><path d="M14 21V6h7v15z" fill="#475569"/><path d="M1 21.5h22" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/></svg>'}
+function legendSmiley(){return '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="#facc15" stroke="#854d0e" stroke-width="1.8"/><circle cx="8.7" cy="9.6" r="1.45" fill="#713f12"/><circle cx="15.3" cy="9.6" r="1.45" fill="#713f12"/><path d="M7.4 13.5Q12 18.4 16.6 13.5" fill="none" stroke="#713f12" stroke-width="2" stroke-linecap="round"/></svg>'}
+function renderLegend(){
+  var bar=$('legendBar');if(!bar)return;
+  if(isNtMode(MAPMODE)){
+    var blocks=GOVON?ntBlocks(MAPMODE):ntBlocks(MAPMODE).filter(function(b){return !isGovNt(b)});
+    var u=0;blocks.forEach(function(b){u+=(b.units||0)});
+    bar.innerHTML='<span class="sumchip">블록 <b>'+nf(blocks.length)+'</b>곳 · '+nf(u)+'세대</span>'
+      +'<span class="legitem"><i class="ntdot-lg" style="background:#10b981"></i>시공사 확정(착공)</span>'
+      +'<span class="legitem"><i class="ntdot-lg" style="background:#3b82f6"></i>시공사 확정(예정)</span>'
+      +'<span class="legitem"><i class="ntdot-lg" style="background:#f59e0b"></i>시공사 미정</span>'
+      +'<span class="legitem"><i class="lgov">관</i>관급</span>'
+      +'<span class="legitem"><i class="pin-fac">'+legendFacSvg()+'</i>레미콘 공장 (25)</span>';
+  }else if(MAPMODE==='tier1'){
+    bar.innerHTML='<span class="sumchip">1군사 <b>'+nf(MAP_SHOWN_N)+'</b>곳</span>'
+      +'<span class="legitem"><i class="pin-excl"></i>1군사 현장 (관리제외 검은 점)</span>'
+      +'<span class="legitem"><i class="pin-gosi"></i>사업계획승인</span>'
+      +'<span class="legitem"><i class="lmgmt"></i>관리처분인가</span>'
+      +'<span class="legitem"><i class="pin-fac">'+legendFacSvg()+'</i>해체·철거</span>';
+  }else{
+    bar.innerHTML='<span class="sumchip">표시 <b>'+nf(MAP_SHOWN_N)+'</b>곳'+(PRIO_ONLY?' · 🔥⭐관심·착공임박':'')+'</span>'
+      +'<span class="legitem"><i class="pin-smile">'+legendSmiley()+'</i>당사계약</span>'
+      +'<span class="legitem"><i class="lmgmt"></i>관리처분인가</span>'
+      +'<span class="legitem"><i class="pin-fac">'+legendFacSvg()+'</i>해체·철거</span>'
+      +'<span class="legitem"><i class="pin-red pin-sym">!</i>확인</span>'
+      +'<span class="legitem"><i class="pin-blue pin-sym">?</i>미확인</span>'
+      +'<span class="legitem"><i class="pin-gray"></i>21일 경과</span>'
+      +'<span class="legitem"><i class="lheart">⭐</i>관심</span>'
+      +'<span class="legitem"><i class="lfire">🔥</i>착공임박</span>'
+      +'<span class="legitem"><i class="pin-gosi"></i>사업계획승인</span>'
+      +'<span class="legitem"><i class="pin-excl"></i>관리제외</span>';
+  }
+}
+function renderMapControls(){
+  var nt=isNtMode(MAPMODE),t1=MAPMODE==='tier1';
+  var pc=$('prioChip');
+  if(pc){
+    var n=nt?0:prioCountFor();
+    pc.hidden=nt;
+    var c=$('prioCnt');if(c)c.textContent=nf(n);
+    pc.classList.toggle('on',PRIO_ONLY&&!nt);
+    pc.setAttribute('aria-pressed',(PRIO_ONLY&&!nt)?'true':'false');
+    pc.disabled=(n===0);
+  }
+  var ct=$('ctToggleBtn'),gv=$('govToggleBtn'),ng=$('ntGovBtn');
+  if(nt){
+    ct.hidden=true;gv.hidden=true;ng.hidden=false;
+    ng.classList.toggle('on',!GOVON);
+    ng.textContent=GOVON?'관급 포함':'관급 제외';
+    ng.setAttribute('aria-pressed',GOVON?'false':'true');
+    ng.title=GOVON?'관급 블록까지 모두 표시 (누르면 관급 제외)':'관급 블록 숨김 (누르면 관급 포함)';
+  }else if(t1){
+    ct.hidden=true;gv.hidden=true;ng.hidden=true;
+  }else{
+    ct.hidden=false;gv.hidden=false;ng.hidden=true;
+    ct.classList.toggle('on',!CT_ON);
+    ct.textContent=CT_ON?'계약현장 포함':'계약현장 제외';
+    ct.setAttribute('aria-pressed',CT_ON?'false':'true');
+    ct.title=CT_ON?'계약 현장까지 모두 표시 (누르면 계약현장 제외)':'계약 현장 숨김 (누르면 계약현장 포함)';
+    gv.classList.toggle('on',!EXCL_ON);
+    gv.textContent=EXCL_ON?'관리제외 포함':'관리제외 제외';
+    gv.setAttribute('aria-pressed',EXCL_ON?'false':'true');
+    gv.title=EXCL_ON?'관리제외 현장까지 모두 표시 (누르면 관리제외 제외)':'관리제외 현장 숨김 (누르면 관리제외 포함)';
+  }
+}
+function syncHomeMapChrome(){
+  var p=$('paneMap');if(p)p.setAttribute('data-mode',MAPMODE);
+  if(!DATA)return;
+  updateFrameBar();renderMapControls();renderLegend();
+}
+function movePill(){
+  var track=$('segTrack'),pill=$('segPill');if(!track||!pill)return;
+  var b=track.querySelector('.seg.on');if(!b){pill.style.width='0';return}
+  var tr=track.getBoundingClientRect(),r=b.getBoundingClientRect();
+  var x=r.left-tr.left-track.clientLeft+track.scrollLeft;
+  pill.style.width=r.width+'px';
+  pill.style.transform='translateX('+x+'px)';
+  if(r.left<tr.left+track.clientLeft||r.right>tr.right){
+    var target=Math.max(0,track.scrollLeft+(r.left-tr.left)-(tr.width-r.width)/2-track.clientLeft);
+    track.scrollLeft=target;
+  }
+}
+function renderSegChips(){
+  var track=$('segTrack');if(!track)return;
+  [].forEach.call(track.querySelectorAll('.seg'),function(b){
+    var on=b.getAttribute('data-mode')===HMODE;
+    b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');
+  });
+  movePill();
+}
+function syncTabs(){
+  var isMap=HOME_TAB==='map';
+  ['tabBtnMap','tabBtnList'].forEach(function(id){
+    var b=$(id);if(!b)return;
+    var on=b.getAttribute('data-tab')===(isMap?'map':'list');
+    b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');
+  });
+}
+function setHomeTab(tab){
+  tab=(tab==='list')?'list':'map';
+  if(HOME_TAB===tab&&view==='home')return;
+  HOME_TAB=tab;
+  if(tab==='map'){MAP_REGS={};MAP_AUTOFIT=true}
+  show('home');
+  if(tab==='list'){try{window.scrollTo(0,0)}catch(e){}}
+  pushNav(homeNavState());
+}
+function setHomeMode(mode){
+  mode=normHomeMode(mode);
+  if(!DATA)return;
+  if(HMODE===mode&&MAPMODE===mode&&view==='home'&&HOME_TAB==='map')return;
+  HMODE=mode;MAPMODE=mode;
+  PRIO_ONLY=false;MAP_REGS={};MAPFOCUS=null;MAP_AUTOFIT=true;
+  closeDist();
+  renderSegChips();
+  show('home');
+  pushNav(homeNavState());
+}
+
+/* ---------- Web Mercator 정수 줌 자동 fit (컨트롤을 피한 안전영역 가운데) ---------- */
+function worldPx(lat,lng,z){var s=Math.pow(2,z)*256;var x=(lng+180)/360*s;var siny=Math.sin(lat*Math.PI/180);var y=(0.5-Math.log((1+siny)/(1-siny))/(4*Math.PI))*s;return [x,y]}
+function pxToLatLng(x,y,z){var s=Math.pow(2,z)*256;var lng=x/s*360-180;var n=Math.PI-2*Math.PI*y/s;var lat=180/Math.PI*Math.atan(0.5*(Math.exp(n)-Math.exp(-n)));return [lat,lng]}
+function mapSizeWH(){
+  if(LMAP&&LMAP.getSize){try{var s=LMAP.getSize();if(s&&s.width&&s.height)return {w:s.width,h:s.height}}catch(e){}}
+  var b=$('mapBox');var r=b?b.getBoundingClientRect():{width:360,height:400};
+  return {w:r.width,h:r.height};
+}
+function fitPaddingFor(mode,w){
+  var narrow=w<560;
+  if(isNtMode(mode))return {top:narrow?22:28,right:narrow?60:70,bottom:narrow?64:72,left:narrow?48:58};
+  return {top:narrow?76:84,right:narrow?60:70,bottom:narrow?64:72,left:narrow?12:30};
+}
+function fitMapTo(pts,opts){
+  if(!LMAP||!pts||!pts.length||!window.naver||!naver.maps)return;
+  opts=opts||{};
+  var maxZ=opts.maxZ||(isNtMode(MAPMODE)?16:13),minZ=6;
+  if(pts.length===1){LMAP.setZoom(opts.singleZ||15,false);LMAP.setCenter(new naver.maps.LatLng(pts[0][0],pts[0][1]));return}
+  var sz=mapSizeWH(),W=sz.w,H=sz.h;
+  var pad=opts.pad||fitPaddingFor(MAPMODE,W);
+  var availW=Math.max(40,W-pad.left-pad.right),availH=Math.max(40,H-pad.top-pad.bottom);
+  var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  for(var i=0;i<pts.length;i++){
+    var xy=worldPx(pts[i][0],pts[i][1],0);
+    if(xy[0]<minX)minX=xy[0];if(xy[0]>maxX)maxX=xy[0];
+    if(xy[1]<minY)minY=xy[1];if(xy[1]>maxY)maxY=xy[1];
+  }
+  var bw0=maxX-minX,bh0=maxY-minY,z=maxZ;
+  while(z>minZ&&(bw0*Math.pow(2,z)>availW||bh0*Math.pow(2,z)>availH))z--;
+  var sc=Math.pow(2,z),bx=(minX+maxX)/2*sc,by=(minY+maxY)/2*sc;
+  var safeCx=pad.left+availW/2,safeCy=pad.top+availH/2;
+  var viewCx=bx+(W/2-safeCx),viewCy=by+(H/2-safeCy);
+  var ll=pxToLatLng(viewCx,viewCy,z);
+  if(LMAP.getZoom()!==z)LMAP.setZoom(z,false);
+  LMAP.setCenter(new naver.maps.LatLng(ll[0],ll[1]));
+}
+function fitMapCurrent(opts){
+  if(!LMAP||!LMARKS||!LMARKS.length)return;
+  var pts=[];
+  LMARKS.forEach(function(mk){try{var p=mk.getPosition();pts.push([p.lat(),p.lng()])}catch(e){}});
+  fitMapTo(pts,opts);
+}
+
+/* ---------- 신도시 블록명: zoom>=14 에서만, 겹치는 라벨은 숨김 ---------- */
+var LABEL_T=null;
+function scheduleLabels(){clearTimeout(LABEL_T);LABEL_T=setTimeout(syncLabels,100)}
+function syncLabels(){
+  var m=$('map');if(!m)return;
+  var wraps=[].slice.call(document.querySelectorAll('#map .nv-pin-wrap[data-nt]'));
+  var z=LMAP?LMAP.getZoom():0;
+  if(!wraps.length||z<14){m.classList.remove('zoom-lbl');return}
+  m.classList.add('zoom-lbl');
+  var boxEl=$('mapBox');if(!boxEl)return;
+  var box=boxEl.getBoundingClientRect();
+  var items=wraps.map(function(w,i){var l=w.querySelector('.ntlbl'),d=w.querySelector('.ntdot');return {l:l,i:i,pr:+(w.getAttribute('data-pr')||0),r:l?l.getBoundingClientRect():null,dot:d?d.getBoundingClientRect():null}}).filter(function(x){return !!x.r});
+  items.sort(function(a,b){return (a.pr-b.pr)||(a.i-b.i)});
+  var pad=3;
+  var hit=function(a,c){return Math.min(a.right+pad,c.right)-Math.max(a.left-pad,c.left)>1&&Math.min(a.bottom+pad,c.bottom)-Math.max(a.top-pad,c.top)>1};
+  var hitDot=function(a,c){return Math.min(a.right,c.right)-Math.max(a.left,c.left)>0.5&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>0.5};
+  var dots=items.map(function(it){return it.dot}).filter(Boolean);
+  var acc=[];
+  items.forEach(function(it){
+    var r=it.r;
+    var inBox=r.left>=box.left-0.5&&r.right<=box.right+0.5&&r.top>=box.top-0.5&&r.bottom<=box.bottom+0.5;
+    var dotClash=dots.some(function(d){return d!==it.dot&&hitDot(r,d)});
+    if(inBox&&!dotClash&&!acc.some(function(a){return hit(a,r)})){acc.push(r);it.l.style.visibility='visible'}
+    else it.l.style.visibility='hidden';
+  });
+}
+
+/* ---------- V2.5 지도 홈 생성·그리기 ---------- */
+var MAP_RO=null;
+function createHomeMap(){
+  if(LMAP||!window.naver||!naver.maps)return;
+  LMAP=new naver.maps.Map('map',{
+    center:new naver.maps.LatLng(37.51,126.85),zoom:11,
+    zoomControl:true,zoomControlOptions:{position:naver.maps.Position.TOP_RIGHT},
+    logoControl:true,mapDataControl:false,scaleControl:false
+  });
+  naver.maps.Event.addListener(LMAP,'zoom_changed',function(){applyNewTips();scheduleLabels()});
+  naver.maps.Event.addListener(LMAP,'idle',function(){viewSaveSoon();scheduleLabels()});
+  naver.maps.Event.addListener(LMAP,'click',closeInfoWin);
+  drawFacilities();drawMyLoc();
+  if(window.ResizeObserver){
+    var rt=null;
+    MAP_RO=new ResizeObserver(function(){
+      clearTimeout(rt);
+      rt=setTimeout(function(){
+        if(!LMAP)return;
+        try{naver.maps.Event.trigger(LMAP,'resize')}catch(e){}
+        movePill();
+        if(view==='home'&&HOME_TAB==='map'&&MAP_AUTOFIT){fitMapCurrent({maxZ:isNtMode(MAPMODE)?16:13});scheduleLabels()}
+      },80);
+    });
+    var mb=$('mapBox');if(mb)MAP_RO.observe(mb);
+  }
+}
+function refreshHomeMap(keepView){
+  MAPMODE=HMODE;
+  syncHomeMapChrome();
+  if(view!=='home'||HOME_TAB!=='map'||!DATA)return;
+  var draw=function(){
+    if(!LMAP)return;
+    try{naver.maps.Event.trigger(LMAP,'resize')}catch(e){}
+    movePill();
+    var pv=PENDING_MAPVIEW;if(pv)PENDING_MAPVIEW=null;
+    var kv=!!keepView||!!pv;
+    if(isSiteMode(MAPMODE))drawMarkers(kv);else drawDistrict(MAPMODE,kv);
+    drawMyLoc();
+    if(pv){
+      MAP_AUTOFIT=false;
+      try{LMAP.setCenter(new naver.maps.LatLng(pv.lat,pv.lng));LMAP.setZoom(pv.z,false)}catch(e){}
+      applyNewTips();scheduleLabels();
+    }
+  };
+  if(window.naver&&naver.maps){if(!LMAP)createHomeMap();draw()}
+  else loadNaverMaps(function(){if(window.naver&&naver.maps){if(!LMAP)createHomeMap();draw()}});
+}
+
+/* ---------- 목록 탭: 신도시 블록 목록(부천대장·인천계양) ---------- */
+function ntListBlocks(key){
+  var all=ntBlocks(key);
+  return GOVON?all:all.filter(function(b){return !isGovNt(b)});
+}
+function ntRowsHtml(key){
+  var ord={'시공사 확정(착공)':0,'시공사 확정(예정)':1,'시공사 미정':2};
+  var blocks=ntListBlocks(key).slice().sort(function(a,b){
+    var d=(ord[a.status]==null?9:ord[a.status])-(ord[b.status]==null?9:ord[b.status]);
+    if(d)return d;
+    return String(a.id).localeCompare(String(b.id),'ko',{numeric:true});
+  });
+  return blocks.map(function(b){
+    var nm=String(b.name||b.id).replace(/\s*블록.*$/,'');
+    var st=String(b.status||'');
+    var stCls=(st.indexOf('착공')>=0&&st.indexOf('미정')<0)?'s0':(ntStatus(b)==='시공사 확정'?'s1':'s2');
+    var stTxt=(st.indexOf('착공')>=0&&st.indexOf('미정')<0)?'착공':(ntStatus(b)==='시공사 확정'?'예정':'미정');
+    var meta=String(b.type||'');
+    var bd=(b.builder&&b.builder.indexOf('미정')!==0)?b.builder:'';
+    if(bd&&(meta.length+bd.length+3)<=23)meta+=' · '+bd;
+    return '<button type="button" class="ntrow" data-ntkey="'+esc(key)+'" data-ntid="'+esc(b.id)+'"><i class="ntrow-dot" style="background:'+ntColor(b)+'"></i>'
+      +'<span class="ntrow-name">'+esc(nm)+'</span>'
+      +'<span class="ntrow-type">'+esc(meta)+'</span>'
+      +'<span class="ntrow-st '+stCls+'">'+stTxt+'</span>'
+      +'<span class="ntrow-unit">'+nf(b.units)+'</span>'
+      +(isGovNt(b)?'<span class="ntrow-gov">관</span>':'')
+      +'</button>';
+  }).join('');
+}
+function renderListNt(){
+  if(!DATA)return;
+  var pk=$('ntPick');if(!pk)return;
+  [].forEach.call(pk.querySelectorAll('.ntpick-btn'),function(b){
+    var k=b.getAttribute('data-key');
+    b.classList.toggle('on',k===NT_PICK);
+    var nb=b.querySelector('b');if(nb)nb.textContent=nf(ntBlocks(k).length);
+  });
+  if(!NEWTOWN[NT_PICK])return;
+  var blocks=ntListBlocks(NT_PICK);
+  var units=blocks.reduce(function(a,b){return a+(b.units||0)},0);
+  var govN=ntBlocks(NT_PICK).filter(function(b){return isGovNt(b)}).length;
+  var hd=$('listNtHd');
+  if(hd)hd.innerHTML='<span>블록 <b>'+nf(blocks.length)+'</b>곳</span><span>'+nf(units)+'세대 · 관급 '+govN+' · '+esc(NTKEY[NT_PICK].name)+'</span>';
+  var bd=$('listNtBody');if(bd)bd.innerHTML=ntRowsHtml(NT_PICK);
+}
+if($('ntPick'))$('ntPick').addEventListener('click',function(ev){
+  var t=ev.target.closest?ev.target.closest('.ntpick-btn'):null;
+  if(!t)return;
+  NT_PICK=t.getAttribute('data-key')||'daejang';
+  renderListNt();
+});
+if($('listNtBody'))$('listNtBody').addEventListener('click',function(ev){
+  var t=ev.target.closest?ev.target.closest('.ntrow'):null;
+  if(!t)return;
+  ntFocusBlock(t.getAttribute('data-ntkey')||NT_PICK,t.getAttribute('data-ntid')||'');
+});
+if(window.ResizeObserver&&$('segTrack')){try{new ResizeObserver(function(){movePill()}).observe($('segTrack'))}catch(e){}}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){movePill()});
+window.addEventListener('resize',function(){movePill()});
+window.addEventListener('load',function(){movePill()});
+
 /* 📍 내 위치 — 현장 핀과 섞이지 않게 별도 레이어(MYLOC_LAYER)에 하나만 둔다.
    clearMarks()로 현장 핀을 다시 그려도, 권역현장↔신도시 전환·관급 토글 뒤에도 그대로 남는다. */
 var MYLOC_LL=null,MYLOC_MK=null,MYLOC_LAYER=null,MYLOC_AT='';
@@ -4495,7 +5158,7 @@ function renderNtList(){
 function runNtSearch(){NT.q=$('ntQ').value.trim();renderNtList()}
 bindSearch('ntQ',runNtSearch);
 $('ntBack').onclick=function(){goBack()};
-$('ntMapBtn').onclick=function(){openMap(NT.key);pushNav({v:'map',mode:NT.key,arg:'',layer:'',pk:''})};
+$('ntMapBtn').onclick=function(){HMODE=NT.key;MAPMODE=NT.key;MAPFOCUS=null;MAP_AUTOFIT=true;openMap(NT.key);pushNav(homeNavState())};
 /* 신도시 블록 카드 = 3줄 요약 — 「미정」·「-」을 한 줄로 묶어 빈칸 반복을 없앤다 */
 function ntCard(b){
   var c=el('article','ntcard nt-'+b.key);c.setAttribute('data-nt',b.key+'|'+b.id);
@@ -4559,7 +5222,7 @@ function ntCard(b){
    · 실패하면 누르기 전 값(b.privOn·b.upd·NTSHEET)으로 되돌리고 다시 그린 뒤 알린다
    · 연타: 블록마다 순번(PRIVSEQ)을 매겨 늦게 도착한 옛 응답이 최신 값을 덮어쓰지 않게 한다 */
 function ntPrivRedraw(k2){
-  if(MAPMODE&&MAPMODE!=='sites')drawDistrict(MAPMODE,true);   /* 지도는 중심·줌 그대로, '관' 배지·관급/사급 부제만 */
+  if(isNtMode(MAPMODE))drawDistrict(MAPMODE,true);   /* 지도는 중심·줌 그대로, '관' 배지·관급/사급 부제만 */
   var box=$('ntList');
   if(view==='nt'&&box){
     if(!box.querySelector('.nt-editor'))renderNtList();      /* 편집 중이면 카드 다시 그리기는 생략(입력 중인 값을 지키고 paint()가 그 카드를 갱신) */
@@ -4567,7 +5230,7 @@ function ntPrivRedraw(k2){
   }
   if(DATA)renderHome();
   /* 지도 팝업에서 눌렀으면 다시 그리면서 팝업이 닫히므로, 같은 블록 팝업을 곧바로 다시 열어 연달아 누를 수 있게 한다 */
-  if(view==='map'){var mk=NTMK[k2];if(mk&&INFOWIN_MK===mk&&mk._openPop)mk._openPop()}
+  if(view==='home'&&HOME_TAB==='map'){var mk=NTMK[k2];if(mk&&INFOWIN_MK===mk&&mk._openPop)mk._openPop()}
 }
 function ntPrivSave(b,v,ui){
   var k2=b.key+'|'+b.id;
@@ -4648,7 +5311,7 @@ function ntEditor(b,c,paint){
       var msg=rawB?'시공사·레미콘 발주사·담당자·비고 저장':'시공사를 비워 「미정」으로 저장했습니다';
       if(NT.f&&!ntMatch(b)){renderNtList();msg+=' (현재 필터에서 빠짐)'}
       ntSubRefresh();
-      if(MAPMODE&&MAPMODE!=='sites'&&LMAP)drawDistrict(MAPMODE,true);   /* 지도 핀 색·팝업 내용도 새 시공사로 */
+      if(isNtMode(MAPMODE)&&LMAP)drawDistrict(MAPMODE,true);   /* 지도 핀 색·팝업 내용도 새 시공사로 */
       if(DATA)renderHome();
       toast(msg);
     },function(){
@@ -4697,24 +5360,7 @@ function ntPopup(b){
     +'<label class="nt-row nt-priv"><i>관급</i><input type="checkbox" data-ntpriv="1"'+(b.privOn?' checked':'')+'> 민간발주 있음</label>'
     +'<div class="mappop-act"><button type="button" class="distbtn" data-ntdist="'+esc(b.id)+'">🚚 거리 재기</button><button type="button" data-ntid="'+esc(b.id)+'">블록 상세 / 발주사 입력</button></div></div>';
 }
-function setMapChrome(mode){
-  var d=(mode&&mode!=='sites')?NEWTOWN[mode]:null;
-  var pb=$('prioOnlyBtn');if(pb)pb.hidden=!!d;
-  syncCtBtn();   /* 계약현장 토글 버튼: 권역현장 지도에서만 표시(V2.08) */
-  var rb=$('mapRegBar');if(rb)rb.hidden=!!d;
-  if(!d){
-    $('mapTitle').textContent='🗺️ 권역지도';
-    $('legSites').hidden=false;$('legNewtown').hidden=true;
-    $('mapNote').textContent='관리제외(1군현장·타사계약·준공·관급)는 기본으로 지도에서 숨기고, 「관리제외 포함」을 누르면 검은 점으로 보입니다(6개월 유지 뒤 지도·목록에서 빠지고 시트 기록은 남습니다). 핀을 누르면 현장 사진과 정보, 편집 버튼이 열립니다.';
-    renderMapRegBar();
-    return;
-  }
-  var u=0;d.blocks.forEach(function(b){u+=(b.units||0)});
-  $('mapTitle').textContent='🏙️ '+(mode==='daejang'?'부천대장지구':'인천계양지구')+' 블록 지도';
-  $('mapSub').textContent='블록 '+nf(d.blocks.length)+'곳 · 합계 '+nf(u)+'세대 · 핀을 누르면 상세';
-  $('legSites').hidden=true;$('legNewtown').hidden=false;
-  $('mapNote').textContent='블록 위치는 토지이용계획·배치도 기준입니다. 핀을 누르면 용도·세대수·시공사·진행단계가 열립니다.';
-}
+function setMapChrome(mode){syncHomeMapChrome()}
 function fitNaverBounds(pts,maxZ,pad){
   if(!LMAP||!pts||!pts.length||!window.naver||!naver.maps)return;
   if(pts.length===1){LMAP.setCenter(new naver.maps.LatLng(pts[0][0],pts[0][1]));LMAP.setZoom(maxZ||15,false);return}
@@ -4731,12 +5377,14 @@ function drawDistrict(key,keepView){
   var gU=0,sU=0;
   allB.forEach(function(b){if(isGovNt(b))gU+=(b.units||0);else sU+=(b.units||0)});
   var blocks=GOVON?allB:allB.filter(function(b){return !isGovNt(b)});
-  $('mapSub').textContent='블록 '+nf(blocks.length)+'곳 · 합계 '+nf(gU+sU)+'세대 · 관급 '+nf(gU)+'세대 · 사급 '+nf(sU)+'세대'+(GOVON?'':' · 관급 제외');
+  MAP_SHOWN_N=blocks.length;
   var bounds=[];
+  var NT_PRI={'시공사 확정(착공)':0,'시공사 확정(예정)':1,'시공사 미정':2};
   blocks.forEach(function(b){
     var c=ntColor(b);
-    var gov=isGovNt(b)?'<span class="govpin" style="top:-6px;right:18px">관</span>':'';
-    var html='<div class="nv-pin-wrap" style="width:70px;height:32px"><div class="ntpin"><span class="ntdot" style="background:'+c+'"></span><span class="ntlbl">'+esc(b.id)+'</span></div>'+gov+'</div>';
+    var gov=isGovNt(b)?'<span class="govpin" style="position:absolute;top:0;right:14px">관</span>':'';
+    var pr=(NT_PRI[b.status]==null?9:NT_PRI[b.status])*1000+(+String(b.id).replace(/\D/g,'')||0);
+    var html='<div class="nv-pin-wrap" data-nt="'+esc(b.id)+'" data-pr="'+pr+'" style="width:70px;height:32px"><div class="ntpin"><span class="ntdot" style="background:'+c+'"></span><span class="ntlbl">'+esc(b.id)+'</span></div>'+gov+'</div>';
     var mk=new naver.maps.Marker({
       position:new naver.maps.LatLng(b.lat,b.lng),
       map:LMAP,
@@ -4764,13 +5412,10 @@ function drawDistrict(key,keepView){
   if(f){
     MAPFOCUS=null;
     var fmk=NTMK[key+'|'+f.id];
-    if(fmk){var p=fmk.getPosition();focusMarker(fmk,[p.lat(),p.lng()],16);applyNewTips();return}
+    if(fmk){var p=fmk.getPosition();focusMarker(fmk,[p.lat(),p.lng()],16);applyNewTips();scheduleLabels();syncHomeMapChrome();return}
   }
-  if(bounds.length&&!keepView){
-    var fitNT=function(){fitNaverBounds(bounds,16,28)};
-    fitNT();setTimeout(fitNT,150);setTimeout(fitNT,450);
-  }
-  applyNewTips();
+  if(bounds.length&&!keepView){fitMapTo(bounds,{maxZ:16});MAP_AUTOFIT=true}
+  applyNewTips();scheduleLabels();syncHomeMapChrome();
 }
 function loadNaverMaps(cb){
   if(window.naver&&window.naver.maps)return cb();
@@ -4820,39 +5465,19 @@ function pinColor(s){
 function applyNewTips(){
   var el=document.getElementById('map');if(!el||!LMAP)return;
   var z=LMAP.getZoom();
+  el.setAttribute('data-map-zoom',z);
   if(z>=14)el.classList.add('zoom-new');else el.classList.remove('zoom-new');
   if(z>=12)el.classList.add('zoom-fac');else el.classList.remove('zoom-fac');
 }
 function openMap(mode){
-  if(!mode||(mode!=='sites'&&!NEWTOWN[mode]))mode='sites';
-  if(mode==='sites'&&!DATA)return;
+  mode=normHomeMode(mode);
+  if(!DATA)return;
   closeDist();
-  MAPMODE=mode;
-  syncGovBtn();   /* 신도시↔권역현장 전환 시 버튼 문구를 즉시 바꾼다(V2.06) */
-  syncCtBtn();    /* 계약현장 토글은 권역현장 지도에서만 보이게 한다(V2.08) */
-  show('map');
-  setMapChrome(mode);
-  loadNaverMaps(function(){
-    if(!window.naver||!naver.maps)return;
-    if(!LMAP){
-      LMAP=new naver.maps.Map('map',{
-        center:new naver.maps.LatLng(37.51,126.85),
-        zoom:11,
-        zoomControl:true,
-        zoomControlOptions:{position:naver.maps.Position.TOP_RIGHT}
-      });
-      naver.maps.Event.addListener(LMAP,'zoom_changed',applyNewTips);
-      naver.maps.Event.addListener(LMAP,'idle',viewSaveSoon);
-      naver.maps.Event.addListener(LMAP,'click',closeInfoWin);
-      drawFacilities();
-      drawMyLoc();
-    }
-    setTimeout(function(){try{naver.maps.Event.trigger(LMAP,'resize')}catch(e){}},120);
-    if(MAPMODE==='sites')drawMarkers();else drawDistrict(MAPMODE);
-    drawMyLoc();
-    var pv=PENDING_MAPVIEW;PENDING_MAPVIEW=null;
-    if(pv)try{LMAP.setCenter(new naver.maps.LatLng(pv.lat,pv.lng));LMAP.setZoom(pv.z,false)}catch(e){}
-  });
+  HMODE=mode;MAPMODE=mode;
+  HOME_TAB='map';
+  renderSegChips();
+  syncHomeMapChrome();
+  show('home');
 }
 function initMap(){openMap('sites')}
 function drawMarkers(keepView){
@@ -4861,19 +5486,24 @@ function drawMarkers(keepView){
   var all=allSites().filter(function(s){return !isExpiredExclude(s)});
   FIXEDLL={};USEDLL={};
   all.slice().sort(function(a,b){var x=String(a.id),y=String(b.id);return x<y?-1:x>y?1:0}).forEach(function(s){FIXEDLL[s.id]=fixedPinLL(s)});
-  /* 권역현장 지도: 기본은 관리제외 현장 숨김(「관리제외 포함」일 때만 검은 점까지, V2.06) +
-     계약 완료 현장(노란 스마일) 숨김(「계약현장 포함」일 때만 표시, V2.08). 두 필터는 서로 독립. */
-  var shown=all.filter(function(s){
-    if(!EXCL_ON&&isStruck(s))return false;
-    if(!CT_ON&&isContractSite(s))return false;
-    return true;
-  });
+  /* V2.5 지도 홈 필터 —
+     · personal(개인·단종 현장): 1군사(tier1) 제외 전체. 기본은 관리제외·계약현장 숨김(각 토글로 포함)
+     · tier1(1군사): 1군현장(관리제외 검은 점)만 표시 */
+  var shown;
+  if(MAPMODE==='tier1'){
+    shown=all.filter(function(s){return s.tier1});
+  }else{
+    shown=all.filter(function(s){
+      if(s.tier1)return false;
+      if(!EXCL_ON&&isStruck(s))return false;
+      if(!CT_ON&&isContractSite(s))return false;
+      return true;
+    });
+    if(PRIO_ONLY)shown=shown.filter(function(s){return !isStruck(s)&&(hasPrio(s,'관심')||hasPrio(s,'착공임박'))});
+  }
   var regKeys=Object.keys(MAP_REGS);
   if(regKeys.length)shown=shown.filter(function(s){return !!MAP_REGS[s._tab]});
-  if(PRIO_ONLY)shown=shown.filter(function(s){return !isStruck(s)&&(hasPrio(s,'관심')||hasPrio(s,'착공임박'))});
-  var pendN=shown.filter(isPendingExclude).length;
-  var regLbl=regKeys.length?((DATA&&DATA.regions?DATA.regions.filter(function(r){return !!MAP_REGS[r.tab]}).map(function(r){return r.name}):regKeys).join('·')+' · '):'';
-  $('mapSub').textContent=regLbl+'표시 '+nf(shown.length)+'곳'+(EXCL_ON?' · 관리제외 포함':' · 관리제외 제외')+(CT_ON?' · 계약 포함':' · 계약 제외')+(PRIO_ONLY?' · 착공임박·관심만':'')+(pendN?' · 5분 뒤 제외 '+nf(pendN)+'곳':'')+' · 회색은 21일 초과(착공임박 7일·관심 14일)';
+  MAP_SHOWN_N=shown.length;
   var bounds=[],rb=[];
   shown.forEach(function(s){
     var c=pinColor(s);if(!c)return;
@@ -4942,8 +5572,8 @@ function drawMarkers(keepView){
     LMARKS.push(mk);bounds.push(latlng);LMKPK[s.id]=mk;
     if(MAPFOCUS&&((MAPFOCUS.kind==='region'&&s._tab===MAPFOCUS.tab)||(MAPFOCUS.kind==='prio'&&!isStruck(s)&&(hasPrio(s,'관심')||hasPrio(s,'착공임박')))))rb.push(latlng);
   });
-  if(bounds.length&&!keepView){if(!applyPendingFocus(rb))fitNaverBounds(bounds,13,28)}
-  applyNewTips();
+  if(bounds.length&&!keepView){if(!applyPendingFocus(rb)){fitMapTo(bounds,{maxZ:13});MAP_AUTOFIT=true}}
+  applyNewTips();scheduleLabels();syncHomeMapChrome();
 }
 var MAPFOCUS=null,LMKPK={};
 function openNaverMap(s){
@@ -5096,6 +5726,7 @@ function rtDraw(){
 }
 function rtFit(){
   if(!LMAP||!window.naver||!naver.maps||!RT_TARGET)return;
+  MAP_AUTOFIT=false;
   var card=$('routeCard');
   var pts=[new naver.maps.LatLng(ROUTE_START.lat,ROUTE_START.lng),new naver.maps.LatLng(RT_TARGET.lat,RT_TARGET.lng)];
   var res=RT_TARGET.route;
@@ -5170,6 +5801,7 @@ function closeDist(){
 window.addEventListener('resize',function(){if(RT_TARGET)rtSetShift()});
 function focusMarker(mk,ll,z){
   if(!LMAP||!mk)return false;
+  MAP_AUTOFIT=false;
   LMAP.setCenter(new naver.maps.LatLng(ll[0],ll[1]));
   LMAP.setZoom(z||16,false);
   if(mk._openPop)setTimeout(function(){mk._openPop()},120);
@@ -5181,10 +5813,10 @@ function applyPendingFocus(rb){
   if(f.kind==='region'||f.kind==='prio'){
     var b=rb||[];
     if(b.length){
-      var fit=function(){fitNaverBounds(b,15,28)};
-      fit();setTimeout(fit,180);setTimeout(fit,480);
+      fitMapTo(b,{maxZ:15});MAP_AUTOFIT=true;
     }else if(f.kind==='region'&&CENTERS[f.tab]){
       var tc=tabCenter(f.tab);
+      MAP_AUTOFIT=false;
       LMAP.setCenter(new naver.maps.LatLng(tc[0],tc[1]));
       LMAP.setZoom(13,false);
     }
@@ -5198,59 +5830,42 @@ function applyPendingFocus(rb){
   return false;
 }
 var MAP_REGS={};
-function renderMapRegBar(){
-  var bar=$('mapRegBar');if(!bar||!DATA||!DATA.regions)return;
-  bar.textContent='';
-  var hasSel=Object.keys(MAP_REGS).length>0;
-  var allBtn=el('button',hasSel?'':'on','전체');allBtn.type='button';
-  allBtn.onclick=function(){MAP_REGS={};renderMapRegBar();if(LMAP&&MAPMODE==='sites')drawMarkers(false)};
-  bar.appendChild(allBtn);
-  DATA.regions.forEach(function(r){
-    var b=el('button',MAP_REGS[r.tab]?'on':'',r.name);b.type='button';
-    b.onclick=function(){
-      if(MAP_REGS[r.tab])delete MAP_REGS[r.tab];else MAP_REGS[r.tab]=true;
-      renderMapRegBar();
-      if(LMAP&&MAPMODE==='sites')drawMarkers(false);
-    };
-    bar.appendChild(b);
-  });
-}
+function renderMapRegBar(){}
 function openRegionMap(){
   if(!DATA||!cur)return;
+  HMODE='personal';
   if(cur.mode==='prio'){
-    MAP_REGS={};
-    setPrioOnly(true,true);
-    MAPFOCUS={kind:'prio'};
-    openMap('sites');
-    pushNav({v:'map',mode:'',arg:'',layer:'',pk:''});
-    return;
-  }
-  if(!cur.tab)return;
-  MAP_REGS={};MAP_REGS[cur.tab]=true;
-  if(PRIO_ONLY)setPrioOnly(false,true);
-  MAPFOCUS={kind:'region',tab:cur.tab};
-  openMap('sites');
-  pushNav({v:'map',mode:'',arg:'',layer:'',pk:''});
+    MAP_REGS={};PRIO_ONLY=true;MAPFOCUS={kind:'prio'};MAP_AUTOFIT=true;
+  }else if(cur.tab){
+    MAP_REGS={};MAP_REGS[cur.tab]=true;PRIO_ONLY=false;MAPFOCUS={kind:'region',tab:cur.tab};MAP_AUTOFIT=true;
+  }else return;
+  openMap('personal');
+  pushNav(homeNavState());
 }
 function showSiteOnMap(s){
   if(!s||!DATA)return;
   if(isExpiredExclude(s)){toast('관리제외 6개월(180일)이 지나 목록·지도에서 빠진 현장입니다');return}
   var ll=siteLL(s);
   if(!ll){toast('좌표가 아직 없는 현장입니다');return}
-  if(!EXCL_ON&&isStruck(s)){setExclFilter(true,true);toast('관리제외 현장이 보이도록 「관리제외 포함」으로 바꿨습니다')}
-  if(!CT_ON&&isContractSite(s)){setCtFilter(true,true);toast('계약 현장이 보이도록 「계약현장 포함」으로 바꿨습니다')}
-  if(PRIO_ONLY&&(isStruck(s)||(!hasPrio(s,'관심')&&!hasPrio(s,'착공임박')))){setPrioOnly(false,true);toast('현장이 보이도록 「착공임박·관심만」을 해제했습니다')}
-  MAPFOCUS={kind:'site',id:s.id,ll:ll};
-  openMap('sites');
-  pushNav({v:'map',mode:'',arg:'',layer:'',pk:''});
+  var mode=s.tier1?'tier1':'personal';
+  HMODE=mode;MAPMODE=mode;MAP_REGS={};
+  if(mode==='personal'){
+    if(!EXCL_ON&&isStruck(s)){setExclFilter(true,true);toast('관리제외 현장이 보이도록 「관리제외 포함」으로 바꿨습니다')}
+    if(!CT_ON&&isContractSite(s)){setCtFilter(true,true);toast('계약 현장이 보이도록 「계약현장 포함」으로 바꿨습니다')}
+    if(PRIO_ONLY&&(isStruck(s)||(!hasPrio(s,'관심')&&!hasPrio(s,'착공임박')))){setPrioOnly(false,true);toast('현장이 보이도록 「관심·착공임박만」을 해제했습니다')}
+  }
+  MAPFOCUS={kind:'site',id:s.id,ll:ll};MAP_AUTOFIT=false;
+  openMap(mode);
+  pushNav(homeNavState());
 }
 function showBlockOnMap(b){
   if(!b||!NEWTOWN[b.key])return;
   if(!(b.lat&&b.lng)){toast('좌표가 아직 없는 블록입니다');return}
   if(!GOVON&&isGovNt(b)){setGovFilter(true,true);toast('관급 블록이 보이도록 「관급 포함」으로 바꿨습니다')}
-  MAPFOCUS={kind:'nt',key:b.key,id:b.id,ll:[b.lat,b.lng]};
+  HMODE=b.key;MAPMODE=b.key;
+  MAPFOCUS={kind:'nt',key:b.key,id:b.id,ll:[b.lat,b.lng]};MAP_AUTOFIT=false;
   openMap(b.key);
-  pushNav({v:'map',mode:b.key,arg:'',layer:'',pk:''});
+  pushNav(homeNavState());
 }
 function myLocHtml(){
   return '<span class="myloc-pin"><span class="ring"></span><span class="myloc-badge">'
@@ -5282,21 +5897,22 @@ function drawMyLoc(){
   return MYLOC_MK;
 }
 function locateMe(){
-  var btn=$('mapLocBtn');
+  var btn=$('locBtn');
   if(!LMAP){toast('지도를 먼저 열어 주세요.');return}
   if(!navigator.geolocation){toast('이 브라우저에서는 위치 기능을 쓸 수 없습니다. 주소창의 자물쇠(https)와 브라우저 설정을 확인해 주세요.');return}
-  btn.classList.add('busy');btn.textContent='📍 위치 찾는 중…';
+  if(btn){btn.classList.add('busy');btn.textContent='📍 위치 찾는 중…'}
   navigator.geolocation.getCurrentPosition(function(pos){
-    btn.classList.remove('busy');btn.textContent='📍 내 위치';
+    if(btn){btn.classList.remove('busy');btn.textContent='📍 내 위치'}
     var lat=pos.coords.latitude,lng=pos.coords.longitude;
     MYLOC_LL=[lat,lng];
     var d=new Date();MYLOC_AT=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' 기준';
     drawMyLoc();
+    MAP_AUTOFIT=false;
     LMAP.setCenter(new naver.maps.LatLng(lat,lng));
     LMAP.setZoom(Math.max(LMAP.getZoom(),15),true);
     toast('현재 위치를 지도에 핀으로 표시했습니다.');
   },function(err){
-    btn.classList.remove('busy');btn.textContent='📍 내 위치';
+    if(btn){btn.classList.remove('busy');btn.textContent='📍 내 위치'}
     var code=err?err.code:0;
     if(code===1)toast('위치 권한이 허용되지 않았습니다. 브라우저 설정에서 위치 권한을 켜 주세요.');
     else if(code===3)toast('위치를 찾지 못했습니다(시간 초과). 잠시 뒤 다시 눌러 주세요.');
@@ -5323,95 +5939,47 @@ function openSiteFromMap(s){
   applyNav(NAV);
 }
 $('regMapBtn').onclick=openRegionMap;
-$('mapBtn').onclick=function(){if(!DATA)return;MAP_REGS={};openMap('sites');pushNav({v:'map',mode:'',arg:'',layer:'',pk:''})};
-$('mapBtnDaejang').onclick=function(){openMap('daejang');pushNav({v:'map',mode:'daejang',arg:'',layer:'',pk:''})};
-$('mapBtnGyeyang').onclick=function(){openMap('gyeyang');pushNav({v:'map',mode:'gyeyang',arg:'',layer:'',pk:''})};
-$('mapBack').onclick=goBack;
-/* 🏠 홈 — 어느 화면(권역현장·부천대장·인천계양 지도, 리스트, 스코어)에서든 한 번에 첫 화면으로.
-   뒤로가기로 원래 화면에 돌아올 수 있게 현재 화면 상태를 history 에 남긴다. */
-$('homeBtn').onclick=function(){
-  if(view==='home'){window.scrollTo(0,0);return}
-  pushNav({v:'home',mode:'',arg:'',layer:'',pk:''});
-  closeOverlays();
-  if(DATA)renderHome();
-  show('home');
-};
-$('mapLocBtn').onclick=locateMe;
-/* 🏷️ 지도 상단 토글 버튼 — 모드에 따라 다른 필터를 바꾼다(V2.06).
-   · 권역현장(sites): 관리제외 제외 ↔ 관리제외 포함 (EXCL_ON). 기본은 제외 = 파란 강조 '관리제외 제외'.
-   · 신도시(부천대장·인천계양): 관급 포함 ↔ 관급 제외 (GOVON). 기본(포함) = 흰 바탕 '관급 포함'.
-   누르는 즉시 현재 지도를 다시 그리고, 핀만 바뀌므로 keepView=true 로 보던 위치·줌을 그대로 유지한다. */
-function syncGovBtn(){
-  var b=$('govToggleBtn');if(!b)return;
-  if(MAPMODE==='sites'){   /* 권역현장 지도 — 관리제외 제외 ↔ 관리제외 포함(V2.06) */
-    b.className='mapgov-btn'+(EXCL_ON?'':' on');
-    b.textContent=EXCL_ON?'관리제외 포함':'관리제외 제외';
-    b.setAttribute('aria-pressed',EXCL_ON?'false':'true');
-    b.title=EXCL_ON?'관리제외 현장까지 모두 표시 (누르면 관리제외 제외)':'관리제외 현장 숨김 (누르면 관리제외 포함)';
-    return;
-  }
-  b.className='mapgov-btn'+(GOVON?'':' on');
-  b.textContent=GOVON?'관급 포함':'관급 제외';
-  b.setAttribute('aria-pressed',GOVON?'false':'true');
-  b.title=GOVON?'관급 현장까지 모두 표시 (누르면 관급 제외)':'관급 현장 핀 숨김 (누르면 관급 포함)';
+/* V2.5 지도 홈 — 2탭(지도|목록) · 4버튼 세그먼트 · 귀퉁이 토글 */
+[].forEach.call(document.querySelectorAll('.tabs .tab'),function(b){b.onclick=function(){setHomeTab(b.getAttribute('data-tab'))}});
+[].forEach.call(document.querySelectorAll('#segTrack .seg'),function(b){b.onclick=function(){setHomeMode(b.getAttribute('data-mode'))}});
+$('locBtn').onclick=locateMe;
+function syncGovBtn(){renderMapControls()}
+function syncCtBtn(){renderMapControls()}
+function refitAfterFilter(){
+  if(!LMAP)return;
+  if(isNtMode(MAPMODE)){drawDistrict(MAPMODE,true);fitMapCurrent({maxZ:16});MAP_AUTOFIT=true}
+  else if(MAPMODE==='personal'){drawMarkers(true);fitMapCurrent({maxZ:13});MAP_AUTOFIT=true}
+  else syncHomeMapChrome();
 }
 function setGovFilter(on,noDraw){
-  GOVON=!!on;
-  syncGovBtn();
+  GOVON=!!on;renderMapControls();
+  if(DATA&&$('listNtBody'))renderListNt();
   if(noDraw||!LMAP)return;
-  if(MAPMODE==='sites')drawMarkers(true);else drawDistrict(MAPMODE,true);
+  if(isNtMode(MAPMODE))refitAfterFilter();
+  else if(MAPMODE==='personal')refitAfterFilter();
 }
 function setExclFilter(on,noDraw){
-  EXCL_ON=!!on;
-  syncGovBtn();
+  EXCL_ON=!!on;renderMapControls();
   if(noDraw||!LMAP)return;
-  if(MAPMODE==='sites')drawMarkers(true);
-}
-/* 🤝 「계약현장 제외 ↔ 계약현장 포함」 — 관리제외 토글과 독립으로 동작(V2.08).
-   신도시 지도(MAPMODE!=='sites')에서는 계약현장 필터가 무의미하므로 버튼을 숨긴다. */
-function syncCtBtn(){
-  var b=$('ctToggleBtn');if(!b)return;
-  b.hidden=MAPMODE!=='sites';
-  if(!CT_ON){
-    b.className='mapgov-btn on';
-    b.textContent='계약현장 제외';
-    b.setAttribute('aria-pressed','true');
-    b.title='계약 현장 숨김 (누르면 계약현장 포함)';
-    return;
-  }
-  b.className='mapgov-btn';
-  b.textContent='계약현장 포함';
-  b.setAttribute('aria-pressed','false');
-  b.title='계약 현장까지 모두 표시 (누르면 계약현장 제외)';
+  if(MAPMODE==='personal')refitAfterFilter();
 }
 function setCtFilter(on,noDraw){
-  CT_ON=!!on;
-  syncCtBtn();
+  CT_ON=!!on;renderMapControls();
   if(noDraw||!LMAP)return;
-  if(MAPMODE==='sites')drawMarkers(true);
+  if(MAPMODE==='personal')refitAfterFilter();
 }
-$('govToggleBtn').onclick=function(){if(MAPMODE==='sites')setExclFilter(!EXCL_ON);else setGovFilter(!GOVON)};
+$('govToggleBtn').onclick=function(){if(isNtMode(MAPMODE))setGovFilter(!GOVON);else setExclFilter(!EXCL_ON)};
+$('ntGovBtn').onclick=function(){setGovFilter(!GOVON)};
 $('ctToggleBtn').onclick=function(){setCtFilter(!CT_ON)};
-syncGovBtn();
-syncCtBtn();
-/* ⭐🔥 관심·착공임박만 보기 — 관급 포함/제외와 겹쳐 쓸 수 있다(예: 관급 제외 + 관심·착공임박만).
-   핀만 바뀌므로 keepView=true 로 보던 위치·줌을 그대로 둔다. */
 function setPrioOnly(on,noDraw){
-  PRIO_ONLY=!!on;
-  var b=$('prioOnlyBtn');
-  if(b){b.className='mapgov-btn mapprio-btn'+(PRIO_ONLY?' on':'');b.setAttribute('aria-pressed',PRIO_ONLY?'true':'false')}
+  PRIO_ONLY=!!on;renderMapControls();
   if(noDraw||!LMAP)return;
-  if(MAPMODE==='sites')drawMarkers(true);
+  if(MAPMODE==='personal')refitAfterFilter();
 }
-$('prioOnlyBtn').onclick=function(){setPrioOnly(!PRIO_ONLY)};
-/* ⓘ 범례 — 기본은 접힘(지도를 가리지 않게), 누를 때만 펼친다 */
-function syncLegend(){
-  var w=$('legWrap'),b=$('legBtn');
-  if(w)w.hidden=!LEGON;
-  if(b){b.className='leg-tgl'+(LEGON?' on':'');b.setAttribute('aria-expanded',LEGON?'true':'false')}
-}
-$('legBtn').onclick=function(){LEGON=!LEGON;syncLegend()};
-syncLegend();
+$('prioChip').onclick=function(){if(this.disabled)return;setPrioOnly(!PRIO_ONLY)};
+/* 범례는 지도틀 아래 얇은 바(renderLegend)로 항상 보인다 */
+function syncLegend(){}
+syncGovBtn();syncCtBtn();
 
 /* ---------- 🥚 이스터 에그: 첫 화면 맨 아래 버전 표시 6연타(1.2초 안) → 버전 창 ---------- */
 function renderVer(){
@@ -5479,12 +6047,15 @@ function tickGrace(){
   });
   refreshPendBadges();
   if(!changed)return;
-  if(view==='home'){renderHome();return}
+  if(view==='home'){
+    renderHome();
+    if(HOME_TAB==='map'&&LMAP&&isSiteMode(MAPMODE))drawMarkers(true);
+    return;
+  }
   if(view==='region'&&cur){
     if(document.querySelector('.editor'))return;   /* 편집 중인 화면은 건드리지 않는다 */
     renderRegion();return;
   }
-  if(view==='map'&&LMAP&&MAPMODE==='sites')drawMarkers();
 }
 /* 카드의 'N분 뒤 제외' 배지·빨간 테두리만 갱신(목록을 다시 그리지 않아 스크롤이 튀지 않는다) */
 function refreshPendBadges(){
@@ -5503,6 +6074,144 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)viewS
 window.addEventListener('pagehide',viewSave);
 window.addEventListener('beforeunload',viewSave);
 window.addEventListener('scroll',viewSaveSoon);
+
+var MKT5Y={"updatedAt":"2026-12-23T09:04:14+09:00","updatedDate":"2026-12-23","basis":{"title":"5년치 권역별 월별 건축허가·착공 면적","source":"국토교통부 건축HUB 건축인허가정보서비스 getApBasisOulnInfo","period":{"from":"2022-01-01","to":"2026-12-23"},"dataThrough":{"permit":"2026-11-30","start":"2026-12-01"},"months":60,"areaUnit":"㎡","defaultBasis":"신축","bases":{"new":{"label":"신축","rule":"archGbCdNm == '신축' (기본 값)"},"allTypes":{"label":"전체 (모든 건축구분)","rule":"archGbCdNm 비어있지 않은 모든 기록: 신축+증축+개축+재축+이전+대수선+용도변경+발코니구조변경+가설건축물축조허가+허가/신고사항변경"}},"fields":{"permitArea":"archPmsDay(건축허가일)가 해당 월인 기록의 totArea(연면적) 합","permitCount":"archPmsDay가 해당 월인 기록의 건수","startArea":"realStcnsDay(실제착공일)가 해당 월인 기록의 totArea 합","startCount":"realStcnsDay가 해당 월인 기록의 건수"},"excluded":"archGbCdNm 빈값(건축물대장 등록성 기록) 제외 — daily_update.py 와 동일. 같은 허가가 PK 두 개로 중복 등록된 영구 제외 PK 2건(app-data/google_sheet.json exclude_pks)도 제외","dedupe":"mgmPmsrgstPk + bun + ji + archPmsDay + archGbCdNm","notes":["각 항목의 기본 키(permitArea 등)는 신축 기준, allTypes에 전체(모든 건축구분) 기준이 함께 들어 있음","건수는 허가·착공 기록 수(건축물동수 아님). 면적은 totArea(연면적, ㎡) 합","전체(allTypes) 면적은 용도변경·대수선이 대부분을 차지하므로 시황 비교에는 신축 기준이 적합","착공면적은 그 달에 실제착공일(realStcnsDay)이 기록된 모든 건의 합 — 허가일이 2022년 이전인 건(287건)을 포함하고, 준공(사용승인) 여부와 무관하게 해당 월 실적만 집계","집계 구간은 2022-01-01~2026-12-23. 건축HUB 등록 지연으로 원자료의 최신 건축허가일은 2026-11-30, 최신 실제착공일은 2026-12-01이라 2026-12 값은 사실상 0(대수선 1건) — 2026년은 1~11월이 실질 집계 구간","건축HUB API의 startDate/endDate는 생성일자(crtnDay) 기준으로 동작하여, 기간 필터 없이 법정동 전체 기록을 받아 archPmsDay/realStcnsDay로 로컬 필터링함"]},"months":["2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"regions":{"total":{"label":"전체 합계","sgg":["11470","11500","11530","11560","41192","41194","41196"],"permitArea":[152168.8,84835.1,93045.8,267415.3,169481.8,171885.4,279672.0,290867.4,177905.5,66380.5,149689.5,177281.1,127140.3,94081.3,260042.7,118811.3,143165.6,51540.2,66146.8,95522.4,17194.1,249367.0,394567.0,341229.8,119967.2,83616.3,187576.4,304835.7,55328.9,40314.1,17568.9,10685.8,65504.9,21000.6,226913.6,32304.5,8468.9,29703.6,40739.7,54757.5,208306.1,43239.7,32200.4,49011.5,29643.2,8143.7,37700.6,25214.1,29085.6,26152.6,562449.0,51773.3,56534.5,10344.0,27496.3,26006.8,33880.6,804970.0,44957.7,0.0],"permitCount":[61,63,74,81,83,71,59,67,46,42,50,44,17,29,22,27,22,21,25,27,20,14,19,17,18,22,21,19,10,7,10,10,15,10,22,13,9,16,19,22,12,11,15,21,25,11,11,13,15,10,22,21,18,9,11,14,18,11,14,0],"startArea":[79393.4,147543.3,200206.8,184637.5,122011.6,109255.6,221972.5,55440.2,137733.2,182037.7,190525.6,67606.6,12596.3,23547.0,46631.7,88599.2,25555.2,39136.6,75276.3,232667.6,105841.9,115775.2,28851.3,124975.4,63606.1,25759.1,96354.3,64347.0,42263.6,83478.1,78317.4,11158.2,11706.0,24303.8,27445.7,47410.1,62053.3,130771.6,774918.5,9218.2,63709.1,24113.3,4124.5,41400.2,233751.0,22211.0,35718.3,44761.4,11825.9,27148.6,85846.6,16211.7,69154.5,86008.0,322858.9,18700.4,289529.5,22689.6,153773.8,0.0],"startCount":[48,47,66,65,77,65,55,45,52,49,44,44,18,23,24,22,24,17,15,20,20,26,11,20,14,15,20,28,18,10,14,7,12,9,10,16,6,18,16,13,19,16,10,10,15,13,11,13,11,16,13,14,16,22,14,11,11,7,18,0],"annual":{"2022":{"permitArea":2080628.2,"permitCount":741,"startArea":1698364.0,"startCount":657},"2023":{"permitArea":1958808.5,"permitCount":260,"startArea":919453.7,"startCount":240},"2024":{"permitArea":1165616.9,"permitCount":177,"startArea":576149.4,"startCount":173},"2025":{"permitArea":567129.0,"permitCount":185,"startArea":1446750.4,"startCount":160},"2026":{"permitArea":1673650.4,"permitCount":163,"startArea":1103747.5,"startCount":153}},"allTypes":{"permitArea":[2474403.2,743232.0,12134746.0,1115635.1,3809843.8,861637.3,3984232.5,929648.3,5299906.9,1242714.3,1616808.9,1676618.6,1270134.1,2332101.4,1953650.1,2261502.6,3823091.2,1482035.4,2226010.5,152252763.6,1883992.1,1413493.8,1690328.5,1654771.0,2466834.2,1271017.2,1061016.0,1706931.7,1149339.7,49604373.9,1169231.4,2315426.7,1065915.8,3014921.4,1910854.9,2196753.2,3560212.4,4098372.5,3962603.3,4188283.3,2427517.6,2523840.4,368986555.0,3741296.0,10556973.5,1926811.8,1229011.2,16616265.0,3400162.3,1618166.6,5133570.5,2389058.4,56668343.6,1646079.4,2986928.4,1412884.3,3846602.7,2374257.5,2447744.2,0.0],"permitCount":[156,142,172,176,215,154,159,146,135,123,149,130,69,95,99,99,118,94,96,94,90,75,106,86,87,84,76,98,80,73,93,79,77,80,106,93,63,91,89,106,64,91,92,98,119,70,86,81,73,54,110,116,95,93,98,87,106,86,114,0],"startArea":[1047097.8,800219.7,484281.9,672850.4,2336496.0,350762.3,719002.7,744115.7,3798911.5,264498.0,828674.4,483229.3,562314.0,891962.6,344968.2,316628.6,1253221.2,242041.8,323559.4,2410961.6,525561.9,333192.9,289581.1,711257.8,941534.4,507193.3,692192.7,254678.0,467292.7,641459.5,578607.9,883704.7,1013830.3,48900884.2,452208.8,689416.7,1555028.1,1282479.2,2055257.4,1842768.7,961058.1,719085.0,2300023.9,174692.8,1859731.4,1394659.9,429701.2,664508.3,1572916.2,201477.9,1028137.2,437270.5,1167201.3,451340.3,1449009.3,1160666.1,1393277.9,1237360.9,722605.0,2538.4],"startCount":[63,61,88,84,103,81,69,68,71,66,63,58,29,44,40,40,40,40,33,47,37,46,30,32,26,27,39,43,42,24,32,24,30,27,28,38,20,34,42,32,38,34,23,27,38,33,27,24,32,23,32,34,38,35,30,35,33,26,48,1],"annual":{"2022":{"permitArea":35889426.9,"permitCount":1857,"startArea":12530139.7,"startCount":875},"2023":{"permitArea":174243874.3,"permitCount":1121,"startArea":8205251.1,"startCount":458},"2024":{"permitArea":68932616.1,"permitCount":1026,"startArea":56023003.2,"startCount":380},"2025":{"permitArea":423817742.0,"permitCount":1050,"startArea":15238994.0,"startCount":372},"2026":{"permitArea":83923797.9,"permitCount":1032,"startArea":10823801.0,"startCount":367}}},"byTypeAnnual":{"용도변경":{"permitArea":{"2022":25919692.6,"2023":164702743.5,"2024":11242219.4,"2025":405074727.7,"2026":68813940.9},"permitCount":{"2022":811,"2023":590,"2024":569,"2025":547,"2026":542},"startArea":{"2022":3092580.9,"2023":190226.9,"2024":97117.6,"2025":129466.5,"2026":9827.2},"startCount":{"2022":10,"2023":6,"2024":6,"2025":4,"2026":4}},"대수선":{"permitArea":{"2022":4726750.6,"2023":4264745.5,"2024":52984778.0,"2025":11020252.5,"2026":6872475.0},"permitCount":{"2022":100,"2023":95,"2024":79,"2025":101,"2026":125},"startArea":{"2022":4490422.2,"2023":4089192.7,"2024":53059934.3,"2025":8918718.7,"2026":6334808.0},"startCount":{"2022":71,"2023":83,"2024":75,"2025":68,"2026":90}},"발코니구조변경":{"permitArea":{"2022":2074368.4,"2023":1729969.0,"2024":1523532.6,"2025":5959359.9,"2026":4866503.0},"permitCount":{"2022":27,"2023":27,"2024":36,"2025":71,"2026":66},"startArea":{"2022":1731960.0,"2023":1412032.3,"2024":896521.2,"2025":3551442.3,"2026":2244193.3},"startCount":{"2022":16,"2023":18,"2024":19,"2025":44,"2026":36}},"증축":{"permitArea":{"2022":1085808.8,"2023":1585047.2,"2024":2013347.1,"2025":1190205.4,"2026":1695368.9},"permitCount":{"2022":171,"2023":143,"2024":152,"2025":135,"2026":133},"startArea":{"2022":1515821.2,"2023":1594147.5,"2024":1391315.6,"2025":1187142.4,"2026":1129226.6},"startCount":{"2022":117,"2023":108,"2024":104,"2025":89,"2026":81}},"신축":{"permitArea":{"2022":2080628.5,"2023":1958808.3,"2024":1165616.8,"2025":567128.7,"2026":1673650.5},"permitCount":{"2022":741,"2023":260,"2024":177,"2025":185,"2026":163},"startArea":{"2022":1698364.4,"2023":919454.0,"2024":576149.0,"2025":1446750.5,"2026":1103747.6},"startCount":{"2022":657,"2023":240,"2024":173,"2025":160,"2026":153}},"가설건축물축조허가":{"permitArea":{"2022":1655.1,"2023":1900.6,"2024":2223.1,"2025":1142.0,"2026":1178.0},"permitCount":{"2022":5,"2023":4,"2024":6,"2025":8,"2026":2},"startArea":{"2022":157.5,"2023":60.1,"2024":1908.1,"2025":0.0,"2026":1170.0},"startCount":{"2022":1,"2023":2,"2024":2,"2025":0,"2026":1}},"재축":{"permitArea":{"2022":0.0,"2023":0.0,"2024":57.2,"2025":4366.8,"2026":681.9},"permitCount":{"2022":0,"2023":0,"2024":1,"2025":1,"2026":1},"startArea":{"2022":0.0,"2023":0.0,"2024":57.2,"2025":4366.8,"2026":681.9},"startCount":{"2022":0,"2023":0,"2024":1,"2025":1,"2026":1}},"개축":{"permitArea":{"2022":523.2,"2023":660.2,"2024":842.1,"2025":558.9,"2026":0.0},"permitCount":{"2022":2,"2023":2,"2024":6,"2025":2,"2026":0},"startArea":{"2022":833.3,"2023":137.8,"2024":0.0,"2025":1107.1,"2026":146.2},"startCount":{"2022":3,"2023":1,"2024":0,"2025":6,"2026":1}},"이전":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0}},"허가/신고사항변경":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0}}}},"bucheon":{"label":"부천","sgg":["41192","41194","41196"],"permitArea":[89560.3,12556.9,29982.3,58965.4,61862.9,19726.6,158714.4,52531.6,39438.0,47513.2,68215.7,21458.5,26095.0,52955.3,5779.1,96285.5,32916.8,29691.0,59079.8,18789.2,6300.4,3272.5,22771.6,3976.2,10977.3,55756.0,175412.9,4182.8,2841.4,198.9,11031.9,6395.0,2080.4,5838.5,6757.1,4726.1,3198.0,5354.3,1434.1,7462.6,31042.7,1487.4,15073.4,8071.3,7297.3,0.0,18135.0,1554.2,4168.4,21593.0,2401.6,40695.9,23512.1,8150.1,4529.9,2643.3,5995.5,110186.3,13021.7,0.0],"permitCount":[25,16,26,33,26,13,28,22,20,13,18,16,9,13,5,19,7,13,16,11,7,6,8,5,9,12,8,7,3,3,6,4,3,3,9,6,3,4,2,4,3,1,7,8,11,0,5,3,3,5,5,7,10,4,4,4,5,3,4,0],"startArea":[49896.3,15874.4,101299.3,72888.4,26831.6,41025.7,32790.4,32156.2,12185.5,33408.8,52483.0,21935.9,2923.5,9288.6,9622.4,82610.5,5311.4,11714.1,7757.7,14328.1,36703.1,11710.7,9244.2,25596.0,2320.0,6767.1,29979.0,36733.6,4246.6,4685.4,73023.4,2691.9,8998.0,5175.4,3093.5,5624.9,984.1,4874.0,0.0,4298.1,3005.9,17834.5,1127.6,17247.2,5716.9,4105.7,5074.3,33262.4,4922.9,9045.5,56928.8,2804.0,45109.7,59373.7,4962.1,11614.9,2844.6,20238.6,10514.4,0.0],"startCount":[17,15,23,21,20,21,14,23,15,14,16,19,6,5,8,10,6,7,5,9,9,9,6,8,3,6,9,11,5,2,7,1,5,3,3,6,1,6,0,4,6,8,2,3,4,6,4,5,6,4,7,6,5,7,4,5,5,3,7,0],"annual":{"2022":{"permitArea":660525.8,"permitCount":256,"startArea":492775.5,"startCount":218},"2023":{"permitArea":357912.4,"permitCount":119,"startArea":226810.3,"startCount":88},"2024":{"permitArea":286198.3,"permitCount":73,"startArea":183338.8,"startCount":61},"2025":{"permitArea":100110.3,"permitCount":51,"startArea":97530.7,"startCount":49},"2026":{"permitArea":236897.8,"permitCount":54,"startArea":228359.2,"startCount":59}},"allTypes":{"permitArea":[277686.0,227162.1,235934.0,175533.1,828575.4,281117.1,620553.7,206311.4,3435831.5,200796.0,242989.8,219229.9,393358.7,643298.3,498768.7,1166316.8,1847186.0,1178888.5,559697.7,146193356.7,1071230.8,202981.0,348773.7,604451.5,114745.4,587613.0,331597.6,155537.7,124982.1,103990.2,373495.5,204153.5,130934.6,153686.4,216200.0,141136.6,368946.3,121534.6,42535.5,177964.7,252558.1,79231.8,495386.2,138802.8,355406.3,88172.8,324583.0,43903.5,65310.9,305028.1,134678.0,182206.1,253657.3,185862.8,155177.6,246765.8,79557.3,387696.6,146467.5,0.0],"permitCount":[45,43,48,65,52,37,64,44,45,40,48,44,21,31,27,44,52,40,39,34,31,24,35,21,19,30,21,26,19,21,27,23,13,12,27,21,17,19,15,18,10,16,29,26,26,13,24,20,15,20,23,25,29,26,20,22,17,22,19,0],"startArea":[56180.7,25274.5,264895.8,87501.6,405351.5,136146.4,33426.7,58721.7,2968147.0,89361.5,361351.3,36423.8,5250.3,49741.6,13680.6,124696.5,107324.7,192510.8,71003.3,148317.0,199281.2,38643.7,139793.9,86313.2,154428.6,8646.1,92663.6,41321.0,60886.4,5878.7,99111.6,100246.4,416200.0,22978.9,90815.9,200169.9,63682.5,7671.2,309762.6,6601.3,15866.9,23133.3,1127.6,43764.2,51403.4,220139.4,120658.8,40061.9,82831.3,20398.5,103254.3,13451.9,77321.6,80758.9,7980.6,104760.9,121940.7,38941.2,98674.9,0.0],"startCount":[18,18,32,29,28,27,16,31,20,22,24,22,8,12,12,16,12,16,14,18,14,18,14,13,7,10,12,15,12,6,12,5,13,7,9,16,3,8,7,8,10,13,2,11,9,14,11,10,10,8,11,10,10,11,7,12,13,6,14,0],"annual":{"2022":{"permitArea":6951720.0,"permitCount":575,"startArea":4522782.5,"startCount":287},"2023":{"permitArea":154708308.4,"permitCount":399,"startArea":1176556.8,"startCount":167},"2024":{"permitArea":2638072.6,"permitCount":259,"startArea":1293347.1,"startCount":124},"2025":{"permitArea":2489025.6,"permitCount":233,"startArea":903873.1,"startCount":106},"2026":{"permitArea":2142408.0,"permitCount":238,"startArea":750314.8,"startCount":112}}},"byTypeAnnual":{"용도변경":{"permitArea":{"2022":5268629.2,"2023":153390500.6,"2024":1197349.2,"2025":1362232.2,"2026":1348652.6},"permitCount":{"2022":237,"2023":193,"2024":115,"2025":117,"2026":127},"startArea":{"2022":3038311.4,"2023":109172.5,"2024":4144.8,"2025":115932.7,"2026":6228.3},"startCount":{"2022":3,"2023":2,"2024":2,"2025":3,"2026":2}},"대수선":{"permitArea":{"2022":652986.1,"2023":554222.8,"2024":601302.5,"2025":869876.1,"2026":405313.1},"permitCount":{"2022":17,"2023":24,"2024":21,"2025":22,"2026":19},"startArea":{"2022":633882.3,"2023":411139.1,"2024":751077.7,"2025":515671.2,"2026":339268.2},"startCount":{"2022":12,"2023":23,"2024":21,"2025":18,"2026":17}},"신축":{"permitArea":{"2022":660525.8,"2023":357912.4,"2024":286198.3,"2025":100110.3,"2026":236897.8},"permitCount":{"2022":256,"2023":119,"2024":73,"2025":51,"2026":54},"startArea":{"2022":492775.5,"2023":226810.3,"2024":183338.8,"2025":97530.7,"2026":228359.2},"startCount":{"2022":218,"2023":88,"2024":61,"2025":49,"2026":59}},"증축":{"permitArea":{"2022":367382.1,"2023":366825.0,"2024":551808.7,"2025":132879.7,"2026":150862.6},"permitCount":{"2022":61,"2023":59,"2024":47,"2025":39,"2026":37},"startArea":{"2022":357290.0,"2023":392939.9,"2024":354011.9,"2025":160359.3,"2026":175777.3},"startCount":{"2022":52,"2023":52,"2024":38,"2025":34,"2026":33}},"발코니구조변경":{"permitArea":{"2022":286.1,"2023":36494.8,"2024":1288.0,"2025":19560.3,"2026":0.0},"permitCount":{"2022":1,"2023":2,"2024":2,"2025":3,"2026":0},"startArea":{"2022":0.0,"2023":36494.8,"2024":648.1,"2025":10012.3,"2026":0.0},"startCount":{"2022":0,"2023":2,"2024":1,"2025":1,"2026":0}},"재축":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":4366.8,"2026":681.9},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":1,"2026":1},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":4366.8,"2026":681.9},"startCount":{"2022":0,"2023":0,"2024":0,"2025":1,"2026":1}},"가설건축물축조허가":{"permitArea":{"2022":1387.3,"2023":1830.6,"2024":126.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":1,"2023":1,"2024":1,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":126.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":1,"2025":0,"2026":0}},"개축":{"permitArea":{"2022":523.2,"2023":522.4,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":2,"2023":1,"2024":0,"2025":0,"2026":0},"startArea":{"2022":523.2,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":2,"2023":0,"2024":0,"2025":0,"2026":0}},"이전":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0}},"허가/신고사항변경":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0}}}},"gangseo_yangcheon":{"label":"강서·양천","sgg":["11500","11470"],"permitArea":[40427.4,28646.8,16926.1,40459.1,32845.3,78694.5,48423.9,195906.7,101925.4,8326.5,20326.1,4256.8,30540.9,3284.4,66225.7,18298.4,2579.3,6400.4,3163.6,3019.7,5864.1,245196.7,369254.7,296830.1,10950.4,25148.9,8658.3,292533.2,7346.9,35585.1,5686.5,1139.2,6894.6,3489.8,200508.3,407.9,705.4,5375.3,8805.6,31489.6,2564.8,4888.0,13722.8,10796.1,12862.6,2506.1,226.8,16535.6,22139.1,183.0,8784.8,8371.3,1044.4,1534.0,22363.1,9487.0,14839.5,571104.8,8240.0,0.0],"permitCount":[23,25,25,23,30,36,14,24,6,13,19,6,5,7,6,6,3,3,4,6,6,6,9,6,5,6,6,9,2,2,2,1,5,4,7,3,2,6,6,12,5,4,3,5,9,4,2,5,8,1,5,8,2,4,5,7,9,2,6,0],"startArea":[15462.5,40800.3,58068.5,28352.3,36879.5,28938.9,26199.0,9850.7,24848.0,13717.0,124549.2,18579.3,1284.4,1226.2,11635.0,2769.1,12294.8,5944.7,63392.7,85697.3,1531.2,29964.9,11570.4,12936.0,58233.4,12587.0,4417.2,13159.0,26892.5,6682.9,1704.5,4216.5,1409.7,17752.9,5114.6,22421.4,2969.1,9439.1,767632.5,1944.6,13165.2,2615.1,1095.5,5370.1,194429.5,11657.2,2462.7,1655.6,1767.9,9439.2,2391.6,5725.7,21562.3,10816.1,238858.4,808.2,242.0,1256.2,13018.0,0.0],"startCount":[16,14,24,25,25,27,22,13,20,19,15,11,3,4,7,6,9,6,5,6,4,9,1,3,7,5,7,9,5,4,3,3,4,3,3,5,3,4,13,5,5,3,4,4,6,4,3,4,2,6,2,2,7,9,6,2,1,3,6,0],"annual":{"2022":{"permitArea":617164.6,"permitCount":244,"startArea":426245.2,"startCount":231},"2023":{"permitArea":1050658.0,"permitCount":67,"startArea":240246.7,"startCount":63},"2024":{"permitArea":598349.1,"permitCount":52,"startArea":174591.6,"startCount":58},"2025":{"permitArea":110478.7,"permitCount":63,"startArea":1014436.2,"startCount":58},"2026":{"permitArea":668091.0,"permitCount":57,"startArea":305885.6,"startCount":46}},"allTypes":{"permitArea":[282880.5,169440.6,10308755.9,224157.6,456970.1,248205.9,1952509.4,509903.2,768361.1,144192.5,297919.2,646639.4,535695.0,78154.6,483867.6,660231.9,414581.0,111417.6,1208535.3,261359.4,314912.0,894997.6,930935.7,589193.7,1070943.0,167403.1,113160.5,823950.3,148239.6,48286830.4,174880.9,798242.1,706960.8,1230833.1,1279919.3,1135715.8,1985029.3,2627082.1,2992819.4,3226281.8,1594315.3,967674.5,367432344.3,1756373.5,9122185.6,1719966.7,337330.8,1103445.4,2658414.3,650627.0,802216.6,615662.0,1789292.4,865488.1,1470097.6,567782.9,1623165.1,1050073.3,1126972.4,0.0],"permitCount":[53,52,49,52,78,64,50,50,33,38,54,34,21,26,35,29,27,21,30,27,29,24,35,35,34,25,27,34,22,28,29,22,39,35,48,34,22,38,36,46,28,39,32,34,42,27,24,24,37,17,37,44,26,29,40,28,45,20,59,0],"startArea":[48820.2,510602.9,131168.5,160325.2,209675.9,126572.2,234645.5,255794.8,459355.4,34064.6,220616.7,33932.6,420281.9,268423.6,79350.0,157504.0,13944.7,10151.6,115031.7,981219.0,251746.3,214763.1,43829.1,454728.7,152292.1,17239.9,464649.2,104937.8,214850.4,26143.3,2180.6,588604.3,575205.9,47570361.3,172286.6,452750.3,669745.5,963798.2,1710553.9,1367293.0,615898.7,681892.8,1996419.5,10659.6,1399578.7,506795.5,204409.7,436104.9,784640.7,172415.5,286629.4,9849.5,511038.5,220512.2,848177.1,121526.3,149128.0,605992.7,130769.9,0.0],"startCount":[21,22,30,32,34,31,28,21,28,22,21,15,6,13,14,14,11,11,7,16,11,15,5,8,12,6,17,15,12,10,4,8,11,11,11,14,9,13,27,15,13,13,12,7,16,11,8,6,10,9,10,9,15,14,14,10,5,9,15,0],"annual":{"2022":{"permitArea":16009935.4,"permitCount":607,"startArea":2425574.5,"startCount":305},"2023":{"permitArea":6483881.4,"permitCount":339,"startArea":3010973.7,"startCount":131},"2024":{"permitArea":55937078.9,"permitCount":377,"startArea":50341501.7,"startCount":131},"2025":{"permitArea":394864848.7,"permitCount":392,"startArea":10563150.0,"startCount":150},"2026":{"permitArea":13219791.7,"permitCount":382,"startArea":3840679.8,"startCount":120}}},"byTypeAnnual":{"용도변경":{"permitArea":{"2022":13456808.8,"2023":2651138.4,"2024":4273895.0,"2025":383917922.1,"2026":6843219.4},"permitCount":{"2022":250,"2023":183,"2024":214,"2025":204,"2026":187},"startArea":{"2022":54269.5,"2023":80422.2,"2024":2490.8,"2025":0.0,"2026":2503.6},"startCount":{"2022":7,"2023":3,"2024":1,"2025":0,"2026":1}},"대수선":{"permitArea":{"2022":1047899.2,"2023":1341045.3,"2024":49704948.1,"2025":8067369.7,"2026":3039103.9},"permitCount":{"2022":36,"2023":34,"2024":26,"2025":45,"2026":54},"startArea":{"2022":1127679.9,"2023":1414275.3,"2024":49485645.2,"2025":7370925.4,"2026":2162863.1},"startCount":{"2022":26,"2023":30,"2024":22,"2025":34,"2026":25}},"발코니구조변경":{"permitArea":{"2022":580944.0,"2023":584534.8,"2024":1132142.1,"2025":2240734.0,"2026":1706628.6},"permitCount":{"2022":14,"2023":15,"2024":24,"2025":37,"2026":37},"startArea":{"2022":444591.2,"2023":471438.8,"2024":600544.7,"2025":1631204.9,"2026":835632.6},"startCount":{"2022":6,"2023":8,"2024":12,"2025":26,"2026":21}},"신축":{"permitArea":{"2022":617164.6,"2023":1050658.0,"2024":598349.1,"2025":110478.7,"2026":668091.0},"permitCount":{"2022":244,"2023":67,"2024":52,"2025":63,"2026":57},"startArea":{"2022":426245.2,"2023":240246.7,"2024":174591.6,"2025":1014436.2,"2026":305885.6},"startCount":{"2022":231,"2023":63,"2024":58,"2025":58,"2026":46}},"증축":{"permitArea":{"2022":307008.4,"2023":856367.3,"2024":225063.0,"2025":527785.1,"2026":961579.0},"permitCount":{"2022":60,"2023":39,"2024":53,"2025":41,"2026":46},"startArea":{"2022":372788.5,"2023":804453.1,"2024":76390.0,"2025":545476.3,"2026":532478.4},"startCount":{"2022":35,"2023":26,"2024":36,"2025":26,"2026":25}},"가설건축물축조허가":{"permitArea":{"2022":110.3,"2023":0.0,"2024":1782.1,"2025":0.0,"2026":1170.0},"permitCount":{"2022":3,"2023":0,"2024":1,"2025":0,"2026":1},"startArea":{"2022":0.0,"2023":0.0,"2024":1782.1,"2025":0.0,"2026":1170.0},"startCount":{"2022":0,"2023":0,"2024":1,"2025":0,"2026":1}},"개축":{"permitArea":{"2022":0.0,"2023":137.8,"2024":842.1,"2025":558.9,"2026":0.0},"permitCount":{"2022":0,"2023":1,"2024":6,"2025":2,"2026":0},"startArea":{"2022":0.0,"2023":137.8,"2024":0.0,"2025":1107.1,"2026":146.2},"startCount":{"2022":0,"2023":1,"2024":0,"2025":6,"2026":1}},"재축":{"permitArea":{"2022":0.0,"2023":0.0,"2024":57.2,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":1,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":57.2,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":1,"2025":0,"2026":0}},"허가/신고사항변경":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0}},"이전":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0}}}},"guro":{"label":"구로","sgg":["11530"],"permitArea":[11007.9,26231.0,3090.4,142114.5,38194.4,20144.8,58126.1,1900.0,4896.3,4031.7,24650.2,90641.9,512.4,1152.9,121985.6,659.5,84093.6,5906.3,0.0,52177.4,3139.4,0.0,0.0,5482.1,38634.6,2072.1,2025.0,0.0,650.4,0.0,0.0,433.4,2046.5,2575.4,15385.1,667.1,2993.5,0.0,26938.3,9005.4,4965.4,1720.7,1622.4,28621.0,9325.5,929.9,10802.3,854.3,0.0,569.0,30852.5,504.2,30533.9,0.0,0.0,7437.2,12711.2,30935.5,15125.5,0.0],"permitCount":[6,8,4,12,11,10,9,5,9,9,4,13,1,2,2,1,6,2,0,4,3,0,0,5,1,2,3,0,1,0,0,1,1,1,1,2,1,0,8,2,1,3,1,4,4,2,2,2,0,1,1,1,3,0,0,2,3,3,1,0],"startArea":[12324.3,20508.2,17442.6,5043.4,10862.4,3969.8,157591.5,355.7,11181.0,6831.5,1343.5,4466.9,118.1,4707.8,19570.5,1296.5,2460.5,17449.4,2864.7,121841.8,34597.7,71788.7,1377.7,79430.7,0.0,1704.4,61958.1,8395.6,9104.6,1575.1,623.9,681.9,0.0,0.0,0.0,0.0,0.0,47202.8,3382.4,2315.5,10418.8,466.9,0.0,0.0,8214.7,530.2,496.6,929.9,0.0,5264.4,23581.4,6427.9,0.0,8298.0,77181.0,3729.4,0.0,0.0,0.0,0.0],"startCount":[12,7,11,2,11,5,13,1,7,6,4,7,1,7,4,3,3,1,2,2,4,3,1,2,0,1,4,2,4,2,1,2,0,0,0,0,0,2,1,3,3,2,0,0,3,1,1,2,0,2,1,2,0,3,2,1,0,0,0,0],"annual":{"2022":{"permitArea":425029.2,"permitCount":100,"startArea":251920.8,"startCount":86},"2023":{"permitArea":275109.2,"permitCount":26,"startArea":357504.1,"startCount":33},"2024":{"permitArea":64489.6,"permitCount":13,"startArea":84043.6,"startCount":16},"2025":{"permitArea":97778.7,"permitCount":30,"startArea":73957.8,"startCount":18},"2026":{"permitArea":128669.0,"permitCount":15,"startArea":124482.1,"startCount":11}},"allTypes":{"permitArea":[956968.3,185496.7,230435.0,289078.6,178504.3,115298.6,599059.6,20879.5,722721.6,511569.8,690472.5,256309.5,138396.6,642529.8,489472.7,320945.4,201211.3,126377.7,32682.9,408487.2,50105.7,212469.7,137936.1,287358.9,170250.3,169267.2,35414.1,261117.4,227301.3,96649.0,164077.3,312415.2,65026.5,108868.6,21463.8,318569.6,207525.0,656041.0,99815.9,193789.1,181246.0,847881.6,62601.4,483544.4,119741.9,29723.9,100204.6,519431.4,193378.0,15121.7,72133.7,106751.5,54152907.5,376936.6,346933.4,398168.7,187516.3,58740.8,80001.7,0.0],"permitCount":[17,16,20,18,33,20,21,14,23,26,19,24,12,12,16,11,14,13,7,9,9,13,11,10,8,10,10,12,8,5,12,10,7,9,6,15,6,9,13,20,5,14,6,10,18,9,9,9,5,3,12,9,11,13,18,11,16,13,12,0],"startArea":[14091.8,193484.4,23157.5,5314.0,11050.9,23824.4,195370.0,356925.8,112545.0,10246.3,10555.5,9241.6,124166.6,4707.8,20417.4,1296.5,6788.7,24004.4,86275.4,123709.6,39709.8,73982.4,52134.7,163054.2,0.0,141935.2,62346.6,97927.7,15865.1,1729.5,136934.8,91610.6,21068.5,0.0,0.0,910.7,99509.9,47339.7,7095.4,14142.0,110755.2,466.9,4272.1,44166.6,8881.1,31988.9,496.6,7536.0,183455.1,5264.4,23581.4,11580.3,0.0,9204.3,428407.7,154067.1,123363.2,305934.2,10213.8,0.0],"startCount":[14,8,13,3,12,9,17,5,10,9,6,10,6,7,6,3,4,6,5,4,7,5,4,3,0,5,5,3,7,3,5,7,2,0,0,1,1,3,3,5,5,2,1,1,4,4,1,4,3,2,1,4,0,4,5,2,3,1,4,0],"annual":{"2022":{"permitArea":4756794.0,"permitCount":251,"startArea":965807.2,"startCount":116},"2023":{"permitArea":3047974.0,"permitCount":137,"startArea":720247.5,"startCount":60},"2024":{"permitArea":1950420.3,"permitCount":112,"startArea":570328.7,"startCount":38},"2025":{"permitArea":3501546.2,"permitCount":128,"startArea":376650.4,"startCount":34},"2026":{"permitArea":55988589.9,"permitCount":123,"startArea":1255071.5,"startCount":29}}},"byTypeAnnual":{"용도변경":{"permitArea":{"2022":3215631.2,"2023":2433963.0,"2024":1441060.6,"2025":2603430.5,"2026":55214079.6},"permitCount":{"2022":101,"2023":75,"2024":68,"2025":63,"2026":76},"startArea":{"2022":0.0,"2023":0.0,"2024":89532.1,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":1,"2025":0,"2026":0}},"대수선":{"permitArea":{"2022":949361.2,"2023":223382.1,"2024":47090.7,"2025":587493.4,"2026":541456.0},"permitCount":{"2022":24,"2023":14,"2024":7,"2025":10,"2026":13},"startArea":{"2022":655308.5,"2023":115276.6,"2024":266884.8,"2025":105056.2,"2026":976921.4},"startCount":{"2022":16,"2023":9,"2024":10,"2025":4,"2026":11}},"신축":{"permitArea":{"2022":425029.2,"2023":275109.2,"2024":64489.6,"2025":97778.7,"2026":128669.0},"permitCount":{"2022":100,"2023":26,"2024":13,"2025":30,"2026":15},"startArea":{"2022":251920.8,"2023":357504.1,"2024":84043.6,"2025":73957.8,"2026":124482.1},"startCount":{"2022":86,"2023":33,"2024":16,"2025":18,"2026":11}},"증축":{"permitArea":{"2022":119961.9,"2023":23692.8,"2024":285928.8,"2025":57284.3,"2026":91535.6},"permitCount":{"2022":24,"2023":16,"2024":20,"2025":21,"2026":18},"startArea":{"2022":11457.4,"2023":156587.1,"2024":18314.8,"2025":153470.1,"2026":153668.1},"startCount":{"2022":11,"2023":14,"2024":8,"2025":11,"2026":7}},"발코니구조변경":{"permitArea":{"2022":46652.7,"2023":91756.6,"2024":111850.5,"2025":155559.5,"2026":12849.7},"permitCount":{"2022":1,"2023":3,"2024":4,"2025":4,"2026":1},"startArea":{"2022":46652.7,"2023":90819.3,"2024":111553.1,"2025":44166.6,"2026":0.0},"startCount":{"2022":1,"2023":2,"2024":3,"2025":1,"2026":0}},"가설건축물축조허가":{"permitArea":{"2022":157.5,"2023":70.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":1,"2023":3,"2024":0,"2025":0,"2026":0},"startArea":{"2022":157.5,"2023":60.1,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":1,"2023":2,"2024":0,"2025":0,"2026":0}},"허가/신고사항변경":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0}},"개축":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0},"startArea":{"2022":310.1,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":1,"2023":0,"2024":0,"2025":0,"2026":0}},"재축":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0}}}},"yeongdeungpo":{"label":"영등포","sgg":["11560"],"permitArea":[11173.2,17400.4,43047.0,25876.3,36579.2,53319.5,14407.6,40529.1,31645.8,6509.1,36497.5,60923.9,69992.0,36688.7,66052.3,3567.9,23575.9,9542.5,3903.4,21536.1,1890.2,897.8,2540.7,34941.4,59404.9,639.3,1480.2,8119.7,44490.2,4530.1,850.5,2718.2,54483.4,9096.9,4263.1,26503.4,1572.0,18974.0,3561.7,6799.9,169733.2,35143.6,1781.8,1523.1,157.8,4707.7,8536.5,6270.0,2778.1,3807.6,520410.1,2201.9,1444.1,659.9,603.3,6439.3,334.4,92743.4,8570.5,0.0],"permitCount":[7,14,19,13,16,12,8,16,11,7,9,9,2,7,9,1,6,3,5,6,4,2,2,1,3,2,4,3,4,2,2,4,6,2,5,2,3,6,3,4,3,3,4,4,1,5,2,3,4,3,11,5,3,1,2,1,1,3,3,0],"startArea":[1710.3,70360.4,23396.4,78353.4,47438.1,35321.2,5391.6,13077.6,89518.7,128080.4,12149.9,22624.5,8270.3,8324.4,5803.8,1923.1,5488.5,4028.4,1261.2,10800.4,33009.9,2310.9,6659.0,7012.7,3052.7,4700.6,0.0,6058.8,2019.9,70534.7,2965.6,3567.9,1298.3,1375.5,19237.6,19363.8,58100.1,69255.7,3903.6,660.0,37119.2,3196.8,1901.4,18782.9,25389.9,5917.9,27684.7,8913.5,5135.1,3399.5,2944.8,1254.1,2482.5,7520.2,1857.4,2547.9,286442.9,1194.8,130241.4,0.0],"startCount":[3,11,8,17,21,12,6,8,10,10,9,7,8,7,5,3,6,3,3,3,3,5,3,7,4,3,0,6,4,2,3,1,3,3,4,5,2,6,2,1,5,3,4,3,2,2,3,2,3,4,3,4,4,3,2,3,5,1,5,0],"annual":{"2022":{"permitArea":377908.6,"permitCount":141,"startArea":527422.5,"startCount":122},"2023":{"permitArea":275128.9,"permitCount":48,"startArea":94892.6,"startCount":56},"2024":{"permitArea":216579.9,"permitCount":39,"startArea":134175.4,"startCount":38},"2025":{"permitArea":258761.3,"permitCount":41,"startArea":260825.7,"startCount":35},"2026":{"permitArea":639992.6,"permitCount":37,"startArea":445020.6,"startCount":37}},"allTypes":{"permitArea":[956868.4,161132.6,1359621.1,426865.8,2345794.0,217015.7,812109.8,192554.2,372992.7,386156.0,385427.4,554439.8,202683.8,968118.7,481541.1,114008.5,1360112.9,65351.6,425094.6,5389560.3,447743.6,103045.5,272683.0,173766.9,1110895.5,346733.9,580843.8,466326.3,648816.7,1116904.3,456777.7,1000615.9,162993.9,1521533.3,393271.8,601331.2,998711.8,693714.8,827432.5,590247.7,399398.2,629052.5,996223.1,1362575.3,959639.7,88948.4,466892.8,14949484.7,483059.1,647389.8,4124542.2,1484438.8,472486.4,217791.9,1014719.8,200166.9,1956364.0,877746.8,1094302.6,0.0],"permitCount":[41,31,55,41,52,33,24,38,34,19,28,28,15,26,21,15,25,20,20,24,21,14,25,20,26,19,18,26,31,19,25,24,18,24,25,23,18,25,25,22,21,22,25,28,33,21,29,28,16,14,38,38,29,25,20,26,28,31,24,0],"startArea":[928005.1,70857.9,65060.1,419709.6,1710417.7,64219.3,255560.5,72673.4,258864.1,130825.6,236150.9,403631.3,12615.2,569089.6,231520.2,33131.6,1125163.1,15375.0,51249.0,1157716.0,34824.6,5803.7,53823.4,7161.7,634813.7,339372.1,72533.3,10491.5,175690.8,607708.0,340380.9,103243.4,1355.9,1307544.0,189106.3,35585.8,722090.2,263670.1,27845.5,454732.4,218537.3,13592.0,298204.7,76102.4,399868.2,635736.1,104136.1,180805.5,521989.1,3399.5,614672.1,402388.8,578841.2,140864.9,164443.9,780311.8,998846.0,286492.8,482946.4,2538.4],"startCount":[10,13,13,20,29,14,8,11,13,13,12,11,9,12,8,7,13,7,7,9,5,8,7,8,7,6,5,10,11,5,11,4,4,9,8,7,7,10,5,4,10,6,8,8,9,4,7,4,9,4,10,11,13,6,4,11,12,10,15,1],"annual":{"2022":{"permitArea":8170977.5,"permitCount":424,"startArea":4615975.5,"startCount":167},"2023":{"permitArea":10003710.5,"permitCount":246,"startArea":3297473.1,"startCount":100},"2024":{"permitArea":8407044.3,"permitCount":278,"startArea":3817825.7,"startCount":87},"2025":{"permitArea":22962321.5,"permitCount":297,"startArea":3395320.5,"startCount":82},"2026":{"permitArea":12573008.3,"permitCount":289,"startArea":4977734.9,"startCount":106}}},"byTypeAnnual":{"용도변경":{"permitArea":{"2022":3978623.3,"2023":6227141.7,"2024":4329914.4,"2025":17191142.8,"2026":5407989.6},"permitCount":{"2022":223,"2023":139,"2024":172,"2025":163,"2026":152},"startArea":{"2022":0.0,"2023":632.1,"2024":949.9,"2025":13533.8,"2026":1095.3},"startCount":{"2022":0,"2023":1,"2024":2,"2025":1,"2026":1}},"대수선":{"permitArea":{"2022":2076504.1,"2023":2146095.1,"2024":2631436.7,"2025":1495513.4,"2026":2886602.3},"permitCount":{"2022":23,"2023":23,"2024":25,"2025":24,"2026":39},"startArea":{"2022":2073551.9,"2023":2148501.8,"2024":2556326.3,"2025":927066.0,"2026":2855755.3},"startCount":{"2022":17,"2023":21,"2024":22,"2025":12,"2026":37}},"발코니구조변경":{"permitArea":{"2022":1446485.7,"2023":1017182.7,"2024":278251.7,"2025":3543505.9,"2026":3147024.4},"permitCount":{"2022":11,"2023":7,"2024":6,"2025":27,"2026":28},"startArea":{"2022":1240715.9,"2023":813279.2,"2024":183775.2,"2025":1866058.5,"2026":1408560.7},"startCount":{"2022":9,"2023":6,"2024":3,"2025":16,"2026":15}},"증축":{"permitArea":{"2022":291455.8,"2023":338162.0,"2024":950546.7,"2025":472256.2,"2026":491391.5},"permitCount":{"2022":26,"2023":29,"2024":32,"2025":34,"2026":32},"startArea":{"2022":774285.0,"2023":240167.4,"2024":942598.9,"2025":327836.6,"2026":267302.6},"startCount":{"2022":19,"2023":16,"2024":22,"2025":18,"2026":16}},"신축":{"permitArea":{"2022":377908.6,"2023":275128.9,"2024":216579.9,"2025":258761.3,"2026":639992.6},"permitCount":{"2022":141,"2023":48,"2024":39,"2025":41,"2026":37},"startArea":{"2022":527422.5,"2023":94892.6,"2024":134175.4,"2025":260825.7,"2026":445020.6},"startCount":{"2022":122,"2023":56,"2024":38,"2025":35,"2026":37}},"가설건축물축조허가":{"permitArea":{"2022":0.0,"2023":0.0,"2024":315.0,"2025":1142.0,"2026":8.0},"permitCount":{"2022":0,"2023":0,"2024":4,"2025":8,"2026":1},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0}},"허가/신고사항변경":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0}},"개축":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0}},"재축":{"permitArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"permitCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0},"startArea":{"2022":0.0,"2023":0.0,"2024":0.0,"2025":0.0,"2026":0.0},"startCount":{"2022":0,"2023":0,"2024":0,"2025":0,"2026":0}}}}}};
+
+/* ---------- 📈 시황 모달 (V2.5) — 5년치 권역별 월별 건축허가·착공면적 ----------
+   데이터: work/market_5y/region_market_5y.json (국토교통부 건축HUB, 신축 기준, 2022.01~2026.12 60개월).
+   외부 라이브러리 없이 순수 SVG 로 그린다. */
+var MKT_KEY='total';
+var MKT_KEYS=[['total','전체 합계'],['bucheon','부천'],['gangseo_yangcheon','강서·양천'],['guro','구로'],['yeongdeungpo','영등포']];
+function mktFmt(v,d){return Number(v||0).toLocaleString('ko-KR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function mktEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function mktNiceMax(v){
+  if(!(v>0))return 1;
+  var pow=Math.pow(10,String(Math.floor(v)).length-1);
+  var n=Math.ceil(v/pow);
+  if(n>8)n=Math.ceil(v/(pow*2))*2;
+  return n*pow;
+}
+function mktChartMonthly(R){
+  var W=360,H=170,padL=30,padR=6,padT=10,padB=20;
+  var plotW=W-padL-padR,plotH=H-padT-padB;
+  var P=R.permitArea||[],S=R.startArea||[],n=P.length;
+  var mx=0;for(var i=0;i<n;i++){if(P[i]>mx)mx=P[i];if(S[i]>mx)mx=S[i]}
+  var yMax=mktNiceMax(mx)||1;
+  var out='<svg class="mkt-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="월별 건축허가면적과 착공면적">';
+  /* 격자 */
+  for(var g=0;g<=3;g++){
+    var yv=yMax*(3-g)/3, yy=padT+plotH*g/3;
+    out+='<line x1="'+padL+'" y1="'+yy.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+yy.toFixed(1)+'" stroke="#e2e8f0" stroke-width="1"/>';
+    var lab=(yv>=10000)?(Math.round(yv/10000)+'만'):Math.round(yv).toString();
+    out+='<text x="'+(padL-3)+'" y="'+(yy+2.6).toFixed(1)+'" font-size="7.5" text-anchor="end" fill="#64748b">'+lab+'</text>';
+  }
+  var step=plotW/n,bw=Math.max(1.6,step*0.62);
+  /* 허가면적 막대 */
+  for(var j=0;j<n;j++){
+    var cx=padL+(j+0.5)*step;
+    var hh=(P[j]||0)/yMax*plotH;
+    if(hh>0)out+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+(padT+plotH-hh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" fill="#1e3a5f" rx="0.4"><title>'+MKT5Y.months[j]+' 허가 '+mktFmt(P[j],0)+'㎡ · 착공 '+mktFmt(S[j],0)+'㎡</title></rect>';
+  }
+  /* 착공면적 선 */
+  var d='';
+  for(var k=0;k<n;k++){
+    var xk=padL+(k+0.5)*step;
+    var yk=padT+plotH-((S[k]||0)/yMax*plotH);
+    d+=(k?' L':'M')+xk.toFixed(1)+' '+yk.toFixed(1);
+  }
+  out+='<path d="'+d+'" fill="none" stroke="#df5518" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>';
+  for(var k2=0;k2<n;k2++){
+    var xk2=padL+(k2+0.5)*step;
+    var yk2=padT+plotH-((S[k2]||0)/yMax*plotH);
+    if(S[k2]>0)out+='<circle cx="'+xk2.toFixed(1)+'" cy="'+yk2.toFixed(1)+'" r="1.15" fill="#df5518"/>';
+  }
+  /* 연도 눈금 */
+  for(var m=0;m<n;m+=12){
+    var xm=padL+(m+0.5)*step;
+    out+='<text x="'+xm.toFixed(1)+'" y="'+(H-7)+'" font-size="7.5" fill="#64748b" text-anchor="start">'+MKT5Y.months[m].slice(0,4)+'</text>';
+  }
+  /* 2026.12 미등록 표시 */
+  var xl=padL+plotW-step;
+  out+='<rect x="'+xl.toFixed(1)+'" y="'+padT+'" width="'+step.toFixed(1)+'" height="'+plotH+'" fill="rgba(148,163,184,.18)"/>';
+  out+='<text x="'+(W-padR)+'" y="'+(padT+8)+'" font-size="7" fill="#64748b" text-anchor="end">※ 2026.12 미등록</text>';
+  out+='</svg>';
+  return out;
+}
+function mktChartYearly(R){
+  var A=R.annual||{},yrs=['2022','2023','2024','2025','2026'];
+  var W=360,H=92,padL=30,padR=6,padT=8,padB=16;
+  var plotW=W-padL-padR,plotH=H-padT-padB;
+  var mx=0;yrs.forEach(function(y){if(A[y]){mx=Math.max(mx,A[y].permitArea||0,A[y].startArea||0)}});
+  var yMax=mktNiceMax(mx)||1;
+  var out='<svg class="mkt-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="연도별 건축허가면적과 착공면적">';
+  out+='<line x1="'+padL+'" y1="'+padT+'" x2="'+(W-padR)+'" y2="'+padT+'" stroke="#e2e8f0" stroke-width="1"/>';
+  out+='<line x1="'+padL+'" y1="'+(padT+plotH)+'" x2="'+(W-padR)+'" y2="'+(padT+plotH)+'" stroke="#cbd5e1" stroke-width="1"/>';
+  out+='<text x="'+(padL-3)+'" y="'+(padT+7)+'" font-size="7.5" text-anchor="end" fill="#64748b">'+Math.round(yMax/10000)+'만</text>';
+  out+='<text x="'+(padL-3)+'" y="'+(padT+plotH+2)+'" font-size="7.5" text-anchor="end" fill="#64748b">0</text>';
+  var grp=plotW/yrs.length,bw=Math.min(20,grp*0.28),gap=2;
+  yrs.forEach(function(y,i){
+    var a=A[y]||{permitArea:0,startArea:0};
+    var cx=padL+grp*(i+0.5);
+    var hp=(a.permitArea||0)/yMax*plotH,hs=(a.startArea||0)/yMax*plotH;
+    out+='<rect x="'+(cx-bw-gap/2).toFixed(1)+'" y="'+(padT+plotH-hp).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hp.toFixed(1)+'" fill="#1e3a5f" rx="1"><title>'+y+' 허가 '+mktFmt(a.permitArea,0)+'㎡</title></rect>';
+    out+='<rect x="'+(cx+gap/2).toFixed(1)+'" y="'+(padT+plotH-hs).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hs.toFixed(1)+'" fill="#df5518" rx="1"><title>'+y+' 착공 '+mktFmt(a.startArea,0)+'㎡</title></rect>';
+    out+='<text x="'+cx.toFixed(1)+'" y="'+(H-5)+'" font-size="8" text-anchor="middle" fill="#475569">'+y+(y==='2026'?'*':'')+'</text>';
+  });
+  out+='</svg>';
+  return out;
+}
+function mktTable(R){
+  var A=R.annual||{},yrs=['2022','2023','2024','2025','2026'];
+  var sumP=0,sumS=0;
+  yrs.forEach(function(y){var a=A[y]||{};sumP+=(a.permitArea||0);sumS+=(a.startArea||0)});
+  var cells=function(field,sum){
+    var h='<td>'+mktFmt(A['2022']&&A['2022'][field]/10000,1)+'</td>';
+    ['2023','2024','2025','2026'].forEach(function(y){h+='<td>'+mktFmt(A[y]&&A[y][field]/10000,1)+'</td>'});
+    return h+'<td>'+mktFmt(sum/10000,1)+'</td>';
+  };
+  return '<table class="mkt-tbl"><thead><tr><th>단위 만㎡</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026*</th><th>5년 합계</th></tr></thead><tbody>'
+    +'<tr><td>허가면적</td>'+cells('permitArea',sumP)+'</tr>'
+    +'<tr><td>착공면적</td>'+cells('startArea',sumS)+'</tr>'
+    +'</tbody></table>';
+}
+var MKT_FOOT='※ 건축허가면적은 비주거용 1~3분기·주거용 약 3분기 후 파급되는 선행지표이나, 최근 공사비 상승으로 허가·착공 간 괴리가 확대되고 있습니다. 건축착공면적은 건설투자 대비 2년~2년 3개월, 레미콘·시멘트 실제 출하량 대비 약 2년 선행합니다.';
+function renderMarket(){
+  var R=MKT5Y.regions[MKT_KEY]||MKT5Y.regions.total;
+  var ch=$('mktChips');
+  if(ch){
+    ch.innerHTML=MKT_KEYS.map(function(k){return '<button type="button" class="mkt-chip'+(k[0]===MKT_KEY?' on':'')+'" role="tab" aria-selected="'+(k[0]===MKT_KEY?'true':'false')+'" data-mkt="'+k[0]+'">'+k[1]+'</button>'}).join('');
+  }
+  var b=$('mktBody');if(!b)return;
+  b.innerHTML=''
+    +'<div class="mkt-legend"><span><i class="bar-permit"></i>허가면적(막대)</span><span><i class="bar-start"></i>착공면적(선)</span><span style="margin-left:auto">'+mktEsc(R.label)+' · 신축 기준</span></div>'
+    +mktChartMonthly(R)
+    +'<div class="mkt-sec-h"><span>연도별 허가면적 · 착공면적</span><span>2022~2026* · 단위 만㎡</span></div>'
+    +mktChartYearly(R)
+    +mktTable(R)
+    +'<p class="mkt-foot">'+MKT_FOOT+'</p>'
+    +'<details class="mkt-src" id="mktSrc"><summary>출처 논문 보기</summary><ol>'
+    +'<li><b>김동민·이진협·김경환 (2025.01)</b>, 「건축허가면적 및 건축착공면적과 국내건설수주액의 관계성 분석」, <cite>한국건설관리학회논문집(KJCEM)</cite>, 26(1), 22–31 · <a href="https://doi.org/10.6106/kjcem.2025.26.1.022" target="_blank" rel="noopener">https://doi.org/10.6106/kjcem.2025.26.1.022</a></li>'
+    +'<li><b>박철한 (2023.02)</b>, 「건설 경기 변화에 따른 주요 건설자재 수요 변화 연구」, <cite>한국건설산업연구원(CERIK)</cite> (인용: 박철한 2021)</li>'
+    +'<li><b>박명수 (1999.04)</b>, 「건축허가가 건축건설투자에 미치는 영향」, <cite>한국건설산업연구원(CERIK)</cite></li>'
+    +'</ol></details>'
+    +'<p class="mkt-meta">데이터: 국토교통부 건축HUB 건축인허가정보(getApBasisOulnInfo) · 2022.01–2026.12(60개월) · 신축 기준 · 2026년은 1~11월 실질 집계(건축허가 최신 2026-11-30 · 실제착공 최신 2026-12-01 → 2026.12 미등록) · 갱신 '+mktEsc(String(MKT5Y.updatedDate||''))+'</p>';
+}
+function openMarket(){
+  if(typeof MKT5Y==='undefined'||!MKT5Y||!MKT5Y.regions){toast('시황 데이터를 불러오지 못했습니다');return}
+  renderMarket();
+  var m=$('marketModal');if(m)m.hidden=false;
+}
+function closeMarket(){var m=$('marketModal');if(m)m.hidden=true}
+if($('marketBtn'))$('marketBtn').onclick=openMarket;
+if($('mktClose'))$('mktClose').onclick=closeMarket;
+if($('marketModal'))$('marketModal').addEventListener('click',function(ev){if(ev.target===this)closeMarket()});
+if($('mktChips'))$('mktChips').addEventListener('click',function(ev){
+  var t=ev.target.closest?ev.target.closest('.mkt-chip'):null;
+  if(!t)return;
+  MKT_KEY=t.getAttribute('data-mkt')||'total';
+  renderMarket();
+});
+document.addEventListener('keydown',function(ev){var m=$('marketModal');if(ev.key==='Escape'&&m&&!m.hidden)closeMarket()});
 
 /* 부팅 전에 토큰을 먼저 찾는다 — ① 로컬 토큰(localStorage) ② IndexedDB 사본(localStorage가 날아간 아이폰) ③ 주소의 ?k=토큰(개인 자동로그인 링크).
    V2.23: 로컬 토큰이 하나라도 있으면 주소의 ?k= 는 절대 덮어쓰지 않는다(옛 ?k= 아이콘이 새 토큰을 지우던 문제 방지).
