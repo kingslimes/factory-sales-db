@@ -1693,10 +1693,11 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.5.8';
+var APP_VER='V2.5.9';
 /* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.5.9',date:'2026-12-23',note:'📈 시황 모달 2021~2026* 차트(탭1 요약 · 탭2 인접 출하권)의 2026* 추정 범위 상·중·하 미니 라벨에 숫자 병기 — 지수(2021=100) 상 69 · 중 60 · 하 54 / 실제량 상 1,088 · 중 948 · 하 849(천단위 콤마, 7px 보고서체 초록 톤) · 라벨이 잘리거나 막대·점·오른쪽 축 눈금과 겹치지 않도록 plot 오른쪽 여백을 모드별로 살짝 조정(지수 302→296 · 실제량 추정 280→258, 실제량 추정의 오른쪽 축 눈금은 SVG 오른끝 정렬) · 탭·문구·산식·디자인 원칙 유지(큰 숫자 강조 0 · 390×844 스크롤 0 · 바깥 큰 테두리 1개)'},
   {ver:'V2.5.8',date:'2026-12-23',note:'📈 시황 모달 3탭 — ① 「인접 출하권」으로 전면 개칭(범례·지역 칩·캡션·상관계수·각주) · ② 차트 X축 2021~2026* 6년 확장(2026* 막대 반투명 · 1~11월 누계) · 2026* 레미콘 출하 추정 상·중·하(상 1,088 = lag 0 회귀 상단 / 중 948 = 2025년 × 외부 전망 +2.1% / 하 849 = 착공 −33.3% 탄력성 0.22)를 2025년 확정 점에서 초록 점선 + 수직 범위 바로 표시(상·중·하 미니 라벨, 다른 지역 칩은 2021~2025 확정 유지) · ③ 실행 방향 「매출 방어」로 다듬고 1군사 미착공 4곳 현장명(BYC 복합빌딩 · 우리금융사옥 · 여의도동 35-8 업무시설 · 당산동4가 91) 병기 · 3탭 보고서체·큰 숫자 강조 0·390×844 스크롤 0·바깥 큰 테두리 1개 유지'},
   {ver:'V2.5.7',date:'2026-12-23',note:'📈 시황 모달 3탭 기본 데이터를 수도권 전체 → 그룹 B(부천 인접 출하권: 부천·김포·광명·시흥·인천 서부권·서울, 30~33개 공장)로 교체 — 탭1 요약 초록 선·캡션 · 탭2 추이 지역 칩(인접 출하권 기본, 부천·인천 서구·서울·김포) · 탭3 상관계수 r(허가 +0.985·R² 97.1% / 착공 +0.837·R² 70.0%) · 2027년 전망 재계산(보수 872·기준 1,059·낙관 1,113만㎥) · 3탭 디자인·보고서체·큰 숫자 강조 0·바깥 큰 테두리 1개 유지'},
   {ver:'V2.5.6',date:'2026-12-23',note:'📈 시황 모달 3탭(요약 | 추이 | 전망·근거) 보고서체 개편 — 승인 시안(큰 숫자 강조 0 · 390×844 3탭 모두 내부 스크롤 0)을 라이브 모달에 이식, AI체 문장 전면 정리(진단·차트 캡션·지역별 해석·전망 주석·데이터 한계 각주 모두 ~함·명사형 종결), 탭2 지역 칩 4개(수도권·서울·인천·경기)·지수/실제량 전환, 다크 모드 대응, m3-* 클래스로 기존 모달과 충돌 방지 · 데이터는 기존과 동일(건축HUB 신축 2017~2026 중복 17건 보정 · 한국레미콘공업협회 통계연보 2021~2025) · 지도·권역 외곽선(V2.5.5 바깥 큰 테두리 1개)·배율·권한·동작 변경 없음'},
@@ -6479,12 +6480,13 @@ function m3AxisFor(vmax,target){
   return {max:max,step:step,ticks:ticks};
 }
 
-/* 2021~2026* 허가·착공(막대) + 레미콘 출하(초록 꺾은선) — est(상·중·하)가 있으면 2026* 추정 범위(점선)를 덧붙인다(V2.5.8) */
+/* 2021~2026* 허가·착공(막대) + 레미콘 출하(초록 꺾은선) — est(상·중·하)가 있으면 2026* 추정 범위(점선)를 덧붙인다. V2.5.9: 상·중·하 라벨에 숫자 병기(지수 상 69 · 중 60 · 하 54 / 실제량 상 1,088 · 중 948 · 하 849) */
 function m3DrawCompare(host, rmcM3, view, rmcLabel, est){
   if(!host)return;
   var W=310,H=164,x0=24,top=14,base=136;
   var isAct=(view==='actual');
-  var x1=isAct?280:302;
+  /* V2.5.9 — 추정 라벨에 숫자(상 1,088 등)가 붙어 오른쪽 자리가 더 필요하다: 지수 302→296 · 실제량+추정 280→258 */
+  var x1=isAct?(est?258:280):(est?296:302);
   var n=est?6:5;
   var plotH=base-top;
   var rIdx=m3Idx(rmcM3);
@@ -6503,10 +6505,11 @@ function m3DrawCompare(host, rmcM3, view, rmcLabel, est){
     s.push(m3SvgEl('text',{x:x0-4,y:fw(y+3),'text-anchor':'end','class':'m3-ax-lbl'},m3FmtAxis(t)));
   });
   if(axR){
+    var estAct=(est&&isAct);
     axR.ticks.forEach(function(t){
       if(t===0) return;
       var y=base-t/axR.max*plotH;
-      s.push(m3SvgEl('text',{x:x1+4,y:fw(y+3),'text-anchor':'start','class':'m3-ax-lbl m3-ax-lbl-r'},m3FmtAxis(t)));
+      s.push(m3SvgEl('text',{x:estAct?(W-3):(x1+4),y:fw(y+3),'text-anchor':estAct?'end':'start','class':'m3-ax-lbl m3-ax-lbl-r'},m3FmtAxis(t)));
     });
   }
   var gw=(x1-x0)/n, bw=14, gap=2;
@@ -6549,9 +6552,11 @@ function m3DrawCompare(host, rmcM3, view, rmcLabel, est){
     s.push('<line class="m3-est-cap" x1="'+fw(cx26-5)+'" y1="'+fw(yH)+'" x2="'+fw(cx26+5)+'" y2="'+fw(yH)+'"/>');
     s.push('<line class="m3-est-cap" x1="'+fw(cx26-5)+'" y1="'+fw(yL)+'" x2="'+fw(cx26+5)+'" y2="'+fw(yL)+'"/>');
     s.push(m3SvgEl('circle',{cx:fw(cx26),cy:fw(yM),r:3.4,'class':'m3-rmc-dot'}));
-    s.push(m3SvgEl('text',{x:fw(cx26+6.4),y:fw(yH-1.2),'text-anchor':'start','class':'m3-est-lbl'},'상'));
-    s.push(m3SvgEl('text',{x:fw(cx26+6.4),y:fw(yM+2.2),'text-anchor':'start','class':'m3-est-lbl'},'중'));
-    s.push(m3SvgEl('text',{x:fw(cx26+6.4),y:fw(yL+5.0),'text-anchor':'start','class':'m3-est-lbl'},'하'));
+    var iH=Math.round(est.high/manm3[0]*100), iM=Math.round(est.mid/manm3[0]*100), iL=Math.round(est.low/manm3[0]*100);
+    var eLx=fw(cx26+7.0);
+    s.push(m3SvgEl('text',{x:eLx,y:fw(yH-1.2),'text-anchor':'start','class':'m3-est-lbl'},'상 '+(isAct?m3FmtInt(est.high):iH)));
+    s.push(m3SvgEl('text',{x:eLx,y:fw(yM+2.2),'text-anchor':'start','class':'m3-est-lbl'},'중 '+(isAct?m3FmtInt(est.mid):iM)));
+    s.push(m3SvgEl('text',{x:eLx,y:fw(yL+5.0),'text-anchor':'start','class':'m3-est-lbl'},'하 '+(isAct?m3FmtInt(est.low):iL)));
   }
   var lastI=n-1;
   var eP=isAct?(Math.round(perArr[lastI])+'만㎡'):Math.round(P6[lastI]);
@@ -6562,7 +6567,6 @@ function m3DrawCompare(host, rmcM3, view, rmcLabel, est){
     ?(ariaBase+'건축허가면적 '+eP+' · 건축착공면적 '+eS+' · '+rmcLabel+' 레미콘 출하량 '+eR)
     :(ariaBase+'건축허가면적 100 → '+eP+' · 건축착공면적 100 → '+eS+' · '+rmcLabel+' 레미콘 출하량 100 → '+eR);
   if(est){
-    var iH=Math.round(est.high/manm3[0]*100), iM=Math.round(est.mid/manm3[0]*100), iL=Math.round(est.low/manm3[0]*100);
     aria+=' · 2026* 추정 범위 상 '+(isAct?(m3FmtInt(est.high)+'만㎥'):iH)+' · 중 '+(isAct?(m3FmtInt(est.mid)+'만㎥'):iM)+' · 하 '+(isAct?(m3FmtInt(est.low)+'만㎥'):iL)+'(점선)';
   }
   host.innerHTML='<svg class="m3-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+aria+'">'+s.join('')+'</svg>';
