@@ -1185,10 +1185,13 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 #m3PaneOutlook .m3-papers li{line-height:1.36}
 #m3PaneOutlook .m3-foot{margin-top:2px;padding-top:4px}
 /* V2.5.8 — 390×844 스크롤 0 유지: 탭1 각주·실행 방향 2줄 추가분 / 탭3 2026* 추정 각주 추가분만 간격 미세 조정 */
-#m3PaneSummary .m3-diag{padding:11px 13px}
-#m3PaneSummary .m3-sec-h{margin:6px 2px 4px}
-#m3PaneSummary .m3-acts li{padding:6px 0}
-#m3PaneSummary .m3-src{margin-top:5px}
+#m3PaneSummary .m3-diag{padding:8px 13px}
+#m3PaneSummary .m3-diag-d{margin-top:4px}
+#m3PaneSummary .m3-card{margin-top:6px}
+#m3PaneSummary .m3-sec-h{margin:5px 2px 3px}
+#m3PaneSummary .m3-acts{padding:1px 12px}
+#m3PaneSummary .m3-acts li{padding:5px 0}
+#m3PaneSummary .m3-src{margin-top:4px}
 #m3PaneOutlook .m3-sec-h{margin:2px 2px 1px}
 #m3PaneOutlook .m3-mtbl th,#m3PaneOutlook .m3-mtbl td{padding-top:4px;padding-bottom:4px}
 #m3PaneOutlook .m3-rtbl th,#m3PaneOutlook .m3-rtbl td{padding-top:3px;padding-bottom:3px}
@@ -1197,6 +1200,29 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 #m3PaneOutlook .m3-rt-cap{margin-top:1px}
 #m3PaneOutlook .m3-papers li{line-height:1.32}
 #m3PaneOutlook .m3-foot{line-height:1.4}
+/* V2.6.0 — 전망·근거 맨 위: 신도시(대장·계양) 2027년 물량 영향 카드 */
+.m3-nt{margin:0 0 6px;padding:9px 12px 9px;border:1px solid var(--m3-brand-line);border-radius:14px;background:var(--m3-diag-bg)}
+.m3-nt-k{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:var(--m3-ice);letter-spacing:.01em;line-height:1.2;margin:0 0 4px}
+.m3-nt-k::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--m3-ice)}
+.m3-nt-lead{margin:0;font-size:11.8px;font-weight:700;line-height:1.48;letter-spacing:-.015em;color:var(--m3-brand-ink);word-break:keep-all}
+.m3-nt-dst{margin-top:6px;padding-top:6px;border-top:1px dashed var(--m3-brand-line)}
+.m3-nt-dh{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 1px 3px}
+.m3-nt-dh b{font-size:11.4px;font-weight:800;color:var(--m3-ink);letter-spacing:-.02em}
+.m3-nt-dh span{font-size:9.6px;font-weight:700;color:var(--m3-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.m3-nt-bar{display:flex;height:9px;border-radius:999px;overflow:hidden;background:var(--m3-track)}
+.m3-nt-bar i{display:block;height:100%}
+.m3-nt-bar i.pub{background:var(--m3-brand)}
+.m3-nt-bar i.pri{background:var(--m3-c-start)}
+.m3-nt-lg{display:flex;justify-content:space-between;gap:6px;margin:3px 1px 0;font-size:9.4px;font-weight:700;color:var(--m3-soft);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.m3-nt-lg i{display:inline-block;width:6px;height:6px;border-radius:2px;margin-right:3px;vertical-align:0}
+.m3-nt-lg i.pub{background:var(--m3-brand)}
+.m3-nt-lg i.pri{background:var(--m3-c-start)}
+.m3-nt-ds{margin:3px 1px 0;font-size:9.7px;font-weight:600;line-height:1.4;color:var(--m3-body);letter-spacing:-.01em;word-break:keep-all}
+.m3-nt-why{list-style:none;margin:6px 0 0;padding:6px 0 0;border-top:1px dashed var(--m3-brand-line)}
+.m3-nt-why li{position:relative;padding-left:11px;font-size:10.1px;font-weight:500;line-height:1.44;color:var(--m3-soft);letter-spacing:-.01em;word-break:keep-all}
+.m3-nt-why li+li{margin-top:3px}
+.m3-nt-why li::before{content:'';position:absolute;left:1px;top:5px;width:4px;height:4px;border-radius:50%;background:var(--m3-ice)}
+.m3-nt-why b{font-weight:800;color:var(--m3-brand-ink);margin-right:3px}
 
 @media (prefers-color-scheme:dark){
   .ovchip{background:rgba(19,29,44,.96);color:#e2e8f0;border-color:#3d4a5c}
@@ -1532,7 +1558,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
   </div>
 </div>
 
-<!-- 📈 시황 모달 (V2.5.8) — 3탭 「요약 | 추이 | 전망·근거」 · 보고서체 · 큰 숫자 강조 없음 -->
+<!-- 📈 시황 모달 (V2.6.0) — 3탭 「요약 | 추이 | 전망·근거」 · 보고서체 · 큰 숫자 강조 없음 -->
 <div class="modal" id="marketModal" hidden>
   <div class="mbox mkt-box" role="dialog" aria-modal="true" aria-labelledby="mktTitle">
     <div class="m3-top">
@@ -1574,7 +1600,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
         <ul class="m3-acts">
           <li><span class="m3-ai">1</span><div><b>매출 방어</b><p>개인·단종 착공임박·관심 현장 권역별 묶음 방문으로 회전율 제고</p></div></li>
           <li><span class="m3-ai">2</span><div><b>중기 대형 선점</b><p>1군사 미착공 4곳(BYC 복합빌딩 · 우리금융사옥 · 여의도동 35-8 업무시설 · 당산동4가 91), 철거·착공 전 단계 선제 접점 확보</p></div></li>
-          <li><span class="m3-ai">3</span><div><b>하반기 물량 준비</b><p>부천대장·인천계양 시공사 미정 블록 담당자 선제 배정</p></div></li>
+          <li><span class="m3-ai">3</span><div><b>하반기 물량 준비</b><p>대장(민간 26%)·계양(민간 30%) 선별 공략 — 기착공은 전부 공공(관급)</p></div></li>
         </ul>
         <p class="m3-src">* 2026년은 1~11월 누계 · 지수 2021=100 · 출처: 국토교통부 건축HUB(신축) · 한국레미콘공업협회 통계연보</p>
       </section>
@@ -1623,6 +1649,28 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 
       <!-- ===== 탭 3: 전망·근거 ===== -->
       <section class="m3-pane" id="m3PaneOutlook" role="tabpanel" aria-labelledby="m3TabOutlook">
+        <div class="m3-sec-h"><span>신도시(대장·계양) 2027년 물량 영향</span><span class="m3-sec-u">71블록 · 40,895세대</span></div>
+        <div class="m3-nt" id="m3Newtown">
+          <span class="m3-nt-k">핵심 결론</span>
+          <p class="m3-nt-lead">대장·계양은 공공(관급) 70~74% — 대기업 기준 실질 타깃은 민간 26~30%뿐. 2027년 기착공 민간 물량은 사실상 0이라 자체 매출 방어가 핵심, 본격 민간 물량은 계양(AC3·AC4·A4·A5·A7·A21)과 대장(B1·B2) 중심 2027년 하반기~2028년 이후.</p>
+          <div class="m3-nt-dst">
+            <div class="m3-nt-dh"><b>부천대장</b><span>42블록 · 23,222세대</span></div>
+            <div class="m3-nt-bar" role="img" aria-label="부천대장 공공(관급) 74.0% · 민간·혼합 26.0%"><i class="pub" style="width:74%"></i><i class="pri" style="width:26%"></i></div>
+            <div class="m3-nt-lg"><span><i class="pub"></i>공공(관급) 74.0% · 17,190세대</span><span><i class="pri"></i>민간·혼합 26.0% · 6,032세대</span></div>
+            <p class="m3-nt-ds">착공 중 7블록(4,850세대) 전부 공공 — 민간 착공 0</p>
+          </div>
+          <div class="m3-nt-dst">
+            <div class="m3-nt-dh"><b>인천계양</b><span>29블록 · 17,673세대</span></div>
+            <div class="m3-nt-bar" role="img" aria-label="인천계양 공공(관급) 70.0% · 민간 30.0%"><i class="pub" style="width:70%"></i><i class="pri" style="width:30%"></i></div>
+            <div class="m3-nt-lg"><span><i class="pub"></i>공공(관급) 70.0% · 12,380세대</span><span><i class="pri"></i>민간 30.0% · 5,293세대</span></div>
+            <p class="m3-nt-ds">착공 중 5블록(3,161세대) 전부 공공 — A2·A3 2026.12 입주 완료</p>
+          </div>
+          <ol class="m3-nt-why">
+            <li><b>피크 통과 구간</b>대장 A5·A6(공정률 61%)·A7·A8(47~51%) 2,505세대는 2027년 하반기~2028년 초 입주 — 레미콘 핵심 골조 구간을 이미 통과.</li>
+            <li><b>시공사 미정 비중</b>대장 60.0%(30블록)·계양 52.7%(15블록) 시공사 미정(세대 기준). '27 표기 12블록 중 대장 10블록·계양 8블록도 공급·매각 계획 단계('27.12 전후).</li>
+            <li><b>실제 시차</b>2027년 주력 타설은 대장 A1·A2·A12(2,345세대)·계양 A6·A17(1,126세대)·A9·A10·A18(2,035세대) 전부 공공(관급). 민간은 계양 AC3·AC4(1,107세대, '26.10 착공 예정)가 가장 빠르고, 대장 B1·B2·계양 A4·A5·A7·A21은 2027년 하반기~2028년 본격 예상.</li>
+          </ol>
+        </div>
         <div class="m3-sec-h"><span>2027년 흐름 전망</span><span class="m3-sec-u">부천 인접 출하권 레미콘 출하 · 2025년 대비</span></div>
         <div class="m3-tblwrap">
           <table class="m3-mtbl" id="m3FcTable">
@@ -1693,10 +1741,11 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.5.9';
+var APP_VER='V2.6.0';
 /* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.6.0',date:'2026-12-23',note:'🏙️ 시황 모달 전망·근거 탭에 「신도시(대장·계양) 2027년 물량 영향」 카드 추가 — 핵심 결론(공공(관급) 70~74% · 대기업 기준 실질 타깃은 민간 26~30%뿐, 2027년 기착공 민간 물량은 사실상 0, 본격 민간 물량은 계양 AC3·AC4·A4·A5·A7·A21과 대장 B1·B2 중심 2027년 하반기~2028년 이후) · 부천대장(42블록·23,222세대, 공공(관급) 74.0%·17,190세대 / 민간·혼합 26.0%·6,032세대) vs 인천계양(29블록·17,673세대, 공공(관급) 70.0%·12,380세대 / 민간 30.0%·5,293세대) 미니 가로 막대 + 착공 현황(대장 7블록 4,850세대 · 계양 5블록 3,161세대 전부 공공) · 시공사 미정 대장 60%(30블록)·계양 53%(15블록), 27년 표기 12블록 중 대장 10블록·계양 8블록 미정 · 3가지 핵심 이유(피크 통과 구간 / 시공사 미정 비중 / 실제 시차) · 탭 1 요약 「하반기 물량 준비」를 대장(민간 26%)·계양(민간 30%) 선별 공략 — 기착공은 전부 공공(관급)으로 보강 · 라이브 시트 2026-12-23 기준(계양 AC4 493세대·A18 극동건설 반영) · 디자인 원칙 유지(큰 숫자 강조 0 · 금칙어 0 · 탭1 390×844 스크롤 0 · V2.5.5 바깥 큰 테두리 1개)'},
   {ver:'V2.5.9',date:'2026-12-23',note:'📈 시황 모달 2021~2026* 차트(탭1 요약 · 탭2 인접 출하권)의 2026* 추정 범위 상·중·하 미니 라벨에 숫자 병기 — 지수(2021=100) 상 69 · 중 60 · 하 54 / 실제량 상 1,088 · 중 948 · 하 849(천단위 콤마, 7px 보고서체 초록 톤) · 라벨이 잘리거나 막대·점·오른쪽 축 눈금과 겹치지 않도록 plot 오른쪽 여백을 모드별로 살짝 조정(지수 302→296 · 실제량 추정 280→258, 실제량 추정의 오른쪽 축 눈금은 SVG 오른끝 정렬) · 탭·문구·산식·디자인 원칙 유지(큰 숫자 강조 0 · 390×844 스크롤 0 · 바깥 큰 테두리 1개)'},
   {ver:'V2.5.8',date:'2026-12-23',note:'📈 시황 모달 3탭 — ① 「인접 출하권」으로 전면 개칭(범례·지역 칩·캡션·상관계수·각주) · ② 차트 X축 2021~2026* 6년 확장(2026* 막대 반투명 · 1~11월 누계) · 2026* 레미콘 출하 추정 상·중·하(상 1,088 = lag 0 회귀 상단 / 중 948 = 2025년 × 외부 전망 +2.1% / 하 849 = 착공 −33.3% 탄력성 0.22)를 2025년 확정 점에서 초록 점선 + 수직 범위 바로 표시(상·중·하 미니 라벨, 다른 지역 칩은 2021~2025 확정 유지) · ③ 실행 방향 「매출 방어」로 다듬고 1군사 미착공 4곳 현장명(BYC 복합빌딩 · 우리금융사옥 · 여의도동 35-8 업무시설 · 당산동4가 91) 병기 · 3탭 보고서체·큰 숫자 강조 0·390×844 스크롤 0·바깥 큰 테두리 1개 유지'},
   {ver:'V2.5.7',date:'2026-12-23',note:'📈 시황 모달 3탭 기본 데이터를 수도권 전체 → 그룹 B(부천 인접 출하권: 부천·김포·광명·시흥·인천 서부권·서울, 30~33개 공장)로 교체 — 탭1 요약 초록 선·캡션 · 탭2 추이 지역 칩(인접 출하권 기본, 부천·인천 서구·서울·김포) · 탭3 상관계수 r(허가 +0.985·R² 97.1% / 착공 +0.837·R² 70.0%) · 2027년 전망 재계산(보수 872·기준 1,059·낙관 1,113만㎥) · 3탭 디자인·보고서체·큰 숫자 강조 0·바깥 큰 테두리 1개 유지'},
