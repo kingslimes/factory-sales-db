@@ -1416,7 +1416,7 @@ var APP_VER='V2.5';
 /* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
-  {ver:'V2.5',date:'2026-12-23',note:'지도 중심 홈 개편 — 첫 화면을 「지도(기본) | 목록」 2탭으로 나누고 지도 탭에 상단 4버튼 슬라이드 세그먼트(1군사 | 개인·단종 현장(기본) | 부천대장 | 인천계양), 진남색 지도틀(2px 테두리·18px 모서리·깊이감 그림자·모드명/상태/건수 헤더 바), 네 귀퉁이 컨트롤(왼쪽 위 🔥⭐ 관심·착공임박 칩 · 왼쪽 아래 📍 내 위치 · 오른쪽 아래 계약현장/관리제외·관급 토글 · 오른쪽 위 네이버 줌 +/-), 얇은 범례 바 · Web Mercator 정수 줌 자동 fit으로 모든 기종에서 스크롤·겹침 0 · 헤더에 📈 시황 추가: 5년치(2022.01~2026.12, 60개월) 권역별(전체·부천·강서·양천·구로·영등포) 월별 허가면적 vs 착공면적 SVG 차트·연도별 요약표·선행지표 주석·출처 논문 보기 · 목록 탭에 신도시 블록 목록(부천대장·인천계양) 추가 · 기존 로그인·권한 9명·현장 상세 팝업·편집·저장·관리 스코어·관리자·김포·시흥은 그대로'},
+  {ver:'V2.5',date:'2026-12-23',note:'지도 중심 홈 개편 — 첫 화면을 「지도(기본) | 목록」 2탭으로 나누고 지도 탭에 상단 4버튼 슬라이드 세그먼트(1군사 | 개인·단종 현장(기본) | 부천대장 | 인천계양), 진남색 지도틀(2px 테두리·18px 모서리·깊이감 그림자·모드명/상태/건수 헤더 바), 네 귀퉁이 컨트롤(왼쪽 위 🔥⭐ 관심·착공임박 칩 · 왼쪽 아래 📍 내 위치 · 오른쪽 아래 계약현장/관리제외·관급 토글 · 오른쪽 위 네이버 줌 +/-), 얇은 범례 바 · Web Mercator 정수 줌 자동 fit으로 모든 기종에서 스크롤·겹침 0 · 헤더에 📈 시황 추가: 5년치(2022.01~2026.12, 60개월) 권역별(전체·부천·강서·양천·구로·영등포) 월별 허가면적 vs 착공면적 SVG 차트·연도별 요약표·선행지표 주석·출처 논문 보기 · 목록 탭에 신도시 블록 목록(부천대장·인천계양) 추가 · 지도 초기 화면은 4개 모드(1군사·개인·단종 현장·부천대장·인천계양) 모두 잘리는 핀 0·컨트롤 가림 0을 만족하는 가장 큰 정수 zoom으로 자동 fit(임의 maxZoom 상한 없음 — 부천대장은 왼쪽 주황 점·A9·부천공장 마커까지 포함해 fit) · 기존 로그인·권한 9명·현장 상세 팝업·편집·저장·관리 스코어·관리자·김포·시흥은 그대로'},
   {ver:'V2.44',date:'2026-12-23',note:'김포(고촌읍·풍무동·북변동)·시흥(대야동) 권역 추가 — 시트에 김포·시흥 탭과 요약 탭 권역 행을 넣어 앱이 자동으로 읽음 · 지도 중심 CENTERS에 김포·시흥 추가, 주소 좌표 PRE_GEO에 3곳(고촌읍 전호리 646·북변동 264-1·대야동 672)과 DONG_GEO 대야동 추가 · 화면·기능 변경 없음'},
   {ver:'V2.43',date:'2026-12-22',note:'차단 안내 문구 갱신 — 레미콘 영업지도 열람 권한이 없는 계정(품질관리팀·관리팀 12명)의 접근 안내 화면과 관리자 명단 배지의 옛 이름 「부천공장 출하 달력」을 새 이름 「한일시멘트 부천공장 레미콘 업무보드」로 통일 · 안내 문구·열기 버튼·관리자 배지(레미콘 업무보드 전용) 변경, 권한 명단(SALESMAP_USERS 9명 · LOGIN_USERS 21명)과 기능은 그대로'},
   {ver:'V2.42',date:'2026-12-22',note:'UI 테마 통일 — 부천공장 출하현황과 같은 한일시멘트 부천공장 진남색 디자인 시스템(#1e3a5f · 아이스블루 #edf2f9 / #dbe6f4 · 슬레이트 눈금 · 흰 카드 16px 모서리·그림자)으로 상단 헤더(진남색 그라데이션·흰 글씨·아이스블루 기준선)·로그인 화면(아이스블루 글로우·흰 카드 24px·남색 상단 바·진남색 버튼)·카드·버튼·활성 탭·링크·포커스 링·모달 헤더 강조선·카운트 배지·NEW 배지 톤을 개편 · 편집창 세그먼트 트랙은 라이트 #e8eef6·다크 #1e293b, 선택 버튼은 진남색 #1e3a5f+흰 글씨(다크는 밝은 아이스블루 #60a5fa+진한 글씨) · 다크 모드는 #60a5fa / #93c5fd 포인트로 대비 확보 · 첫 화면 착공임박·관심 모아보기 카드도 흰 바탕(#fff)+1px #dbe6f4 테두리+왼쪽 4px 진남색 #1e3a5f 강조선·진남색 제목(다크 #131d2c·#334155·왼쪽 4px #60a5fa·#93c5fd)으로 통일 · 지도 핀·의미 있는 상태 색(착공=초록·착공임박=주황·관리처분인가=보라 13px 다이아몬드·관급/주의=빨강·한일/타사 계약 색)은 그대로 유지 · Code.gs·데이터·권한·기능 변경 없음'},
@@ -2261,7 +2261,14 @@ function applyData(d){
   d=mergeDirtySites(d);
   DATA=d;REPS=d.reps||[];ntIndex();fillRepList();cacheSave(d);lockClose();
   syncNewTop();   /* 화면을 다시 그리기 전에 NEW 총계부터 맞춘다(V2.14: 「권역별 현장」 제목 옆) */
-  if(view==='home'){renderHome();syncHomeLayout();if(HOME_TAB==='map')refreshHomeMap(false);return}
+  if(view==='home'){
+    renderHome();syncHomeLayout();
+    if(HOME_TAB==='map'){
+      var kv=!!(LMAP&&LMARKS.length&&!MAPFOCUS&&!PENDING_MAPVIEW);   /* 이미 지도가 그려져 있으면 보던 위치·줌 유지(배경 갱신) */
+      refreshHomeMap(kv);
+    }
+    return;
+  }
   if(view==='nt'){renderNt();return}
   if(view==='score'){renderScore();return}
   if(view==='region'&&cur){
@@ -4153,13 +4160,15 @@ function mapSizeWH(){
 }
 function fitPaddingFor(mode,w){
   var narrow=w<560;
+  /* 부천대장: 왼쪽 주황 점·A9·부천공장 마커까지 잘림 없이 들어오도록 넉넉한 안전 여백(컨트롤과 겹침 0) */
+  if(mode==='daejang')return {top:narrow?30:40,right:narrow?66:82,bottom:narrow?80:86,left:narrow?58:74};
   if(isNtMode(mode))return {top:narrow?22:28,right:narrow?60:70,bottom:narrow?64:72,left:narrow?48:58};
   return {top:narrow?76:84,right:narrow?60:70,bottom:narrow?64:72,left:narrow?12:30};
 }
 function fitMapTo(pts,opts){
   if(!LMAP||!pts||!pts.length||!window.naver||!naver.maps)return;
   opts=opts||{};
-  var maxZ=opts.maxZ||(isNtMode(MAPMODE)?16:13),minZ=6;
+  var maxZ=opts.maxZ||modeFitMaxZ(),minZ=6;
   if(pts.length===1){LMAP.setZoom(opts.singleZ||15,false);LMAP.setCenter(new naver.maps.LatLng(pts[0][0],pts[0][1]));return}
   var sz=mapSizeWH(),W=sz.w,H=sz.h;
   var pad=opts.pad||fitPaddingFor(MAPMODE,W);
@@ -4179,10 +4188,22 @@ function fitMapTo(pts,opts){
   if(LMAP.getZoom()!==z)LMAP.setZoom(z,false);
   LMAP.setCenter(new naver.maps.LatLng(ll[0],ll[1]));
 }
+function modeFitMaxZ(){return 18}   /* V2.5 최종 원칙: 잘리는 핀·가려지는 컨트롤이 없으면 가장 큰 정수 zoom으로 fit(임의 상한 없음) */
+function districtBounds(bounds,key){
+  var out=bounds.slice();
+  if(key==='daejang'&&typeof FAC_PLANTS!=='undefined'){
+    var la1=1e9,la2=-1e9,ln1=1e9,ln2=-1e9;
+    bounds.forEach(function(p){la1=Math.min(la1,p[0]);la2=Math.max(la2,p[0]);ln1=Math.min(ln1,p[1]);ln2=Math.max(ln2,p[1])});
+    var e=0.014;   /* 대장 일대 레미콘 공장(부천공장·유진·쌍용·부국·선일)까지 프레임 안에 */
+    FAC_PLANTS.forEach(function(f){if(f.lat&&f.lng&&f.lat>=la1-e&&f.lat<=la2+e&&f.lng>=ln1-e&&f.lng<=ln2+e)out.push([f.lat,f.lng])});
+  }
+  return out;
+}
 function fitMapCurrent(opts){
   if(!LMAP||!LMARKS||!LMARKS.length)return;
   var pts=[];
   LMARKS.forEach(function(mk){try{var p=mk.getPosition();pts.push([p.lat(),p.lng()])}catch(e){}});
+  if(isNtMode(MAPMODE))pts=districtBounds(pts,MAPMODE);
   fitMapTo(pts,opts);
 }
 
@@ -4234,12 +4255,13 @@ function createHomeMap(){
         if(!LMAP)return;
         try{naver.maps.Event.trigger(LMAP,'resize')}catch(e){}
         movePill();
-        if(view==='home'&&HOME_TAB==='map'&&MAP_AUTOFIT){fitMapCurrent({maxZ:isNtMode(MAPMODE)?16:13});scheduleLabels()}
+        if(view==='home'&&HOME_TAB==='map'&&MAP_AUTOFIT){fitMapCurrent({maxZ:modeFitMaxZ()});scheduleLabels()}
       },80);
     });
     var mb=$('mapBox');if(mb)MAP_RO.observe(mb);
   }
 }
+var HOME_MAP_PEND=false;
 function refreshHomeMap(keepView){
   MAPMODE=HMODE;
   syncHomeMapChrome();
@@ -4259,7 +4281,16 @@ function refreshHomeMap(keepView){
     }
   };
   if(window.naver&&naver.maps){if(!LMAP)createHomeMap();draw()}
-  else loadNaverMaps(function(){if(window.naver&&naver.maps){if(!LMAP)createHomeMap();draw()}});
+  else if(!HOME_MAP_PEND){
+    HOME_MAP_PEND=true;
+    loadNaverMaps(function(){
+      HOME_MAP_PEND=false;
+      if(!(window.naver&&naver.maps))return;
+      if(view!=='home'||HOME_TAB!=='map'||!DATA)return;
+      if(!LMAP)createHomeMap();
+      draw();
+    });
+  }
 }
 
 /* ---------- 목록 탭: 신도시 블록 목록(부천대장·인천계양) ---------- */
@@ -5414,15 +5445,25 @@ function drawDistrict(key,keepView){
     var fmk=NTMK[key+'|'+f.id];
     if(fmk){var p=fmk.getPosition();focusMarker(fmk,[p.lat(),p.lng()],16);applyNewTips();scheduleLabels();syncHomeMapChrome();return}
   }
-  if(bounds.length&&!keepView){fitMapTo(bounds,{maxZ:16});MAP_AUTOFIT=true}
+  if(bounds.length&&!keepView){fitMapTo(districtBounds(bounds,key),{maxZ:18});MAP_AUTOFIT=true}
   applyNewTips();scheduleLabels();syncHomeMapChrome();
 }
+var NM_CBS=[],NM_LOADING=false;
 function loadNaverMaps(cb){
   if(window.naver&&window.naver.maps)return cb();
+  NM_CBS.push(cb);
+  if(NM_LOADING)return;
+  NM_LOADING=true;
   var js=document.createElement('script');
   js.src='https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=r96sah6xec';
-  js.onload=function(){cb()};
-  js.onerror=function(){toast('네이버 지도를 불러오지 못했습니다.');cb()};
+  var done=function(ok){
+    NM_LOADING=false;
+    var q=NM_CBS;NM_CBS=[];
+    if(!ok)toast('네이버 지도를 불러오지 못했습니다.');
+    q.forEach(function(f){try{f()}catch(e){}});
+  };
+  js.onload=function(){done(true)};
+  js.onerror=function(){done(false)};
   document.head.appendChild(js);
 }
 function demolishSVG(pend){
@@ -5572,7 +5613,7 @@ function drawMarkers(keepView){
     LMARKS.push(mk);bounds.push(latlng);LMKPK[s.id]=mk;
     if(MAPFOCUS&&((MAPFOCUS.kind==='region'&&s._tab===MAPFOCUS.tab)||(MAPFOCUS.kind==='prio'&&!isStruck(s)&&(hasPrio(s,'관심')||hasPrio(s,'착공임박')))))rb.push(latlng);
   });
-  if(bounds.length&&!keepView){if(!applyPendingFocus(rb)){fitMapTo(bounds,{maxZ:13});MAP_AUTOFIT=true}}
+  if(bounds.length&&!keepView){if(!applyPendingFocus(rb)){fitMapTo(bounds,{maxZ:18});MAP_AUTOFIT=true}}
   applyNewTips();scheduleLabels();syncHomeMapChrome();
 }
 var MAPFOCUS=null,LMKPK={};
@@ -5813,7 +5854,7 @@ function applyPendingFocus(rb){
   if(f.kind==='region'||f.kind==='prio'){
     var b=rb||[];
     if(b.length){
-      fitMapTo(b,{maxZ:15});MAP_AUTOFIT=true;
+      fitMapTo(b,{maxZ:18});MAP_AUTOFIT=true;
     }else if(f.kind==='region'&&CENTERS[f.tab]){
       var tc=tabCenter(f.tab);
       MAP_AUTOFIT=false;
@@ -5947,8 +5988,8 @@ function syncGovBtn(){renderMapControls()}
 function syncCtBtn(){renderMapControls()}
 function refitAfterFilter(){
   if(!LMAP)return;
-  if(isNtMode(MAPMODE)){drawDistrict(MAPMODE,true);fitMapCurrent({maxZ:16});MAP_AUTOFIT=true}
-  else if(MAPMODE==='personal'){drawMarkers(true);fitMapCurrent({maxZ:13});MAP_AUTOFIT=true}
+  if(isNtMode(MAPMODE)){drawDistrict(MAPMODE,true);fitMapCurrent({maxZ:modeFitMaxZ()});MAP_AUTOFIT=true}
+  else if(MAPMODE==='personal'){drawMarkers(true);fitMapCurrent({maxZ:11});MAP_AUTOFIT=true}
   else syncHomeMapChrome();
 }
 function setGovFilter(on,noDraw){
