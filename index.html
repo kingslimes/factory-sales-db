@@ -872,6 +872,14 @@ html.home-map #vHome{flex:1 1 auto;min-height:0;display:flex;flex-direction:colu
 .adm{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;line-height:1.5;margin-top:0}
 .adm.market{background:rgba(96,165,250,.26);border-color:rgba(147,197,253,.68);color:#f0f9ff}
 
+/* ---------- V2.7.0 — 공장 전환(부천 | 서인천) 슬라이드 세그먼트 — 지도 | 목록 탭 바로 위 ---------- */
+.plantslide{flex:none;position:relative;display:flex;gap:3px;margin:5px 0 0;padding:3px;border-radius:11px;background:var(--seg-track);border:1px solid var(--line2)}
+.plantslide .ps-pill{position:absolute;top:3px;bottom:3px;left:0;width:0;z-index:0;pointer-events:none;border-radius:8px;background:linear-gradient(180deg,#2d588a 0%,#1e3a5f 62%,#17304f 100%);box-shadow:0 1px 3px rgba(16,36,59,.32), inset 0 1px 0 rgba(255,255,255,.2);transition:transform .22s ease, width .22s ease}
+.plantslide .ps-seg{position:relative;z-index:1;flex:1 1 0;min-width:0;min-height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--seg-ink);font-size:12px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;cursor:pointer}
+.plantslide .ps-seg.on{color:#fff}
+.plantslide .ps-seg:active{opacity:.86}
+@media (max-width:430px){.plantslide .ps-seg{min-height:26px;font-size:11.5px}}
+
 /* ---------- 메인 2탭: 지도 | 목록 ---------- */
 .tabs{flex:none;display:flex;gap:4px;margin:6px 0 0;padding:3px;background:var(--seg-track);border-radius:11px}
 .tab{flex:1 1 0;min-width:0;min-height:30px;border-radius:8px;font-size:12.5px;font-weight:800;color:var(--seg-ink);display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:-.01em;white-space:nowrap}
@@ -1368,7 +1376,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 <body>
 <header class="top">
   <div class="top-in">
-    <div><div class="kicker">한일시멘트 부천공장</div><h1>레미콘 영업지도</h1></div>
+    <div><div class="kicker" id="topKicker">한일시멘트 부천공장</div><h1>레미콘 영업지도</h1></div>
     <div class="top-right">
       <div class="when"><span id="topAt">불러오는 중</span></div>
       <div class="acts">
@@ -1382,6 +1390,12 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 </header>
 <main>
   <section id="vHome">
+    <!-- V2.7.0 — 공장 전환: 지도 | 목록 탭 바로 위 부천 | 서인천 슬라이드 -->
+    <div class="plantslide" id="plantSlide" role="tablist" aria-label="공장 전환" data-plant="bucheon">
+      <span class="ps-pill" id="plantPill" aria-hidden="true"></span>
+      <button class="ps-seg on" type="button" role="tab" aria-selected="true" data-plant="bucheon">부천</button>
+      <button class="ps-seg" type="button" role="tab" aria-selected="false" data-plant="seoincheon">서인천</button>
+    </div>
     <nav class="tabs" role="tablist" aria-label="화면 전환">
       <button class="tab on" id="tabBtnMap" type="button" role="tab" aria-selected="true" data-tab="map">🗺️ 지도</button>
       <button class="tab" id="tabBtnList" type="button" role="tab" aria-selected="false" data-tab="list">📋 목록 <span class="newmini" id="tabNewBadge">NEW 0</span></button>
@@ -1887,10 +1901,50 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.6.8';
+/* ---------- V2.7.0 — 공장 전환(부천 | 서인천) ----------
+   지도|목록 탭 바로 위 슬라이드로 공장을 고른다. 고른 공장은 기기에 기억(hanil_plant_v1)된다.
+   · 부천: 기존 공장발주 데이터베이스 시트 + 신도시 부천대장·인천계양
+   · 서인천: 서인천공장 영업지도 시트(인천 전권역 9개 구) + 신도시 인천계양만 공유 */
+var PLANT='bucheon';
+try{var _pl0=localStorage.getItem('hanil_plant_v1');if(_pl0==='seoincheon')PLANT='seoincheon'}catch(e){}
+var PLANT_INFO={
+  bucheon:{key:'bucheon',label:'한일시멘트 부천공장',short:'부천',addr:'경기 부천시 오정구 석천로 488',tel:'032-671-3818',lat:37.52938,lng:126.770638},
+  seoincheon:{key:'seoincheon',label:'한일시멘트 서인천공장',short:'서인천',addr:'인천광역시 서해구 봉수대로 501번길 37 (원창동)',tel:'032-578-7255',lat:37.519652,lng:126.657224}
+};
+function plantInfo(){return PLANT_INFO[PLANT]||PLANT_INFO.bucheon}
+function movePlantPill(){
+  var box=$('plantSlide'),pill=$('plantPill');if(!box||!pill)return;
+  var b=box.querySelector('.ps-seg.on');if(!b){pill.style.width='0';return}
+  var br=box.getBoundingClientRect(),r=b.getBoundingClientRect();
+  if(!r.width){pill.style.width='0';return}
+  pill.style.width=r.width+'px';
+  pill.style.transform='translateX('+(r.left-br.left-box.clientLeft)+'px)';
+}
+function syncPlantUI(){
+  var pi=plantInfo();
+  var k=$('topKicker');if(k)k.textContent=pi.label;
+  var box=$('plantSlide');
+  if(box){
+    box.setAttribute('data-plant',PLANT);
+    [].forEach.call(box.querySelectorAll('.ps-seg'),function(b){
+      var on=b.getAttribute('data-plant')===PLANT;
+      b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');
+    });
+  }
+  var mb=$('marketBtn');if(mb){mb.hidden=(PLANT!=='bucheon');mb.style.display=(PLANT==='bucheon')?'':'none'}   /* 시황은 부천권 데이터 — 서인천에서는 숨김(버튼 CSS display가 hidden을 덮어써 style로도 숨김) */
+  var dj=document.querySelector('#segTrack .seg[data-mode="daejang"]');
+  if(dj){dj.hidden=(PLANT==='seoincheon');dj.style.display=(PLANT==='seoincheon')?'none':''}
+  var pk=$('ntPick')?$('ntPick').querySelector('.ntpick-btn[data-key="daejang"]'):null;
+  if(pk){pk.hidden=(PLANT==='seoincheon');pk.style.display=(PLANT==='seoincheon')?'none':''}
+  var sub=$('listNtSub');if(sub)sub.textContent=(PLANT==='seoincheon')?'인천계양지구 (부천공장 공유)':'부천대장 · 인천계양';
+  if(typeof renderSegChips==='function'&&DATA)renderSegChips();
+  movePlantPill();
+}
+var APP_VER='V2.7.0';
 /* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.0',date:'2026-12-24',note:'🏭 공장 전환(부천 | 서인천) 슬라이드 + 서인천공장 영업지도 분리 — ① 지도|목록 탭 바로 위 「부천 | 서인천」 슬라이드 세그먼트(transition .22s)로 공장 전환, 상단 제목도 「한일시멘트 부천공장 ↔ 한일시멘트 서인천공장」 연동, 고른 공장은 기기에 기억 ② 서인천공장(인천광역시 서해구 봉수대로 501번길 37 원창동 · 032-578-7255) 핀 배치, 거리 재기 출발지도 서인천공장으로 ③ 서인천은 완전 분리 새 구글 시트 「서인천공장 영업지도」의 인천 전권역 9개 구(검단·서해·계양·부평·미추홀·제물포·영종·연수·남동)를 담당자 「미지정」 빈 상태로 시작 — 1군사·개인·단종·사업계획승인·관리처분인가·해체·철거 모두 부천과 분리(부천 데이터 섞임 0) ④ 신도시: 부천대장은 부천 전용(서인천에서 숨김), 인천계양은 부천 시트 신도시_블록을 공유(V2.6.8 핀 이동 저장 그대로) ⑤ 서인천 권역 외곽선(인천 9개 구 바깥 테두리) 추가, 서인천에서는 레미콘 공장 핀은 서인천공장 1곳만 ⑥ 열람 권한은 기존 SALESMAP_USERS 9명 그대로 — 부천↔서인천 양쪽 열람·입력 가능 ⑦ 서버 Code.gs: SEOINCHEON_SHEET_ID·plant 파라미터·공장별 캐시(getAll_seo_v1)·공용 신도시_블록 읽기/저장, 기존 부천 동작 100% 유지'},
   {ver:'V2.6.8',date:'2026-12-24',note:'📍 신도시(부천대장·인천계양) 블록 핀 위치 이동 — ① 부천대장·인천계양 블록 핀을 꾹 누르기(약 500ms) 또는 PC 우클릭하면 작은 메뉴 「📍 위치 이동 · 취소」 (짧게 탭하면 기존처럼 블록 상세 팝업) ② 「📍 위치 이동」을 누르면 이동 모드 — 핀에 점선 링·펄스 강조, 핀을 드래그하거나 지도 원하는 곳을 탭하면 핀이 실시간 이동, 하단 플로팅 바 「A1 위치 이동 중 · 취소 | 저장」 ③ 저장 → 서버 saveNewtownPin 이 시트 「신도시_블록」 L열(위도)·M열(경도)에 소수점 6자리로 영구 저장 후 토스트 안내·즉시 반영(재접속·다른 기기 동일) ④ 취소 → 원래 좌표로 원복 ⑤ 개인·단종 / 1군사 / 레미콘 공장 핀에서는 메뉴 미노출 · V2.6.7 지도→목록 연동 · V2.6.6 범례 · V2.6.5 시황/삭제대상 필터 변경 없음'},
   {ver:'V2.6.7',date:'2026-12-24',note:'🗺️→📋 지도에서 보던 모드 그대로 「목록」 탭으로 이어짐 — ① 지도 부천대장 → 목록: 부천대장지구 블록 목록 바로 표시(부천대장 칩 자동 활성) ② 지도 인천계양 → 목록: 인천계양지구 블록 목록 바로 표시(인천계양 칩 자동 활성) ③ 개인·단종 → 목록: 착공임박·관심 / 검색 / 권역별 현장 / 모아보기(사업계획승인·관리처분인가·해체·철거)까지만 — 하단 신도시 카드·신도시 블록 목록·모아보기·보관함 숨김 ④ 1군사 → 목록: 1군사 전용 목록 자리(아직 자료 없음 → 「1군사 목록은 자료 등록 후 표시됩니다」 안내만, 추후 카드만 꽂으면 됨) ⑤ 블록 목록의 부천대장·인천계양 칩을 누르면 지도 모드도 함께 바뀜 · 지도·범례(V2.6.6)·시황(V2.6.5)·권한·시트 데이터 변경 없음'},
   {ver:'V2.6.6',date:'2026-12-23',note:'🏗️ 지도 범례 정리 — ① 해체·철거 범례 아이콘을 회색 공장(legendFacSvg)에서 지도 핀과 같은 갈색 포크레인(#b45309 원·흰 굴삭기, legendDemSvg)으로 복원 ② 개인·단종·1군사 범례 맨 뒤에 레미콘 공장 아이콘(legendFacSvg) 추가 ③ 회색 점 라벨 「21일 경과」 → 「기간 경과」'},
@@ -2387,7 +2441,7 @@ function saveFieldSeq(s,field,val,ok,fail){
   function pump(){
     if(!q.length){FIELD_SAVE_RUN[key]=false;delete FIELD_SAVE_Q[key];return}
     var j=q[0];
-    call('saveField',[j.tab,s.id,j.field,j.val],function(res){
+    call('saveField',[j.tab,s.id,j.field,j.val,PLANT],function(res){
       q.shift();
       try{if(j.ok)j.ok(res)}finally{pump()}
     },function(m){
@@ -2451,7 +2505,7 @@ function uploadPhotoData(s,data,w,h,fname,opt){
   var nm=(fname||'현장사진').replace(/\.[A-Za-z0-9]+$/,'').slice(-60)+'.jpg';
   var hadMax=(s.photos||[]).length>=PHOTO_MAX;
   if(opt.onUploadStart)opt.onUploadStart(w,h);
-  call('uploadSitePhoto',[tabOf(s),s.id,b64,'image/jpeg',nm],function(res){
+  call('uploadSitePhoto',[tabOf(s),s.id,b64,'image/jpeg',nm,PLANT],function(res){
     if(res&&res.photos)s.photos=res.photos;
     else if(res&&res.url)s.photos=(s.photos||[]).concat([res.url]);
     s.upd=(res&&res.upd)||stampEdit();
@@ -2629,9 +2683,10 @@ function refreshCurSites(){
    getAll 결과를 브라우저에 저장해 두고, 앱을 열면 마지막 자료로 화면을 먼저 띄운 뒤
    서버에서 최신 자료가 오면 조용히 갈아 끼운다(0.2초 안에 화면이 보이게). */
 var CACHE_KEY='hanil_db_cache_v1';
+function cacheKeyNow(){return PLANT==='seoincheon'?(CACHE_KEY+'_seoincheon'):CACHE_KEY}
 function cacheLoad(){
   try{
-    var raw=localStorage.getItem(CACHE_KEY);if(!raw)return null;
+    var raw=localStorage.getItem(cacheKeyNow());if(!raw)return null;
     var c=JSON.parse(raw);
     if(!c||!c.data||!c.data.regions||!c.data.regions.length)return null;
     return c;
@@ -2639,9 +2694,9 @@ function cacheLoad(){
 }
 function cacheSave(d){
   /* 용량 초과·사생활 보호 모드 등으로 저장이 안 되면 그냥 넘어간다(화면은 정상 동작) */
-  try{localStorage.setItem(CACHE_KEY,JSON.stringify({at:d.at||'',saved:Date.now(),data:d}))}catch(e){}
+  try{localStorage.setItem(cacheKeyNow(),JSON.stringify({at:d.at||'',saved:Date.now(),data:d}))}catch(e){}
 }
-function cacheClear(){try{localStorage.removeItem(CACHE_KEY)}catch(e){}}
+function cacheClear(){try{localStorage.removeItem(cacheKeyNow())}catch(e){}}
 /* 첫 화면 깜빡임 방지 — <head> 선행 스크립트가 붙인 html.pre-restore 를 떼어 본문을 보이게 한다 */
 function preRestoreOff(){try{document.documentElement.classList.remove('pre-restore')}catch(e){}}
 
@@ -2791,13 +2846,50 @@ function load(){
   }else{
     $('regions').textContent='';$('regions').appendChild(el('div','loading','시트를 읽는 중…'));
   }
-  call('getAll',[],function(d){applyData(d)},function(){
+  var pl0=PLANT;
+  call('getAll',[pl0],function(d){if(pl0!==PLANT)return;applyData(d)},function(){
+    if(pl0!==PLANT)return;
     $('topAt').textContent=(DATA&&DATA.at)?DATA.at+' 기준 (최신 확인 실패)':'불러오지 못했습니다';
     lockClose();
   });
 }
+/* V2.7.0 — 공장 전환(부천 ↔ 서인천). 고른 공장의 캐시가 있으면 바로 그리고 서버 getAll(plant) 로 최신 자료를 받는다. */
+function setPlant(p){
+  p=(p==='seoincheon')?'seoincheon':'bucheon';
+  if(PLANT===p)return;
+  ntMoveAbort();ntMenuHide();closeDist();closeInfoWin();
+  PLANT=p;try{localStorage.setItem('hanil_plant_v1',p)}catch(e){}
+  if(PLANT==='seoincheon'){
+    if(HMODE==='daejang')HMODE='gyeyang';
+    if(LISTMODE==='daejang'){LISTMODE='gyeyang';NT_PICK='gyeyang';}
+    if(NT.key==='daejang')NT.key='gyeyang';
+  }
+  MAPMODE=HMODE;PRIO_ONLY=false;MAP_REGS={};MAPFOCUS=null;MAP_AUTOFIT=true;
+  DATA=null;cur=null;clearMarks();clearBoundaries();
+  syncPlantUI();
+  if(LMAP&&window.naver&&naver.maps){try{drawFacilities()}catch(e){}}
+  if(view!=='home'){view='home';HOME_TAB='map';NAV={v:'home',mode:'',arg:'',layer:'',pk:''};}
+  if(HOME_TAB==='list')LISTMODE=normHomeMode(LISTMODE||HMODE);
+  var c=cacheLoad();
+  if(c){DATA=c.data;REPS=c.data.reps||[];fillRepList();ntIndex();}
+  if(DATA){
+    renderHome();syncHomeLayout();
+    if(HOME_TAB==='map')refreshHomeMap(false);
+  }else{
+    $('topAt').textContent='불러오는 중';
+    $('prioTop').textContent='';$('regions').textContent='';$('regions').appendChild(el('div','loading','시트를 읽는 중…'));
+    $('moreRows').textContent='';$('boxRows').textContent='';$('ntRows').textContent='';
+    syncHomeLayout();syncNewTop();
+    if(HOME_TAB==='map'){syncHomeMapChrome();if(LMAP){MAP_AUTOFIT=false;LMAP.setCenter(new naver.maps.LatLng(plantInfo().lat,plantInfo().lng));LMAP.setZoom(11,false);}}
+  }
+  pushNav(homeNavState());
+  try{window.scrollTo(0,0)}catch(e){}
+  var pl=PLANT;
+  call('getAll',[pl],function(d){if(pl!==PLANT)return;applyData(d)},function(){if(pl!==PLANT)return;toast('자료를 불러오지 못했습니다');lockClose()});
+}
 function fillRepList(){var dl=$('repList');if(!dl)return;dl.textContent='';REPS.forEach(function(n){var o=el('option');o.value=n;dl.appendChild(o)})}
 function renderHome(){
+  if(PLANT==='seoincheon'&&NT_PICK==='daejang')NT_PICK='gyeyang';
   /* 관리제외 6개월(180일)이 지난 현장은 첫 화면 숫자에서도 뺀다 — 목록·지도와 같은 셈법.
      5분 유예가 끝난 관리제외(isStruck) 현장도 전체 건수·상태 6칸·계약(한일·한일+타사·미정)에서는 빼고(V1.83),
      계약 '타사'만 관리제외(타사계약 포함) 현장을 그대로 센다 — 칸 숫자와 모아보기 목록 건수를 맞춘다. */
@@ -2890,6 +2982,7 @@ function renderHome(){
   dm.appendChild(dsb);dg.appendChild(dm);dg.onclick=openDemolish;dc.appendChild(dg);$('moreRows').appendChild(dc);
   var nb=$('ntRows');
   ['daejang','gyeyang'].forEach(function(k){
+    if(PLANT==='seoincheon'&&k==='daejang')return;   /* V2.7.0 — 부천대장은 부천공장 전용 */
     var s=ntSum(k),card=el('div','reg ntreg nt-'+k),go=el('button','reg-go');
     go.appendChild(el('span','reg-idx','🏙️'));
     var mid=el('div'),head=el('div','reg-head');head.appendChild(el('div','reg-name',NTKEY[k].name));
@@ -2919,7 +3012,10 @@ function renderHome(){
   syncNewTop();   /* 「NEW N」 배지도 같은 자료로 맞춘다(V2.14: 「권역별 현장」 제목 옆) */
   renderListNt();
   syncListMode();   /* V2.6.7 — 지도 모드에 맞는 목록 영역만 보이게 */
-  $('note').textContent='데이터: 구글 시트(매일 공공데이터포털 건축인허가정보 + 5개 권역 사업계획승인·관리처분인가 고시로 자동 갱신, 기타 지역은 수기 입력) · 신축·사업계획승인 표시 · '+(DATA.info[0]||'')+' · 입력값은 시트에 바로 저장되어 전 직원이 함께 봅니다.';
+  $('note').textContent=(PLANT==='seoincheon'
+    ? '데이터: 구글 시트 서인천공장 영업지도(서인천공장 영업팀 직접 입력) · 인천계양지구는 부천공장 신도시_블록 공유 · '
+    : '데이터: 구글 시트(매일 공공데이터포털 건축인허가정보 + 5개 권역 사업계획승인·관리처분인가 고시로 자동 갱신, 기타 지역은 수기 입력) · 신축·사업계획승인 표시 · ')
+    +(DATA.info[0]||'')+' · 입력값은 시트에 바로 저장되어 전 직원이 함께 봅니다.';
 }
 /* 첫 화면 맨 아래 1줄 카드 — 부천대장/인천계양 카드와 같은 모양 */
 function homeLine(root,icon,name,count,extra,fn,cls){
@@ -2937,7 +3033,7 @@ function mgrBadge(r){
   b.onclick=function(){
     var inp=el('input','mgr-input');inp.value=r.mgr||'';inp.placeholder='이름';b.replaceWith(inp);inp.focus();var done=false;
     function save(){if(done)return;done=true;var v=inp.value.trim();
-      if(v!==(r.mgr||'')){call('saveManager',[r.tab,v],function(){r.mgr=v;cacheSave(DATA);toast(r.name+' 담당자 저장')});r.mgr=v}
+      if(v!==(r.mgr||'')){call('saveManager',[r.tab,v,PLANT],function(){r.mgr=v;cacheSave(DATA);toast(r.name+' 담당자 저장')});r.mgr=v}
       inp.replaceWith(mgrBadge(r))}
     inp.onblur=save;inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();save()}};
   };
@@ -3079,7 +3175,7 @@ function applyNav(st){
   }
   if(NAV.v==='score'){if(DATA){renderScore();show('score')}return}
   /* 지도 팝업에서 바꾼 「민간발주 있음」·NEW 해제가 리스트 카드·부제·열린 편집창에 그대로 보이도록 돌아올 때마다 다시 그린다 */
-  if(NAV.v==='nt'){NT.key=NAV.mode||'daejang';renderNt();ntSubRefresh();show('nt');
+  if(NAV.v==='nt'){NT.key=NAV.mode||'daejang';if(PLANT==='seoincheon'&&NT.key==='daejang')NT.key='gyeyang';renderNt();ntSubRefresh();show('nt');
     if(NAV.layer==='editor'&&NAV.pk)scrollCardEl(ntOpenEditorByPk(NAV.pk));
     return}
   if(NAV.v==='region'&&DATA){
@@ -3376,8 +3472,8 @@ function more(){
 function runRegionSearch(){F.q=$('q2').value.trim();if(!cur.tab&&!F.q){show('home');return}renderList()}
 bindSearch('q2',runRegionSearch);
 $('back').onclick=function(){$('q').value='';goBack()};
-$('rReload').onclick=function(){var t=cur.tab;call('getRegion',[t],function(r){var i=DATA.regions.findIndex(function(x){return x.tab===t});DATA.regions[i]=r;cur=r;cur.mode='tab';renderRegion();toast('시트에서 다시 읽었습니다')})};
-var mgt;$('rMgr').oninput=function(){clearTimeout(mgt);var v=$('rMgr').value.trim(),r=cur;mgt=setTimeout(function(){$('rMgrState').textContent='저장 중…';call('saveManager',[r.tab,v],function(){r.mgr=v;cacheSave(DATA);$('rMgrState').textContent='저장됨'},function(){$('rMgrState').textContent='저장 실패'})},600)};
+$('rReload').onclick=function(){var t=cur.tab;call('getRegion',[t,PLANT],function(r){var i=DATA.regions.findIndex(function(x){return x.tab===t});DATA.regions[i]=r;cur=r;cur.mode='tab';renderRegion();toast('시트에서 다시 읽었습니다')})};
+var mgt;$('rMgr').oninput=function(){clearTimeout(mgt);var v=$('rMgr').value.trim(),r=cur;mgt=setTimeout(function(){$('rMgrState').textContent='저장 중…';call('saveManager',[r.tab,v,PLANT],function(){r.mgr=v;cacheSave(DATA);$('rMgrState').textContent='저장됨'},function(){$('rMgrState').textContent='저장 실패'})},600)};
 
 /* ---------- 현장 카드 ---------- */
 function tabOf(s){return s._tab||cur.tab}
@@ -3394,7 +3490,7 @@ function togglePrio(s,key){
 function prioLabel(v){return v==='관심,착공임박'?'착공임박·관심':(v||'')}
 function setPrio(s,val,paint){
   var old=s.prio||'',ou=s.upd;s.prio=val||'';markDirty(s);if(paint)paint();
-  call('saveField',[tabOf(s),s.id,'prio',val||''],function(res){s.upd=(res&&res.upd)||stampEdit();markDirty(s);cacheSave(DATA);if(paint)paint();toast(val?('우선표시 '+prioLabel(val)+' · 리스트 맨 위'):'우선표시 해제');if(view==='region'){renderList();scrollToCard(s.id)}},
+  call('saveField',[tabOf(s),s.id,'prio',val||'',PLANT],function(res){s.upd=(res&&res.upd)||stampEdit();markDirty(s);cacheSave(DATA);if(paint)paint();toast(val?('우선표시 '+prioLabel(val)+' · 리스트 맨 위'):'우선표시 해제');if(view==='region'){renderList();scrollToCard(s.id)}},
     function(){s.prio=old;s.upd=ou;if(paint)paint()});
 }
 /* ⭐관심·🔥착공임박은 리스트 맨 위(착공임박 → 관심 → 사업계획승인 → 일반) */
@@ -3526,7 +3622,7 @@ function card(s){
     if(!isNew(s)||ok2.className.indexOf('busy')>=0)return;
     if(!PW){toast('접속 비밀번호를 입력해야 저장됩니다.');return}
     ok2.className='sact new busy';
-    call('clearSiteNew',[tabOf(s),s.id],function(){
+    call('clearSiteNew',[tabOf(s),s.id,PLANT],function(){
       s.upd=stampEdit();markDirty(s);cacheSave(DATA);ok2.className='sact new';paint();rSubRefresh();
       /* 🆕 미확인 NEW 모아보기에서 확인하면 그 현장은 목록에서 빠진다(V2.12) */
       if(view==='region'&&cur&&cur.mode==='new')renderList();
@@ -3688,7 +3784,7 @@ function editor(s,paint){
   function delPhoto(u,btn){
     if(!confirm('이 사진을 현장 사진 목록에서 지울까요?\n(드라이브에 있는 사진 파일은 그대로 남습니다)'))return;
     btn.disabled=true;stt.className='state';stt.textContent='사진 삭제 중…';
-    call('deleteSitePhoto',[tabOf(s),s.id,u],function(res){
+    call('deleteSitePhoto',[tabOf(s),s.id,u,PLANT],function(res){
       s.photos=(res&&res.photos)||[];s.upd=stampEdit();markDirty(s);cacheSave(DATA);syncPhotos();paint();stt.textContent='사진을 목록에서 지웠습니다';
     },function(){btn.disabled=false;stt.className='state err';stt.textContent='사진을 지우지 못했습니다 — 다시 시도해 주세요'});
   }
@@ -3846,7 +3942,7 @@ function editor(s,paint){
     markDirty(s);
     syncChips();syncCtChips();showRivalRow();syncExcl();paint();syncMemoBox();
     stt.className='state';stt.textContent=rawExclude(s)?'저장 중… (5분 유예)':'저장 중…';
-    call('saveExclusion',[tabOf(s),s.id,o],function(res){
+    call('saveExclusion',[tabOf(s),s.id,o,PLANT],function(res){
       if(res){s.ct=res.ct;s.st=res.st;s.tier1=res.tier1;if(res.gov!=null)s.gov=!!res.gov;if(res.memo!=null)s.memo=res.memo}
       s.upd=(res&&res.upd)||stampNow();
       if(!(s.st==='준공'||s.st==='관리제외'))preSt=s.st||'미착공(허가)';
@@ -3993,9 +4089,9 @@ function openAddForm(){
   cancel.onclick=function(){goBack()};
   f.onsubmit=function(e){e.preventDefault();if(!nm.value.trim()||!ad.value.trim()){toast('현장명과 주소를 입력해 주세요');return}
     ok.disabled=true;ok.textContent='추가 중…';var t=cur.tab;
-    call('addSite',[t,{nm:nm.value,ad:ad.value,sg:sg.value,ar:ar.value,us:us.value,pd:pd.value,con:con.value}],function(){
+    call('addSite',[t,{nm:nm.value,ad:ad.value,sg:sg.value,ar:ar.value,us:us.value,pd:pd.value,con:con.value},PLANT],function(){
       area.textContent='';flushPendingData();NAV.layer='';try{history.replaceState(NAV,'')}catch(e){};toast('시트에 추가했습니다');
-      call('getRegion',[t],function(r){var i=DATA.regions.findIndex(function(x){return x.tab===t});DATA.regions[i]=r;cur=r;cacheSave(DATA);renderRegion()})},
+      call('getRegion',[t,PLANT],function(r){var i=DATA.regions.findIndex(function(x){return x.tab===t});DATA.regions[i]=r;cur=r;cacheSave(DATA);renderRegion()})},
       function(){ok.disabled=false;ok.textContent='시트에 추가'})};
   area.appendChild(f);nm.focus();
 };
@@ -4260,7 +4356,7 @@ $('codeResend').onclick=function(){
 function syncTopH(){var hd=document.querySelector('.top');if(hd)document.documentElement.style.setProperty('--topH',hd.offsetHeight+'px')}
 window.addEventListener('resize',syncTopH);
 function boot(){
-  syncTopH();
+  syncTopH();syncPlantUI();
   if(!PW){
     preRestoreOff();   /* 토큰이 없으면 복원할 화면도 없다 — 숨김을 풀고 로그인부터 */
     $('lock').hidden=false;RESET_MODE=false;
@@ -4492,7 +4588,7 @@ $('trGo').onclick=function(){
   if(from===to){$('trMsg').textContent='전출자와 전입자가 같습니다.';return}
   if(!confirm(from+' → '+to+' 로 현장 담당자를 모두 바꾸고 명단을 교체할까요?'))return;
   $('trGo').disabled=true;$('trMsg').textContent='인수인계 중…';
-  call('transferRep',[adm,from,to],function(res){
+  call('transferRep',[adm,from,to,PLANT],function(res){
     $('trGo').disabled=false;
     var n=(res&&res.count)||0;
     if(res&&res.reps){REPS=res.reps;fillRepList();fillTrFrom();$('adReps').value=REPS.join(', ')}
@@ -4516,7 +4612,7 @@ var LISTMODE='personal';
 var MODE_TITLE={tier1:'1군사',personal:'개인·단종 현장',daejang:'부천대장',gyeyang:'인천계양'};
 function isNtMode(m){return m==='daejang'||m==='gyeyang'}
 function isSiteMode(m){return m==='personal'||m==='tier1'}
-function normHomeMode(m){if(m==='sites'||!m)return HMODE||'personal';if(m==='personal'||m==='tier1'||NEWTOWN[m])return m;return 'personal'}
+function normHomeMode(m){if(m==='sites'||!m)return HMODE||'personal';if(PLANT==='seoincheon'&&m==='daejang')return 'gyeyang';if(m==='personal'||m==='tier1'||NEWTOWN[m])return m;return 'personal'}
 function homeNavState(){return {v:'home',mode:'',arg:'',layer:'',pk:'',tab:HOME_TAB,hmode:HMODE,lmode:LISTMODE}}
 function sitePoolFor(mode){
   if(!DATA)return [];
@@ -4566,11 +4662,14 @@ function clearBoundaries(){
   BND_POLYS=[];
   var mp=document.getElementById('map');if(mp)mp.setAttribute('data-bnd-count','0');
 }
+function activeBoundary(){return (PLANT==='seoincheon'&&typeof SALES_BND_SEO!=='undefined'&&SALES_BND_SEO)?SALES_BND_SEO:((typeof SALES_BND!=='undefined'&&SALES_BND)?SALES_BND:null)}
+function activeBoundaryPts(){var b=activeBoundary();var pts=[];if(b)b.regions.forEach(function(r){(r.polygons||[]).forEach(function(ring){ring.forEach(function(p){pts.push(p)})})});return pts}
 function drawBoundaries(){
   clearBoundaries();
   var mp=document.getElementById('map');
   if(!LMAP||!window.naver||!naver.maps||!BND_ON||!isSiteMode(MAPMODE)){if(mp)mp.setAttribute('data-bnd-on','0');return}
-  var regs=(typeof SALES_BND!=='undefined'&&SALES_BND&&SALES_BND.regions)||[];
+  var bnd=activeBoundary();
+  var regs=(bnd&&bnd.regions)||[];
   regs.forEach(function(r){
     var added=(r.type==='added');
     (r.polygons||[]).forEach(function(ring){
@@ -4598,7 +4697,7 @@ function renderLegend(){
       +'<span class="legitem"><i class="ntdot-lg" style="background:#3b82f6"></i>시공사 확정(예정)</span>'
       +'<span class="legitem"><i class="ntdot-lg" style="background:#f59e0b"></i>시공사 미정</span>'
       +'<span class="legitem"><i class="lgov">관</i>관급</span>'
-      +'<span class="legitem"><i class="pin-fac">'+legendFacSvg()+'</i>레미콘 공장 (25)</span>';
+      +'<span class="legitem"><i class="pin-fac">'+legendFacSvg()+'</i>레미콘 공장 ('+activeFacPlants().length+')</span>';
   }else if(MAPMODE==='tier1'){
     bar.innerHTML=bndToggleHtml()+'<span class="sumchip">1군사 <b>'+nf(MAP_SHOWN_N)+'</b>곳</span>'
       +'<span class="legitem"><i class="pin-excl"></i>1군사 현장 (관리제외 검은 점)</span>'
@@ -5040,6 +5139,10 @@ var FAC_PLANTS=[
  {n:'우진(고양)',c:'우진레미콘(주)',a:'경기 고양시 덕양구 흥도로 79',t:'031-971-8980',lat:37.615645,lng:126.865262,bp:2,capa:420,trucks:70,silo:800},
  {n:'유진(서서울)',c:'유진기업(주)',a:'경기 고양시 덕양구 통일로493번길 35',t:'031-966-9111',lat:37.675487,lng:126.883581,bp:4,capa:900,trucks:150,silo:5170}
 ];
+/* V2.7.0 — 한일시멘트 서인천공장(인천광역시 서해구 봉수대로 501번길 37 원창동 · 032-578-7255) 핀.
+   서인천 모드에서는 부천권 25곳 대신 이 공장 핀 하나만 지도에 그린다. 좌표: 카카오 지도 지오코딩 37.519652, 126.657224 */
+var SEO_FAC_PLANT={n:'한일시멘트 서인천공장',c:'한일시멘트(주)',a:'인천광역시 서해구 봉수대로 501번길 37 (원창동)',t:'032-578-7255',lat:37.519652,lng:126.657224,own:1};
+function activeFacPlants(){return PLANT==='seoincheon'?[SEO_FAC_PLANT]:FAC_PLANTS}
 var FAC_MARKS=[];
 function facSVG(c,d){return '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21V9l6-3.5L14 9v12z" fill="'+c+'"/><path d="M14 21V6h7v15z" fill="'+d+'"/><path d="M1 21.5h22" stroke="'+d+'" stroke-width="2.4" stroke-linecap="round"/></svg>'}
 function facHtml(f){
@@ -5051,7 +5154,7 @@ function drawFacilities(){
   if(!LMAP||!window.naver||!naver.maps)return;
   FAC_MARKS.forEach(function(m){try{m.setMap(null)}catch(e){}});
   FAC_MARKS=[];
-  FAC_PLANTS.forEach(function(f){
+  activeFacPlants().forEach(function(f){
     var mk=new naver.maps.Marker({
       position:new naver.maps.LatLng(f.lat,f.lng),
       map:LMAP,
@@ -5066,7 +5169,7 @@ function drawFacilities(){
     FAC_MARKS.push(mk);
   });
 }
-var CENTERS={'부천시':[37.503,126.766],'서울 강서·양천':[37.535,126.858],'서울 구로':[37.495,126.855],'서울 영등포':[37.520,126.906],'서울 동작':[37.502,126.952],'김포':[37.612,126.735],'시흥':[37.449473,126.799868],'기타 지역':[37.515,126.860],'기타지역':[37.515,126.860]};
+var CENTERS={'부천시':[37.503,126.766],'서울 강서·양천':[37.535,126.858],'서울 구로':[37.495,126.855],'서울 영등포':[37.520,126.906],'서울 동작':[37.502,126.952],'김포':[37.612,126.735],'시흥':[37.449473,126.799868],'기타 지역':[37.515,126.860],'기타지역':[37.515,126.860],/* V2.7.0 — 서인천공장 영업지도 인천 전권역 9개 구 탭 중심 */'인천_검단':[37.594,126.690],'인천_서해':[37.535,126.650],'인천_계양':[37.548,126.735],'인천_부평':[37.508,126.722],'인천_미추홀':[37.463,126.650],'인천_제물포':[37.475,126.632],'인천_영종':[37.490,126.560],'인천_연수':[37.408,126.680],'인천_남동':[37.437,126.730]};
 /* PRE_GEO: 현장 주소별 좌표 — 시트 312건(고유 주소 307건) 전수 지오코딩 */
 var PRE_GEO={
 "경기도부천시도당동117":"37.519936,126.79321",
@@ -5683,6 +5786,7 @@ function ntIndex(){
   });
 }
 function ntBlocks(key){
+  if(PLANT==='seoincheon'&&key==='daejang')return [];   /* V2.7.0 — 서인천에는 부천대장이 없다(인천계양만 공유) */
   var d=NEWTOWN[key];if(!d)return [];
   return d.blocks.map(function(b){
     var sh=NTSHEET[key+'|'+b.id]||null,o={};
@@ -5723,7 +5827,8 @@ function ntSubRefresh(){
   if(e)e.textContent='블록 '+nf(s.n)+'곳 · 합계 '+nf(s.units)+'세대 · 관급 '+nf(s.gov)+'세대 · 사급 '+nf(s.priv)+'세대'+(s.newc?' · NEW '+s.newc:'');
 }
 function openNt(key){
-  if(!NEWTOWN[key])key='daejang';
+  if(PLANT==='seoincheon'&&key==='daejang')key='gyeyang';
+  if(!NEWTOWN[key])key=(PLANT==='seoincheon')?'gyeyang':'daejang';
   NT.key=key;NT.q='';NT.f='';
   var q=$('ntQ');if(q)q.value='';
   renderNt();show('nt');
@@ -5744,7 +5849,8 @@ function ntOpenEditorByPk(id){
 /* 🏙️ 지구 지도 핀 팝업 → '블록 상세 / 발주사 입력'
    검색어·필터를 '전체'로 되돌린 뒤 이 지구 블록 리스트로 전환하고, 그 블록 카드로 스크롤해 편집창을 연다. */
 function ntFocusBlock(key,id){
-  if(!NEWTOWN[key])key='daejang';
+  if(PLANT==='seoincheon'&&key==='daejang')key='gyeyang';
+  if(!NEWTOWN[key])key=(PLANT==='seoincheon')?'gyeyang':'daejang';
   NT.key=key;NT.q='';NT.f='';
   var q=$('ntQ');if(q)q.value='';
   /* 현장 지도와 같은 이유 — show('nt')의 맨 위 고정이 블록 카드 스크롤을 덮어쓰지 않게 비켜 둔다(V1.77) */
@@ -6335,7 +6441,8 @@ function applyNewTips(){
   var z=LMAP.getZoom();
   el.setAttribute('data-map-zoom',z);
   if(z>=14)el.classList.add('zoom-new');else el.classList.remove('zoom-new');
-  if(z>=12)el.classList.add('zoom-fac');else el.classList.remove('zoom-fac');
+  /* V2.7.0 — 서인천 모드(현장 지도)는 공장 핀 1곳뿐이라 zoom 10부터 이름을 보여 준다(부천·신도시는 기존대로 12) */
+  if(z>=12||(PLANT==='seoincheon'&&isSiteMode(MAPMODE)&&z>=10))el.classList.add('zoom-fac');else el.classList.remove('zoom-fac');
 }
 function openMap(mode){
   mode=normHomeMode(mode);
@@ -6441,6 +6548,11 @@ function drawMarkers(keepView){
     if(MAPFOCUS&&((MAPFOCUS.kind==='region'&&s._tab===MAPFOCUS.tab)||(MAPFOCUS.kind==='prio'&&!isStruck(s)&&(hasPrio(s,'관심')||hasPrio(s,'착공임박')))))rb.push(latlng);
   });
   if(bounds.length&&!keepView){if(!applyPendingFocus(rb)){fitMapTo(bounds,{maxZ:18});MAP_AUTOFIT=true}}
+  else if(!bounds.length&&!keepView&&PLANT==='seoincheon'){   /* V2.7.0 — 서인천 첫 화면(현장 0곳): 인천 전권역 외곽선에 맞춰 보여 준다 */
+    var bp=BND_ON?activeBoundaryPts():[];
+    if(bp.length){fitMapTo(bp,{maxZ:11});MAP_AUTOFIT=true}
+    else{MAP_AUTOFIT=false;LMAP.setCenter(new naver.maps.LatLng(plantInfo().lat,plantInfo().lng));LMAP.setZoom(11,false)}
+  }
   applyNewTips();scheduleLabels();syncHomeMapChrome();
 }
 var MAPFOCUS=null,LMKPK={};
@@ -6495,6 +6607,8 @@ var ROUTE_START=(function(){
   if(!f)f=FAC_PLANTS[0];
   return {name:'한일시멘트 부천공장',lat:f.lat,lng:f.lng};
 })();
+/* V2.7.0 — 출발지: 부천 모드는 한일시멘트 부천공장, 서인천 모드는 한일시멘트 서인천공장 */
+function routeStartNow(){if(PLANT==='seoincheon'){var pi=plantInfo();return {name:pi.label,lat:pi.lat,lng:pi.lng}}return ROUTE_START}
 var ROUTE_CACHE={};
 var RT_TARGET=null,RT_POLY=null,RT_START_MK=null,RT_REQ=0,RT_FIT_T=null;
 var RT_NOTE='네이버 추천 경로 · 레미콘(3축 4종) 중량·높이 제한은 미반영(실제 운행 경로와 다를 수 있음)';
@@ -6553,14 +6667,14 @@ function renderRouteCard(){
   var card=$('routeCard');if(!card)return;
   if(!RT_TARGET){card.hidden=true;card.innerHTML='';rtSetShift();return}
   var t=RT_TARGET,res=t.route;
-  var hd='<div class="rc-hd"><span class="rc-title">🚚 부천공장 → '+esc(t.name||'현장')+'</span><button type="button" class="rc-x" id="routeClose" aria-label="거리 재기 닫기">✕ 닫기</button></div>';
+  var hd='<div class="rc-hd"><span class="rc-title">🚚 '+(PLANT==='seoincheon'?'서인천공장':'부천공장')+' → '+esc(t.name||'현장')+'</span><button type="button" class="rc-x" id="routeClose" aria-label="거리 재기 닫기">✕ 닫기</button></div>';
   var body;
   if(!res||res.loading){
     body='<div class="rc-load"><span class="rc-spin"></span>경로 계산 중…</div>';
   }else if(res.ok){
     body='<div class="rc-main"><b class="rc-km">'+res.km+' km</b><span class="rc-dot">·</span><span class="rc-min">'+distDurTxt(res.min)+'</span></div>'
       +'<div class="rc-note">'+RT_NOTE+'</div>'
-      +'<div class="rc-foot"><a class="rc-nav" href="'+esc(routeWebUrl(ROUTE_START,t))+'" data-nmap="'+esc(routeAppUrl(ROUTE_START,t))+'" target="_blank" rel="noopener" onclick="return openRouteNav(this,event)">🚛 네이버 길찾기</a></div>';
+      +'<div class="rc-foot"><a class="rc-nav" href="'+esc(routeWebUrl(routeStartNow(),t))+'" data-nmap="'+esc(routeAppUrl(routeStartNow(),t))+'" target="_blank" rel="noopener" onclick="return openRouteNav(this,event)">🚛 네이버 길찾기</a></div>';
   }else{
     body='<div class="rc-err">경로를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>'
       +'<div class="rc-foot"><button type="button" class="rc-retry" id="routeRetry">다시 시도</button></div>';
@@ -6578,25 +6692,25 @@ function rtClearLayers(){
 function rtDraw(){
   rtClearLayers();
   if(!LMAP||!window.naver||!naver.maps||!RT_TARGET)return;
-  var t=RT_TARGET;
+  var t=RT_TARGET;var RS=routeStartNow();
   RT_START_MK=new naver.maps.Marker({
-    position:new naver.maps.LatLng(ROUTE_START.lat,ROUTE_START.lng),
+    position:new naver.maps.LatLng(RS.lat,RS.lng),
     map:LMAP,
     icon:{content:'<span class="rt-start"><span class="rt-dot"></span><span class="rt-lb">출발</span></span>',anchor:new naver.maps.Point(8,8)},
-    zIndex:1500,title:'출발: '+ROUTE_START.name,clickable:false
+    zIndex:1500,title:'출발: '+RS.name,clickable:false
   });
   var res=t.route;
   if(res&&res.ok&&res.coords&&res.coords.length){
     RT_POLY=new naver.maps.Polyline({map:LMAP,path:res.coords,strokeColor:'#1e40af',strokeWeight:4,strokeOpacity:0.88});
   }else{
-    RT_POLY=new naver.maps.Polyline({map:LMAP,path:[new naver.maps.LatLng(ROUTE_START.lat,ROUTE_START.lng),new naver.maps.LatLng(t.lat,t.lng)],strokeColor:'#1e40af',strokeWeight:3,strokeStyle:'shortdash'});
+    RT_POLY=new naver.maps.Polyline({map:LMAP,path:[new naver.maps.LatLng(routeStartNow().lat,routeStartNow().lng),new naver.maps.LatLng(t.lat,t.lng)],strokeColor:'#1e40af',strokeWeight:3,strokeStyle:'shortdash'});
   }
 }
 function rtFit(){
   if(!LMAP||!window.naver||!naver.maps||!RT_TARGET)return;
   MAP_AUTOFIT=false;
   var card=$('routeCard');
-  var pts=[new naver.maps.LatLng(ROUTE_START.lat,ROUTE_START.lng),new naver.maps.LatLng(RT_TARGET.lat,RT_TARGET.lng)];
+  var RS=routeStartNow();var pts=[new naver.maps.LatLng(RS.lat,RS.lng),new naver.maps.LatLng(RT_TARGET.lat,RT_TARGET.lng)];
   var res=RT_TARGET.route;
   if(res&&res.ok&&res.coords&&res.coords.length)pts=pts.concat(res.coords);
   var b=new naver.maps.LatLngBounds(pts[0],pts[0]);
@@ -6616,7 +6730,7 @@ function fetchDist(t,force){
   t.route={loading:true};
   renderRouteCard();rtDraw();
   var myReq=++RT_REQ;
-  var url=NAVER_ROUTE_API+'?action=route&start='+encodeURIComponent(ROUTE_START.lng+','+ROUTE_START.lat)+'&goal='+encodeURIComponent(t.lng+','+t.lat);
+  var RS=routeStartNow();var url=NAVER_ROUTE_API+'?action=route&start='+encodeURIComponent(RS.lng+','+RS.lat)+'&goal='+encodeURIComponent(t.lng+','+t.lat);
   fetch(url)
     .then(function(r){return r.json()})
     .then(function(d){
@@ -6642,7 +6756,7 @@ function startDist(lat,lng,name,key){
   if(!isFinite(lat)||!isFinite(lng)||!lat||!lng){toast('좌표가 아직 없는 현장입니다');return}
   closeInfoWin();
   RT_REQ++;
-  var k=key||(lat.toFixed(5)+','+lng.toFixed(5));
+  var k=PLANT+'|'+(key||(lat.toFixed(5)+','+lng.toFixed(5)));   /* V2.7.0 — 공장별 출발지가 달라 캐시도 공장별로 */
   var cached=ROUTE_CACHE[k]||null;
   RT_TARGET={lat:lat,lng:lng,name:String(name||'현장'),key:k,route:cached};
   rtDraw();renderRouteCard();
@@ -6811,6 +6925,8 @@ $('regMapBtn').onclick=openRegionMap;
 /* V2.5 지도 홈 — 2탭(지도|목록) · 4버튼 세그먼트 · 귀퉁이 토글 */
 [].forEach.call(document.querySelectorAll('.tabs .tab'),function(b){b.onclick=function(){setHomeTab(b.getAttribute('data-tab'))}});
 [].forEach.call(document.querySelectorAll('#segTrack .seg'),function(b){b.onclick=function(){setHomeMode(b.getAttribute('data-mode'))}});
+[].forEach.call(document.querySelectorAll('#plantSlide .ps-seg'),function(b){b.onclick=function(){setPlant(b.getAttribute('data-plant'))}});
+window.addEventListener('resize',function(){movePlantPill()});
 $('locBtn').onclick=locateMe;
 function syncGovBtn(){renderMapControls()}
 function syncCtBtn(){renderMapControls()}
@@ -6946,6 +7062,10 @@ window.addEventListener('scroll',viewSaveSoon);
 
 /* ---------- 🧭 영업 권역 외곽선 (V2.5.5) — work/boundaries/sales_regions_outer_all.json · 9개 권역 전체 바깥 큰 테두리 1개(진남색 실선, 안쪽 선 0 · 741점 · interiors 0) ---------- */
 var SALES_BND={"meta":{"name":"레미콘 영업지도 — 영업 권역 통합 바깥 테두리 (9개 전체)","generated":"2026-12-23","crs":"EPSG:4326 (WGS84)","coordOrder":"lat,lng","precision":5,"basis":"work/boundaries/sales_regions_boundary.json (9개 영역 합집합)","dissolve":"shapely unary_union + buffer(±0.00015°) sliver 봉합 → interiors 제거 → DP simplify 0.00002°(≈2.2m) → 소수점 5자리","bufferDeg":0.00015,"simplificationToleranceDeg":2e-05,"structure":"regions[0].polygons = 바깥 테두리 링 1개. 각 링은 [[lat,lng], ...] 첫 점=끝 점. 내부 구멍(interiors) 0, 안쪽 경계선 없음.","parts":1,"rings":1,"interiors":0,"vertices":741,"areaKm2":192.624,"bbox":{"minLat":37.43866,"minLng":126.69704,"maxLat":37.64155,"maxLng":126.94965},"sources":[{"id":"admdongkor-20261001","dataset":"vuski/admdongkor ver20261001 — 통계청 SGIS 행정동 경계 기반, EPSG:4326 (CC BY 4.0 · SGIS 공공누리 제1유형)","url":"https://github.com/vuski/admdongkor","usedFor":"부천시 · 서울 강서구 · 양천구 · 구로구 · 영등포구 · 김포시 고촌읍 · 김포시 풍무동"},{"id":"vw-bjd-20230729","dataset":"VWorld 국가공간정보포털 법정동(읍면동) 경계 2023-07-29 원 해상도 (hoinnovation/Korea-area-map 공유 읍면동 GeoJSON에서 추출)","url":"https://github.com/hoinnovation/Korea-area-map","usedFor":"김포시 북변동 · 시흥시 대야동"}],"notes":["권역끼리 맞닿는 안쪽 경계선은 모두 제거하고, 전체를 감싸는 바깥 테두리 링 1개만 남겼다.","인접 영역 사이 미세 틈(sliver)은 buffer(±0.00015°) 봉합 후 내부 구멍을 제거해 안쪽 선이 남지 않는다.","단일 폴리곤(parts=1) · 외곽선 링 1개 · 내부 구멍(interiors) 0.","좌표는 [위도, 경도] 순서, 소수점 5자리, 첫 점 = 끝 점."]},"regions":[{"name":"전체 권역 (9개 통합)","type":"outer","source":"sales_regions_boundary.json","memberRegions":["부천시","강서구","양천구","구로구","영등포구","김포시 고촌읍","김포시 풍무동","김포시 북변동","시흥시 대야동"],"polygons":[[[37.63165,126.69704],[37.6317,126.69709],[37.63175,126.69729],[37.63176,126.69758],[37.63183,126.69786],[37.6318,126.69813],[37.63191,126.69822],[37.63212,126.69818],[37.63214,126.69825],[37.63202,126.69939],[37.63207,126.69947],[37.63229,126.69961],[37.63103,126.70312],[37.63106,126.7032],[37.63149,126.7038],[37.63181,126.7046],[37.63191,126.70529],[37.63195,126.70539],[37.63207,126.70666],[37.63203,126.70686],[37.63209,126.70742],[37.63209,126.70777],[37.63199,126.70831],[37.63188,126.7087],[37.63057,126.71071],[37.63056,126.71082],[37.63063,126.71091],[37.63046,126.71123],[37.62845,126.71323],[37.6282,126.71374],[37.62808,126.71416],[37.62781,126.7148],[37.62772,126.71557],[37.6277,126.71604],[37.6278,126.71734],[37.62791,126.71794],[37.62815,126.71889],[37.62845,126.7198],[37.62936,126.72136],[37.62943,126.72165],[37.62942,126.72182],[37.62913,126.72299],[37.62912,126.72335],[37.62916,126.72363],[37.6294,126.72428],[37.62568,126.72449],[37.62504,126.72341],[37.62014,126.71959],[37.62237,126.71509],[37.62253,126.71468],[37.62317,126.71336],[37.62332,126.71307],[37.62362,126.71274],[37.62364,126.71262],[37.62329,126.71211],[37.62314,126.71207],[37.62305,126.71186],[37.62297,126.71146],[37.62282,126.71132],[37.62213,126.70987],[37.62202,126.70984],[37.62193,126.70989],[37.62146,126.71043],[37.62086,126.71121],[37.62082,126.71122],[37.62065,126.71112],[37.62057,126.71114],[37.62051,126.7112],[37.61972,126.71024],[37.61975,126.71014],[37.61996,126.70981],[37.61994,126.70972],[37.6196,126.7093],[37.61991,126.70881],[37.61988,126.70871],[37.61969,126.70849],[37.6196,126.70845],[37.6195,126.70848],[37.61931,126.70867],[37.6191,126.70905],[37.61901,126.70906],[37.61846,126.70841],[37.61715,126.70803],[37.61702,126.70805],[37.61696,126.70813],[37.61629,126.71038],[37.61485,126.71165],[37.61427,126.71248],[37.6127,126.71498],[37.61303,126.71675],[37.61403,126.72007],[37.61358,126.72077],[37.61332,126.7215],[37.61329,126.72177],[37.61356,126.72728],[37.61474,126.72886],[37.61142,126.73527],[37.61014,126.73868],[37.61013,126.73877],[37.61086,126.7405],[37.61126,126.74127],[37.61138,126.74134],[37.61169,126.74132],[37.61178,126.74127],[37.61256,126.73989],[37.61414,126.73884],[37.61475,126.7389],[37.61518,126.73945],[37.61535,126.74066],[37.61604,126.74301],[37.61611,126.74308],[37.61639,126.7432],[37.61651,126.74319],[37.617,126.74283],[37.62052,126.73846],[37.62106,126.73722],[37.62095,126.73468],[37.62105,126.73345],[37.62304,126.73321],[37.62438,126.73326],[37.62457,126.73335],[37.62636,126.73373],[37.62703,126.73354],[37.6273,126.7334],[37.62821,126.73271],[37.63081,126.73006],[37.63088,126.72971],[37.63089,126.72888],[37.63144,126.7281],[37.63198,126.72823],[37.63231,126.72847],[37.63249,126.72907],[37.63256,126.72947],[37.63265,126.72968],[37.63278,126.72979],[37.63465,126.73093],[37.63671,126.73228],[37.64155,126.7358],[37.63798,126.74277],[37.63445,126.74883],[37.63118,126.75532],[37.62823,126.76091],[37.62758,126.76144],[37.62579,126.76414],[37.6237,126.76823],[37.62219,126.774],[37.62175,126.77489],[37.61968,126.77799],[37.61658,126.78252],[37.6151,126.78564],[37.61375,126.78874],[37.6124,126.79322],[37.61086,126.79795],[37.61048,126.79853],[37.60857,126.80069],[37.60473,126.80422],[37.60403,126.80493],[37.60369,126.8055],[37.60258,126.80689],[37.59869,126.81127],[37.59759,126.81408],[37.59565,126.8164],[37.59529,126.81759],[37.59358,126.81859],[37.59033,126.82326],[37.5894,126.82454],[37.58799,126.82682],[37.58577,126.83209],[37.57326,126.85163],[37.57181,126.85356],[37.56998,126.85518],[37.56733,126.8595],[37.565,126.86306],[37.56004,126.87203],[37.55618,126.88038],[37.55117,126.89062],[37.54792,126.899],[37.54513,126.90175],[37.54406,126.90219],[37.54134,126.90497],[37.54142,126.9171],[37.54139,126.92244],[37.54058,126.92306],[37.53905,126.92759],[37.53909,126.9277],[37.54132,126.93026],[37.539,126.93582],[37.53645,126.94121],[37.53375,126.94467],[37.52855,126.94864],[37.52676,126.94965],[37.51781,126.94956],[37.51614,126.9394],[37.51576,126.93304],[37.51565,126.93215],[37.51609,126.92609],[37.51606,126.92599],[37.51504,126.92526],[37.5149,126.92524],[37.51482,126.92531],[37.51393,126.92706],[37.513,126.9271],[37.51274,126.92641],[37.51265,126.92577],[37.51265,126.92547],[37.51257,126.92537],[37.50439,126.9221],[37.5014,126.92083],[37.4982,126.92019],[37.49769,126.91968],[37.49735,126.91837],[37.49668,126.91511],[37.49639,126.91255],[37.49591,126.91183],[37.49355,126.91029],[37.48893,126.90633],[37.48499,126.90323],[37.48036,126.89949],[37.47895,126.89895],[37.47855,126.89618],[37.47846,126.89586],[37.47847,126.89521],[37.47851,126.89481],[37.47931,126.89013],[37.47954,126.8893],[37.4799,126.88853],[37.48014,126.88816],[37.4804,126.88784],[37.48285,126.88546],[37.48503,126.88227],[37.48597,126.88064],[37.48629,126.87811],[37.48584,126.87708],[37.48561,126.87634],[37.48538,126.87474],[37.48649,126.87515],[37.48839,126.87528],[37.48848,126.87525],[37.48855,126.87515],[37.4888,126.87278],[37.49192,126.87005],[37.49252,126.86965],[37.49341,126.8696],[37.49502,126.86894],[37.4951,126.86882],[37.4951,126.86837],[37.49503,126.86827],[37.49296,126.86704],[37.49096,126.86309],[37.49038,126.86186],[37.48982,126.86125],[37.4863,126.85818],[37.4859,126.8577],[37.48567,126.85649],[37.4824,126.85324],[37.48194,126.85256],[37.48163,126.85189],[37.48155,126.85109],[37.48166,126.85001],[37.48211,126.84824],[37.48224,126.84814],[37.48227,126.84804],[37.4817,126.84651],[37.4797,126.84603],[37.47657,126.84582],[37.47428,126.84554],[37.47408,126.84549],[37.4738,126.84533],[37.47402,126.84418],[37.47443,126.84361],[37.47468,126.84347],[37.47482,126.8433],[37.47492,126.84279],[37.47492,126.84257],[37.4748,126.84217],[37.47483,126.84186],[37.47462,126.84101],[37.47474,126.84013],[37.47479,126.84],[37.47506,126.83973],[37.47545,126.83884],[37.47505,126.83685],[37.47526,126.83579],[37.47718,126.83311],[37.47721,126.83301],[37.47717,126.83292],[37.47707,126.83281],[37.47698,126.83278],[37.47666,126.83288],[37.47634,126.83237],[37.47625,126.83231],[37.47425,126.83253],[37.47348,126.83206],[37.47339,126.83204],[37.47051,126.83285],[37.4687,126.83351],[37.46748,126.83349],[37.46589,126.83317],[37.46581,126.83258],[37.46627,126.83162],[37.46627,126.8315],[37.46617,126.83141],[37.46482,126.83106],[37.46483,126.83052],[37.46473,126.83007],[37.46398,126.82873],[37.46323,126.82769],[37.46167,126.82676],[37.4594,126.82597],[37.45898,126.82542],[37.45922,126.82381],[37.45916,126.82374],[37.45835,126.82319],[37.45862,126.8209],[37.45944,126.81971],[37.45922,126.81817],[37.45919,126.81774],[37.45957,126.81705],[37.46,126.81644],[37.4609,126.81555],[37.46095,126.81545],[37.45994,126.81328],[37.45982,126.81324],[37.45872,126.81335],[37.45917,126.81265],[37.45911,126.81217],[37.45886,126.81184],[37.45991,126.81148],[37.46027,126.81111],[37.46038,126.81088],[37.46075,126.8105],[37.46083,126.81017],[37.46116,126.8099],[37.46132,126.80936],[37.46172,126.80893],[37.46199,126.80889],[37.46207,126.8088],[37.462,126.80773],[37.46201,126.8058],[37.46198,126.80572],[37.46171,126.80544],[37.4617,126.80469],[37.4615,126.8041],[37.46174,126.80308],[37.46265,126.80238],[37.46292,126.80142],[37.46289,126.80094],[37.46364,126.80104],[37.46378,126.80097],[37.46417,126.79978],[37.46453,126.79885],[37.46452,126.79876],[37.4641,126.79749],[37.46402,126.79652],[37.46412,126.79637],[37.46407,126.79614],[37.46397,126.79606],[37.46356,126.796],[37.46307,126.79569],[37.46297,126.79568],[37.46275,126.7958],[37.46258,126.79604],[37.46246,126.79665],[37.46225,126.79719],[37.46187,126.79724],[37.4617,126.7975],[37.4603,126.79779],[37.46001,126.79779],[37.45976,126.798],[37.45934,126.79804],[37.45839,126.79789],[37.45685,126.79797],[37.45666,126.79794],[37.45644,126.798],[37.45604,126.79799],[37.45577,126.79806],[37.45496,126.79838],[37.45444,126.79871],[37.45438,126.79879],[37.45437,126.79891],[37.45427,126.79923],[37.45418,126.79937],[37.45392,126.7997],[37.45377,126.79983],[37.45362,126.80005],[37.45349,126.80016],[37.45292,126.80091],[37.45246,126.80114],[37.45233,126.80135],[37.45201,126.80159],[37.45199,126.80173],[37.45193,126.80178],[37.45183,126.80178],[37.45162,126.80186],[37.45144,126.802],[37.45129,126.80203],[37.45118,126.80211],[37.45068,126.80229],[37.44992,126.803],[37.44936,126.80405],[37.44917,126.8043],[37.44889,126.80485],[37.44869,126.8051],[37.44863,126.80531],[37.44866,126.80548],[37.44802,126.80606],[37.44704,126.80256],[37.44664,126.80141],[37.44432,126.79699],[37.44289,126.79415],[37.44069,126.79282],[37.43911,126.79306],[37.43901,126.79317],[37.439,126.79345],[37.43872,126.79344],[37.43877,126.79297],[37.43866,126.79158],[37.43868,126.79095],[37.43876,126.7904],[37.43891,126.78996],[37.43905,126.78983],[37.43911,126.78932],[37.4393,126.78855],[37.4399,126.78704],[37.44136,126.78791],[37.44152,126.78789],[37.44266,126.78498],[37.44272,126.7849],[37.4429,126.785],[37.44351,126.78515],[37.44441,126.78514],[37.44451,126.78511],[37.44456,126.78499],[37.44455,126.78385],[37.44437,126.78327],[37.44528,126.78281],[37.44532,126.78269],[37.44525,126.78255],[37.44536,126.7824],[37.44574,126.78208],[37.44617,126.78122],[37.44652,126.78147],[37.44666,126.78146],[37.44709,126.78081],[37.44789,126.78031],[37.4487,126.77955],[37.44919,126.77932],[37.45025,126.77955],[37.45102,126.77902],[37.45213,126.7794],[37.45341,126.78],[37.45403,126.78014],[37.45445,126.78001],[37.45466,126.78024],[37.45489,126.78037],[37.45499,126.78038],[37.45506,126.78034],[37.45699,126.77808],[37.45716,126.77737],[37.45765,126.7774],[37.45811,126.77758],[37.4591,126.77777],[37.45932,126.77832],[37.45967,126.77879],[37.45977,126.77884],[37.46022,126.77887],[37.46193,126.77855],[37.46211,126.77842],[37.46279,126.77774],[37.46334,126.77827],[37.46448,126.77901],[37.46499,126.77939],[37.46576,126.77977],[37.46589,126.77973],[37.46602,126.77952],[37.46635,126.7797],[37.46684,126.77966],[37.46711,126.7796],[37.46778,126.77918],[37.46797,126.77939],[37.46832,126.77941],[37.46881,126.77898],[37.46935,126.7786],[37.47002,126.77787],[37.47025,126.77784],[37.47076,126.77789],[37.47163,126.77815],[37.47177,126.77811],[37.47181,126.77803],[37.47183,126.77776],[37.47217,126.77717],[37.47219,126.77708],[37.47164,126.77609],[37.4717,126.77521],[37.47142,126.77456],[37.4723,126.77297],[37.47236,126.77197],[37.4723,126.77184],[37.47185,126.77156],[37.4718,126.77041],[37.47176,126.76774],[37.47248,126.76752],[37.47335,126.76733],[37.47418,126.76652],[37.47521,126.76521],[37.47565,126.76222],[37.47627,126.76183],[37.47633,126.76175],[37.47682,126.75906],[37.47881,126.75826],[37.47976,126.75621],[37.48077,126.75581],[37.48082,126.75572],[37.48082,126.75525],[37.48278,126.75548],[37.4837,126.75452],[37.48457,126.75244],[37.48534,126.74982],[37.48539,126.74697],[37.48596,126.74584],[37.48665,126.7426],[37.48881,126.74241],[37.49254,126.74187],[37.4951,126.74163],[37.49722,126.74256],[37.50148,126.74361],[37.50361,126.74296],[37.50512,126.74266],[37.50645,126.74216],[37.50893,126.74158],[37.51037,126.74374],[37.51408,126.7451],[37.51465,126.74551],[37.51476,126.7458],[37.5148,126.74631],[37.51453,126.74783],[37.51459,126.74868],[37.51498,126.7506],[37.51536,126.75191],[37.51546,126.75195],[37.51641,126.752],[37.51659,126.75497],[37.51557,126.75954],[37.51587,126.76025],[37.51683,126.76035],[37.51797,126.76012],[37.51798,126.76086],[37.51803,126.76095],[37.51813,126.76098],[37.5241,126.76034],[37.5275,126.76032],[37.52832,126.76032],[37.53556,126.76068],[37.53786,126.76095],[37.54023,126.7616],[37.54321,126.76285],[37.5444,126.76319],[37.54552,126.76337],[37.54675,126.76351],[37.54977,126.76423],[37.55039,126.76488],[37.55049,126.76487],[37.55056,126.76481],[37.55082,126.76417],[37.55119,126.76476],[37.55282,126.76643],[37.55292,126.76647],[37.55413,126.7662],[37.55481,126.76632],[37.55491,126.76629],[37.55497,126.76621],[37.55537,126.76469],[37.55667,126.7666],[37.55719,126.77031],[37.557,126.77207],[37.55742,126.77295],[37.55751,126.77302],[37.55764,126.77299],[37.5588,126.77201],[37.5618,126.77563],[37.56035,126.77759],[37.56032,126.77769],[37.56036,126.77778],[37.56051,126.77783],[37.56397,126.777],[37.56601,126.77501],[37.56753,126.7748],[37.56816,126.77563],[37.56645,126.77688],[37.56639,126.77702],[37.56833,126.78053],[37.57021,126.78246],[37.57032,126.78247],[37.57185,126.7819],[37.57335,126.78257],[37.57356,126.7827],[37.5737,126.78289],[37.57467,126.78458],[37.57562,126.78759],[37.57757,126.79005],[37.58031,126.79052],[37.58114,126.79174],[37.57991,126.79284],[37.57987,126.79292],[37.57988,126.793],[37.57997,126.79308],[37.58145,126.79367],[37.58157,126.79366],[37.58164,126.7936],[37.58205,126.79286],[37.58551,126.78711],[37.58547,126.78697],[37.58259,126.78411],[37.58391,126.78194],[37.58436,126.78011],[37.58464,126.77769],[37.58466,126.77678],[37.58487,126.77486],[37.58512,126.77336],[37.5857,126.77159],[37.58604,126.77089],[37.58724,126.76945],[37.58804,126.7681],[37.58803,126.76735],[37.58591,126.76405],[37.58489,126.76308],[37.58531,126.76154],[37.58509,126.75917],[37.58478,126.7577],[37.58277,126.75559],[37.58267,126.75556],[37.58124,126.75564],[37.58043,126.75474],[37.57957,126.75182],[37.58095,126.74993],[37.58242,126.75002],[37.5837,126.75001],[37.58437,126.7496],[37.58478,126.74918],[37.58491,126.74891],[37.58522,126.74847],[37.58672,126.74661],[37.58686,126.74646],[37.58712,126.74628],[37.58879,126.74533],[37.58999,126.74493],[37.59154,126.74454],[37.59327,126.74366],[37.59334,126.74359],[37.59369,126.73904],[37.5935,126.73797],[37.59316,126.73704],[37.59249,126.73665],[37.59219,126.73668],[37.59047,126.73502],[37.59167,126.73222],[37.59293,126.72902],[37.592,126.72513],[37.59295,126.7245],[37.59622,126.7216],[37.59788,126.71917],[37.5979,126.71908],[37.59785,126.71897],[37.5978,126.71812],[37.59858,126.71714],[37.59932,126.71639],[37.60282,126.71318],[37.60473,126.71203],[37.60479,126.71196],[37.60509,126.70994],[37.60493,126.70839],[37.60343,126.70663],[37.60262,126.70465],[37.60265,126.70451],[37.60555,126.70425],[37.60678,126.70534],[37.60776,126.70607],[37.61011,126.70628],[37.61019,126.70625],[37.61154,126.70528],[37.61255,126.70416],[37.61513,126.70474],[37.61525,126.70479],[37.6156,126.70509],[37.61569,126.70525],[37.61573,126.70554],[37.61583,126.70586],[37.61635,126.70713],[37.61675,126.70764],[37.61693,126.70778],[37.61704,126.70779],[37.6172,126.70761],[37.61802,126.70727],[37.61881,126.70651],[37.61917,126.70656],[37.61949,126.7065],[37.61977,126.70643],[37.62009,126.70625],[37.62037,126.70619],[37.62096,126.70629],[37.62158,126.70627],[37.62204,126.70612],[37.62272,126.70544],[37.62322,126.70535],[37.62342,126.70479],[37.62348,126.70391],[37.62335,126.70317],[37.62331,126.7025],[37.6234,126.70225],[37.62356,126.70202],[37.62365,126.70168],[37.62373,126.70169],[37.62394,126.70198],[37.62422,126.70212],[37.62455,126.70222],[37.62476,126.7022],[37.62497,126.70287],[37.62508,126.70296],[37.62552,126.70291],[37.62592,126.70293],[37.62664,126.70223],[37.62692,126.70268],[37.62704,126.70274],[37.62717,126.70266],[37.62718,126.70247],[37.62768,126.70253],[37.62801,126.70231],[37.62808,126.70223],[37.62807,126.70213],[37.62789,126.70196],[37.62806,126.70172],[37.62901,126.70078],[37.62902,126.7007],[37.62898,126.7006],[37.62905,126.70038],[37.62949,126.69933],[37.62998,126.69856],[37.63005,126.69819],[37.63017,126.6979],[37.63145,126.6971],[37.63165,126.69704]]]}]};
+
+/* ---------- 🧭 V2.7.0 — 서인천공장 영업지도 권역 외곽선 · 인천 전권역 9개 구 바깥 테두리 (work/boundaries/seoincheon_boundary_outer.json) ---------- */
+var SALES_BND_SEO={"meta":{"name":"한일시멘트 서인천공장 영업지도 — 인천 전권역(9개 구) 바깥 테두리","generated":"2026-12-24","crs":"EPSG:4326 (WGS84)","coordOrder":"lat,lng","precision":5,"basis":"HangJeongDong_ver20261001.geojson — 인천광역시 검단·서해·계양·부평·미추홀·제물포·영종·연수·남동구 합집합 (2026-07 행정구역 개편 반영, 강화군·옹진군 제외)","bufferDeg":0.00015,"simplificationToleranceDeg":5e-05,"rings":16,"vertices":955,"areaKm2":651.52,"bbox":{"minLat":37.34285,"minLng":126.35566,"maxLat":37.63958,"maxLng":126.79367},"sources":[{"id":"admdongkor-20261001","dataset":"vuski/admdongkor ver20261001 — 통계청 SGIS 행정동 경계 기반, EPSG:4326 (CC BY 4.0 · SGIS 공공누리 제1유형)","url":"https://github.com/vuski/admdongkor"}]},"regions":[{"name":"인천 전권역 (9개 구)","type":"outer","source":"seoincheon_boundary_outer.json","memberRegions":["검단구","서해구","계양구","부평구","미추홀구","제물포구","영종구","연수구","남동구"],"polygons":[[[37.58778,126.57258],[37.59219,126.5902],[37.59298,126.59272],[37.59816,126.60298],[37.59882,126.60411],[37.6004,126.60617],[37.60127,126.60711],[37.60208,126.60767],[37.60379,126.60861],[37.60415,126.60905],[37.60543,126.61247],[37.60579,126.6139],[37.60587,126.61475],[37.60389,126.61959],[37.60282,126.62333],[37.60284,126.62346],[37.60596,126.62767],[37.6069,126.62775],[37.61096,126.62929],[37.61347,126.63142],[37.61692,126.63281],[37.61941,126.63434],[37.62035,126.63645],[37.62046,126.63656],[37.62342,126.63698],[37.62603,126.63695],[37.62776,126.63948],[37.62773,126.64227],[37.628,126.64358],[37.6286,126.64492],[37.62877,126.6476],[37.63235,126.64997],[37.63516,126.65168],[37.63573,126.65175],[37.63656,126.65168],[37.6377,126.65131],[37.63877,126.65158],[37.63958,126.65246],[37.63923,126.6531],[37.63835,126.65342],[37.63807,126.65428],[37.63779,126.6553],[37.63801,126.65601],[37.63796,126.65694],[37.63855,126.65794],[37.63823,126.65943],[37.63674,126.66108],[37.63693,126.66245],[37.63624,126.66563],[37.63436,126.67094],[37.63223,126.67408],[37.63039,126.67442],[37.62996,126.67516],[37.62987,126.67704],[37.62989,126.67931],[37.62964,126.68007],[37.62864,126.68074],[37.62742,126.68084],[37.62652,126.68169],[37.62431,126.68501],[37.62283,126.68745],[37.62133,126.69152],[37.61938,126.6955],[37.61746,126.69863],[37.61581,126.69984],[37.61397,126.70213],[37.61255,126.70416],[37.61154,126.70528],[37.61015,126.70628],[37.60777,126.70608],[37.60553,126.70426],[37.60266,126.70455],[37.60264,126.7047],[37.60343,126.70662],[37.60493,126.70837],[37.60509,126.70993],[37.60479,126.71199],[37.60282,126.71318],[37.59858,126.71713],[37.59781,126.71811],[37.59785,126.71894],[37.59793,126.7191],[37.59622,126.72159],[37.59295,126.72451],[37.59204,126.72513],[37.59294,126.72901],[37.5905,126.735],[37.59215,126.73664],[37.59247,126.73664],[37.59318,126.73705],[37.5935,126.73798],[37.59369,126.73903],[37.59335,126.74362],[37.59154,126.74454],[37.58879,126.74533],[37.58734,126.74615],[37.58673,126.74661],[37.58522,126.74847],[37.5848,126.74916],[37.58438,126.7496],[37.58368,126.75003],[37.58096,126.74995],[37.5796,126.75178],[37.58046,126.75476],[37.58126,126.75562],[37.58274,126.75556],[37.58479,126.7577],[37.58509,126.75916],[37.58531,126.76155],[37.58492,126.76308],[37.5859,126.76404],[37.58803,126.76732],[37.58806,126.76807],[37.58724,126.76945],[37.58604,126.77091],[37.58569,126.7716],[37.58512,126.77335],[37.58487,126.77487],[37.58436,126.7801],[37.58391,126.78193],[37.58263,126.78407],[37.58267,126.7842],[37.58555,126.78705],[37.5816,126.79367],[37.57974,126.79299],[37.58109,126.79176],[37.58033,126.79055],[37.57757,126.79006],[37.5756,126.78757],[37.57467,126.78458],[37.57357,126.78271],[37.57186,126.78192],[37.57023,126.7825],[37.56833,126.78053],[37.56634,126.77696],[37.56808,126.77568],[37.56808,126.77552],[37.56755,126.77484],[37.566,126.77503],[37.56398,126.777],[37.56011,126.77792],[37.56173,126.77573],[37.56176,126.77559],[37.55885,126.77209],[37.5587,126.7721],[37.5575,126.7731],[37.557,126.77208],[37.55719,126.77031],[37.55668,126.76662],[37.5555,126.76491],[37.55529,126.76499],[37.55493,126.76634],[37.55413,126.76621],[37.55288,126.76649],[37.55118,126.76475],[37.5509,126.76436],[37.55073,126.76442],[37.55048,126.76501],[37.54972,126.76422],[37.54676,126.76351],[37.54441,126.76319],[37.54321,126.76285],[37.54022,126.76159],[37.53787,126.76095],[37.53556,126.76068],[37.52832,126.76032],[37.5241,126.76034],[37.51798,126.761],[37.51797,126.76028],[37.51787,126.76015],[37.51682,126.76035],[37.51586,126.76028],[37.51556,126.75957],[37.51659,126.75496],[37.51642,126.75214],[37.51629,126.752],[37.51538,126.75194],[37.51498,126.75059],[37.51459,126.74867],[37.51453,126.74781],[37.5148,126.74632],[37.51475,126.74578],[37.51463,126.7455],[37.51408,126.7451],[37.51037,126.74375],[37.50889,126.7416],[37.50646,126.74216],[37.50512,126.74266],[37.5036,126.74296],[37.50148,126.74362],[37.49722,126.74256],[37.49509,126.74164],[37.49254,126.74187],[37.48667,126.74263],[37.48596,126.74585],[37.48539,126.74698],[37.48535,126.7498],[37.48456,126.75246],[37.4837,126.75452],[37.4828,126.75549],[37.48089,126.75529],[37.48082,126.7554],[37.48082,126.75581],[37.47975,126.75624],[37.47882,126.75827],[37.47684,126.75907],[37.47633,126.76179],[37.47564,126.76227],[37.47523,126.76519],[37.47417,126.76653],[37.47333,126.76735],[37.47247,126.76753],[37.47177,126.7678],[37.47185,126.7715],[37.47236,126.77188],[37.47231,126.77296],[37.47143,126.77456],[37.4717,126.7752],[37.47165,126.77611],[37.47221,126.7771],[37.47183,126.77776],[37.47179,126.77823],[37.46998,126.77796],[37.46838,126.77942],[37.46579,126.77984],[37.46526,126.77968],[37.46501,126.77944],[37.46197,126.77851],[37.45907,126.7777],[37.45752,126.77745],[37.4551,126.77829],[37.45473,126.77896],[37.45445,126.77972],[37.45433,126.77977],[37.4527,126.7792],[37.45079,126.77832],[37.45082,126.77754],[37.45027,126.77176],[37.44849,126.7707],[37.44296,126.76885],[37.44211,126.76933],[37.43683,126.77105],[37.43524,126.77131],[37.43138,126.77127],[37.42905,126.77035],[37.42734,126.76903],[37.42659,126.76737],[37.42576,126.76381],[37.42651,126.75964],[37.42596,126.75868],[37.42257,126.75374],[37.42132,126.7538],[37.41817,126.75504],[37.41799,126.75504],[37.41691,126.7533],[37.41448,126.75224],[37.40982,126.75059],[37.40761,126.75058],[37.40574,126.74884],[37.40338,126.74704],[37.40163,126.74588],[37.40117,126.74582],[37.39982,126.74241],[37.39887,126.74113],[37.39692,126.73902],[37.39519,126.73605],[37.39216,126.73344],[37.38879,126.72998],[37.38589,126.72685],[37.38114,126.72092],[37.38111,126.71772],[37.38043,126.71614],[37.37907,126.71593],[37.34325,126.66107],[37.34285,126.61731],[37.34717,126.61727],[37.34732,126.61713],[37.34738,126.58462],[37.35466,126.58453],[37.3548,126.59659],[37.35482,126.60734],[37.35533,126.61191],[37.37408,126.62467],[37.37423,126.6246],[37.37925,126.61607],[37.38716,126.60987],[37.41597,126.6097],[37.41605,126.60957],[37.41595,126.59682],[37.41914,126.59029],[37.43305,126.58981],[37.42708,126.60788],[37.42706,126.6108],[37.4272,126.6109],[37.42984,126.61087],[37.42995,126.61078],[37.43014,126.6102],[37.43328,126.61176],[37.43452,126.6131],[37.43469,126.61309],[37.43504,126.61271],[37.4377,126.61414],[37.4378,126.61406],[37.44063,126.60814],[37.44431,126.6106],[37.44182,126.61654],[37.4419,126.61666],[37.44428,126.61811],[37.44443,126.61801],[37.44766,126.60983],[37.45258,126.61283],[37.45275,126.61273],[37.45346,126.61068],[37.44352,126.60438],[37.43837,126.60099],[37.43839,126.59712],[37.44132,126.59638],[37.44132,126.59294],[37.4506,126.59288],[37.45075,126.59615],[37.45084,126.59627],[37.45115,126.59633],[37.45285,126.59509],[37.45493,126.5933],[37.45561,126.59432],[37.45492,126.59687],[37.45717,126.60161],[37.4573,126.6017],[37.45911,126.59997],[37.45707,126.59702],[37.45649,126.59471],[37.45772,126.59258],[37.45879,126.59359],[37.46372,126.59317],[37.4655,126.59967],[37.46455,126.60483],[37.46337,126.60439],[37.46095,126.60276],[37.46081,126.60279],[37.46018,126.60338],[37.46243,126.61214],[37.45787,126.62391],[37.45799,126.62433],[37.45904,126.62492],[37.45914,126.62483],[37.46121,126.6195],[37.4613,126.61946],[37.4618,126.61976],[37.46197,126.61968],[37.46409,126.6142],[37.46684,126.6141],[37.46778,126.61419],[37.46812,126.6146],[37.46989,126.61615],[37.46999,126.61607],[37.47024,126.6155],[37.47697,126.61233],[37.47641,126.61015],[37.47632,126.61005],[37.47392,126.61111],[37.4735,126.60951],[37.47592,126.60839],[37.47595,126.60825],[37.47561,126.60714],[37.47546,126.60712],[37.46916,126.60993],[37.46719,126.608],[37.46624,126.60558],[37.46552,126.60327],[37.4661,126.6],[37.46986,126.59748],[37.47044,126.59602],[37.4706,126.59582],[37.47185,126.59558],[37.47734,126.59767],[37.48153,126.60054],[37.48408,126.60343],[37.4863,126.60624],[37.48682,126.60808],[37.48294,126.60985],[37.48134,126.6047],[37.48116,126.60463],[37.48023,126.60508],[37.4802,126.6052],[37.48031,126.60569],[37.48214,126.612],[37.47904,126.61339],[37.4789,126.61367],[37.47904,126.61404],[37.4792,126.6141],[37.48237,126.61274],[37.48359,126.61676],[37.48507,126.61841],[37.48525,126.61844],[37.48533,126.61828],[37.48502,126.61706],[37.48348,126.61165],[37.4874,126.60982],[37.48979,126.61617],[37.49217,126.62416],[37.49254,126.62628],[37.49146,126.62737],[37.49074,126.62696],[37.49057,126.627],[37.48947,126.62924],[37.48799,126.63159],[37.488,126.63176],[37.48816,126.63182],[37.48869,126.63155],[37.49325,126.62745],[37.49376,126.63168],[37.49357,126.63211],[37.49588,126.64072],[37.49902,126.64099],[37.49914,126.64091],[37.49916,126.64076],[37.50256,126.63991],[37.50385,126.63993],[37.50471,126.64075],[37.50485,126.6406],[37.50465,126.63977],[37.50467,126.63801],[37.5044,126.63488],[37.50332,126.63407],[37.50276,126.63211],[37.50238,126.62979],[37.50225,126.62971],[37.49957,126.62969],[37.49722,126.62679],[37.49681,126.60439],[37.51006,126.60413],[37.51196,126.60448],[37.51321,126.60327],[37.51604,126.60279],[37.51613,126.60266],[37.51613,126.60198],[37.51689,126.60187],[37.51704,126.60251],[37.51717,126.60261],[37.52704,126.60266],[37.52728,126.61078],[37.52736,126.6109],[37.52766,126.61096],[37.52779,126.61082],[37.52785,126.60266],[37.5332,126.60245],[37.53327,126.60233],[37.53342,126.59939],[37.53917,126.59915],[37.53932,126.60495],[37.5394,126.60509],[37.54934,126.60541],[37.55041,126.60592],[37.55277,126.60481],[37.55359,126.60639],[37.55376,126.60645],[37.55559,126.60447],[37.5547,126.59883],[37.55426,126.59372],[37.55937,126.59332],[37.57144,126.58149],[37.5834,126.57554],[37.58778,126.57258]],[[37.46957,126.35625],[37.46995,126.35682],[37.47041,126.35856],[37.47067,126.35897],[37.47139,126.35932],[37.47209,126.35931],[37.47293,126.35913],[37.47321,126.35929],[37.47371,126.36041],[37.47416,126.36197],[37.47469,126.36472],[37.47465,126.36536],[37.47442,126.36564],[37.47447,126.3664],[37.47387,126.36889],[37.47364,126.36933],[37.47216,126.37347],[37.50185,126.42747],[37.50392,126.43217],[37.49975,126.4576],[37.49948,126.4645],[37.50287,126.4701],[37.5042,126.48298],[37.5099,126.49045],[37.51617,126.49405],[37.52647,126.49535],[37.53185,126.49839],[37.53498,126.51378],[37.53393,126.52091],[37.52736,126.52637],[37.52361,126.54389],[37.51798,126.55527],[37.51446,126.56433],[37.5078,126.56911],[37.50618,126.57184],[37.5059,126.57388],[37.50505,126.57453],[37.50471,126.57545],[37.50373,126.57668],[37.5035,126.57678],[37.50268,126.57644],[37.49794,126.57884],[37.49344,126.58042],[37.49243,126.57963],[37.49229,126.57962],[37.49221,126.57972],[37.4921,126.5804],[37.49259,126.58079],[37.49214,126.58202],[37.49158,126.58285],[37.49127,126.58281],[37.49128,126.58235],[37.49116,126.58223],[37.49079,126.58218],[37.49066,126.58254],[37.48975,126.58234],[37.48999,126.58146],[37.48971,126.58132],[37.48926,126.58006],[37.48882,126.57805],[37.48845,126.5778],[37.48817,126.57743],[37.48832,126.57643],[37.48402,126.56937],[37.48294,126.56838],[37.48115,126.5673],[37.48013,126.5661],[37.47962,126.56484],[37.47639,126.55037],[37.47602,126.54605],[37.47601,126.54],[37.47583,126.53731],[37.46914,126.52115],[37.46581,126.50738],[37.44821,126.49616],[37.44424,126.4868],[37.44083,126.4779],[37.42164,126.44375],[37.42114,126.44263],[37.42089,126.44181],[37.42086,126.44092],[37.42112,126.43915],[37.4223,126.43211],[37.42294,126.42773],[37.42117,126.42253],[37.42108,126.42093],[37.42137,126.41981],[37.4215,126.41961],[37.4218,126.41946],[37.42354,126.41957],[37.42622,126.41888],[37.4273,126.41847],[37.42959,126.41737],[37.43246,126.41559],[37.43394,126.41441],[37.43522,126.41314],[37.43586,126.41236],[37.43761,126.40988],[37.43813,126.40895],[37.43827,126.40846],[37.43832,126.40712],[37.43821,126.40661],[37.43801,126.40619],[37.43742,126.4056],[37.43598,126.40524],[37.43531,126.4048],[37.43323,126.40193],[37.4331,126.4016],[37.43319,126.40097],[37.43408,126.39968],[37.43424,126.39959],[37.4348,126.39959],[37.43531,126.39982],[37.43776,126.40211],[37.43797,126.40238],[37.43797,126.40279],[37.43894,126.40412],[37.43927,126.40415],[37.43972,126.404],[37.44019,126.40373],[37.44194,126.40214],[37.4437,126.40001],[37.44521,126.39758],[37.44607,126.39532],[37.44553,126.39403],[37.44352,126.3906],[37.44285,126.39015],[37.44165,126.38974],[37.44076,126.38969],[37.44013,126.38714],[37.4403,126.38598],[37.44021,126.38391],[37.43966,126.38193],[37.43909,126.38059],[37.4389,126.38055],[37.43686,126.38161],[37.43645,126.38195],[37.43578,126.38216],[37.43552,126.38217],[37.43502,126.38187],[37.43471,126.38133],[37.43462,126.38096],[37.43486,126.38026],[37.43505,126.38014],[37.43972,126.37834],[37.44121,126.37644],[37.44133,126.37612],[37.44131,126.37588],[37.44036,126.37299],[37.44075,126.36753],[37.44149,126.36434],[37.4418,126.36397],[37.44221,126.36397],[37.44315,126.36525],[37.44434,126.36777],[37.44436,126.36827],[37.44405,126.36974],[37.44371,126.37057],[37.44377,126.37083],[37.44435,126.37185],[37.44476,126.37215],[37.44516,126.37228],[37.44688,126.37221],[37.44755,126.37196],[37.44812,126.37128],[37.44856,126.3705],[37.45395,126.36975],[37.4558,126.36885],[37.45628,126.36849],[37.45701,126.3676],[37.45739,126.36636],[37.45742,126.36534],[37.45697,126.36531],[37.45649,126.36582],[37.45624,126.36575],[37.45611,126.36552],[37.45596,126.3648],[37.45726,126.36106],[37.46182,126.35715],[37.4626,126.35658],[37.46305,126.35628],[37.46735,126.35566],[37.46957,126.35625]],[[37.39259,126.39591],[37.39405,126.3967],[37.39553,126.3988],[37.39657,126.40058],[37.39859,126.40162],[37.39892,126.40159],[37.39959,126.40132],[37.40046,126.40046],[37.40259,126.40111],[37.40376,126.40252],[37.40445,126.40309],[37.40671,126.40445],[37.40711,126.4046],[37.40758,126.40462],[37.40802,126.40451],[37.40842,126.40373],[37.40836,126.40333],[37.40851,126.40301],[37.40907,126.40244],[37.40926,126.40235],[37.40969,126.40238],[37.41321,126.40725],[37.41334,126.408],[37.41278,126.40961],[37.41229,126.41068],[37.4119,126.41124],[37.41137,126.41169],[37.40909,126.41412],[37.40819,126.41439],[37.40719,126.41446],[37.40593,126.41373],[37.40513,126.41363],[37.40444,126.41385],[37.40398,126.41412],[37.4035,126.41459],[37.40298,126.41592],[37.40154,126.42248],[37.4013,126.42272],[37.40074,126.4228],[37.40026,126.42256],[37.39991,126.42253],[37.39808,126.42314],[37.39429,126.42771],[37.39124,126.42989],[37.3899,126.43167],[37.38996,126.43214],[37.38971,126.43465],[37.38956,126.43501],[37.38564,126.44104],[37.38437,126.44175],[37.38214,126.44169],[37.38165,126.44158],[37.38136,126.44138],[37.38127,126.44123],[37.38103,126.43909],[37.381,126.43781],[37.38131,126.43753],[37.38147,126.43719],[37.38169,126.4353],[37.38156,126.43515],[37.38078,126.43517],[37.37956,126.43629],[37.37886,126.4399],[37.37864,126.44034],[37.37823,126.44049],[37.37683,126.44029],[37.37639,126.4401],[37.37574,126.43948],[37.37561,126.43925],[37.37464,126.43593],[37.37488,126.43507],[37.3749,126.43458],[37.37422,126.43355],[37.37212,126.43339],[37.37161,126.43344],[37.37131,126.43383],[37.37098,126.43463],[37.37033,126.43497],[37.37009,126.43488],[37.3686,126.43368],[37.3685,126.43352],[37.36826,126.43203],[37.3683,126.42799],[37.36797,126.4259],[37.36703,126.42387],[37.36532,126.41794],[37.36536,126.41536],[37.36625,126.41322],[37.37088,126.4085],[37.37272,126.40706],[37.37368,126.4076],[37.37436,126.40852],[37.37651,126.40911],[37.37994,126.40808],[37.38306,126.40803],[37.38503,126.40822],[37.3872,126.40777],[37.38813,126.40734],[37.39114,126.40488],[37.39137,126.40451],[37.39176,126.40295],[37.39127,126.39873],[37.39091,126.39813],[37.39085,126.39781],[37.3909,126.39697],[37.39097,126.39673],[37.39122,126.39644],[37.39234,126.39592],[37.39259,126.39591]],[[37.40238,126.38926],[37.40295,126.38983],[37.40499,126.39329],[37.40534,126.39584],[37.40524,126.39633],[37.40495,126.39676],[37.40241,126.39725],[37.40196,126.3969],[37.40074,126.39455],[37.39764,126.39197],[37.39678,126.39165],[37.39581,126.39066],[37.39581,126.39025],[37.39605,126.38948],[37.39653,126.38908],[37.39715,126.38883],[37.39859,126.38877],[37.40238,126.38926]],[[37.37167,126.4398],[37.37197,126.4399],[37.37404,126.44109],[37.37419,126.44128],[37.3749,126.44352],[37.37512,126.44577],[37.3751,126.44618],[37.37502,126.44634],[37.37154,126.44659],[37.37073,126.44583],[37.37012,126.44413],[37.37009,126.44296],[37.37078,126.44058],[37.37119,126.43999],[37.37167,126.4398]],[[37.54021,126.57169],[37.54055,126.57187],[37.54188,126.57349],[37.54269,126.57497],[37.54277,126.57535],[37.54271,126.57571],[37.54196,126.57743],[37.54138,126.57788],[37.54087,126.57807],[37.53795,126.57761],[37.53766,126.57736],[37.53748,126.57702],[37.53719,126.57572],[37.53718,126.57528],[37.53812,126.57385],[37.53992,126.57182],[37.54021,126.57169]],[[37.54856,126.58403],[37.54907,126.58462],[37.5498,126.58659],[37.54986,126.58725],[37.54957,126.58811],[37.54878,126.58937],[37.54806,126.59022],[37.54773,126.59035],[37.5454,126.58843],[37.54457,126.58747],[37.54856,126.58403]],[[37.41701,126.41202],[37.41809,126.4119],[37.41984,126.41206],[37.42022,126.41223],[37.42036,126.41257],[37.42032,126.41306],[37.41959,126.41451],[37.41979,126.41604],[37.41971,126.41633],[37.41959,126.41644],[37.41711,126.4169],[37.41686,126.41678],[37.41666,126.41654],[37.41594,126.41423],[37.4159,126.41326],[37.41604,126.41286],[37.41621,126.41263],[37.41701,126.41202]],[[37.5293,126.57184],[37.53025,126.57349],[37.53032,126.57437],[37.53024,126.57483],[37.52703,126.57932],[37.52644,126.57998],[37.52563,126.58042],[37.52509,126.58004],[37.52492,126.57975],[37.52492,126.57937],[37.52515,126.57867],[37.52591,126.57758],[37.52738,126.57594],[37.52774,126.57511],[37.52831,126.57282],[37.52852,126.5723],[37.52864,126.57208],[37.5289,126.57185],[37.5293,126.57184]],[[37.49809,126.58531],[37.49823,126.58557],[37.49872,126.58752],[37.49894,126.58864],[37.49888,126.58927],[37.49828,126.59025],[37.49717,126.5914],[37.49679,126.59201],[37.49618,126.59177],[37.49588,126.59131],[37.49586,126.59081],[37.49622,126.58645],[37.49642,126.58606],[37.49665,126.58586],[37.49809,126.58531]],[[37.40452,126.43248],[37.40487,126.43293],[37.40604,126.4357],[37.4062,126.43632],[37.40613,126.43682],[37.40548,126.43821],[37.40571,126.4398],[37.40559,126.44084],[37.4053,126.44168],[37.405,126.44196],[37.40482,126.44194],[37.40367,126.44099],[37.40347,126.4406],[37.40346,126.44016],[37.40382,126.43769],[37.40425,126.43703],[37.40493,126.43537],[37.40495,126.43461],[37.40478,126.43373],[37.40455,126.43317],[37.40427,126.43283],[37.40427,126.43261],[37.40452,126.43248]],[[37.3584,126.50956],[37.35951,126.50993],[37.35959,126.51013],[37.35946,126.51052],[37.35956,126.51259],[37.35939,126.51322],[37.3575,126.51303],[37.35716,126.51267],[37.35691,126.51197],[37.35706,126.51009],[37.35734,126.50983],[37.3584,126.50956]],[[37.54684,126.57711],[37.5471,126.57719],[37.54749,126.57756],[37.54762,126.57802],[37.54737,126.57883],[37.54556,126.58016],[37.54526,126.58027],[37.54485,126.58014],[37.54455,126.5799],[37.54452,126.5794],[37.54471,126.57902],[37.5465,126.57723],[37.54684,126.57711]],[[37.51668,126.48625],[37.51715,126.48652],[37.51747,126.48877],[37.51746,126.48931],[37.51736,126.48955],[37.51716,126.48972],[37.51685,126.48975],[37.51644,126.48947],[37.5157,126.48855],[37.51547,126.48778],[37.51551,126.48708],[37.51567,126.48683],[37.51668,126.48625]],[[37.36153,126.43912],[37.36164,126.43915],[37.36191,126.43961],[37.36202,126.44146],[37.36196,126.44174],[37.36167,126.44211],[37.36154,126.44222],[37.3613,126.44224],[37.36023,126.44138],[37.36011,126.44104],[37.36021,126.44017],[37.36044,126.43971],[37.36153,126.43912]],[[37.53472,126.57351],[37.53577,126.57357],[37.53605,126.57375],[37.53648,126.57437],[37.53651,126.57473],[37.53643,126.57511],[37.53628,126.57563],[37.53609,126.57585],[37.53513,126.57576],[37.53442,126.57529],[37.53434,126.57491],[37.5344,126.5739],[37.53472,126.57351]]]}]};
+
 
 /* ---------- 📈 시황 모달 데이터 (V2.5.8) — 국토교통부 건축HUB 신축 2017~2026(중복 17건 보정) · 한국레미콘공업협회 통계연보 2021~2025 · 지도 등록 현장 2026-12 스냅샷 ---------- */
 var MKT3D={"years":["2021","2022","2023","2024","2025"],"years10":["2017","2018","2019","2020","2021","2022","2023","2024","2025","2026"],"permit10":[319.0,248.3,229.2,220.1,392.5,205.5,194.6,116.3,56.7,139.6],"start10":[265.3,250.7,204.3,198.8,364.7,169.8,91.9,57.6,144.7,96.5],"permit":[392.5,205.5,194.6,116.3,56.7],"start":[364.7,169.8,91.9,57.6,144.7],"rmc":{"bfg":{"label":"부천·광명·김포 권역 경쟁사 15곳","m3":[6794000.0,5702000.0,5417000.0,4820000.0,4269000.0]},"bucheon":{"label":"부천","m3":[3591000.0,3086000.0,2978000.0,2754000.0,2379000.0]},"gimpo":{"label":"김포","m3":[2418000.0,1970000.0,1815000.0,1491000.0,1403000.0]},"gwangmyeong":{"label":"광명","m3":[785000.0,646000.0,624000.0,575000.0,487000.0]}},"pct":{"bfg":{"d21_25":-37.2,"d24_25":-11.4},"bucheon":{"d21_25":-33.8,"d24_25":-13.6},"gimpo":{"d21_25":-42.0,"d24_25":-6.0},"gwangmyeong":{"d21_25":-38.0,"d24_25":-15.3}},"buildHub":{"pct":{"permit":-85.6,"start":-60.3},"pct2026":{"permit":146.2,"start":-33.3}},"exLarge":{"permit":83.0,"permitPct":46.4,"permitAmt":139.6,"permitBig":56.6,"start":73.4,"startPct":6.5,"startAmt":96.5,"startBig1":75.8,"startBig2":23.1,"startPrev":68.9},"corr":{"permit":{"0":0.99,"1":0.47,"2":0.17,"3":-0.14},"start":{"0":0.8,"1":0.59,"2":0.39,"3":0.04}},"fc":{"conservative":{"mean":356,"pct":-11.4,"pct25":-16.5},"baseline":{"mean":402,"pct":0.0,"pct25":-5.7},"optimistic":{"mean":442,"pct":10.0,"pct25":3.6}},"newtown":{"blocks":42,"households":23222,"pubPct":74.0,"pubHouseholds":17190,"priPct":26.0,"priHouseholds":6032,"starting":{"blocks":7,"households":4850,"pct":20.9},"corePassed":{"blocks":4,"households":2505,"pct":10.8,"codes":"A5·A6·A7·A8"},"undecided":{"blocks":30,"pct":60.0}},"est2026":{"high":432,"mid":402,"low":378,"highExact":432.0,"midExact":402.0,"lowExact":378.0}};
@@ -7186,6 +7306,7 @@ function m3Reset(){
   var p=document.getElementById('m3Panes'); if(p) p.scrollTop=0;
 }
 function openMarket(){
+  if(PLANT!=='bucheon'){toast('시황은 부천공장 권역 데이터입니다');return}
   if(typeof MKT3D==='undefined'||!MKT3D){toast('시황 데이터를 불러오지 못함');return}
   m3Reset();
   var m=document.getElementById('marketModal'); if(m) m.hidden=false;
