@@ -1912,6 +1912,20 @@ var PLANT_INFO={
   seoincheon:{key:'seoincheon',label:'한일시멘트 서인천공장',short:'서인천',addr:'인천광역시 서해구 봉수대로 501번길 37 (원창동)',tel:'032-578-7255',lat:37.519652,lng:126.657224}
 };
 function plantInfo(){return PLANT_INFO[PLANT]||PLANT_INFO.bucheon}
+/* V2.7.1 — 공장별 담당자(영업사원) 명단 분리.
+   부천공장은 서버가 내려준 REPS(SALES_REPS) 그대로, 서인천공장은 영업팀 4명(SEO_REPS) 고정.
+   관리 스코어(scoreRows)·담당자 선택(repPick·ntEditor)·자동완성(repList)·관리자 전출전입(trFrom)이 모두 이 REPS 를 쓴다. */
+var SEO_REPS=['정성진','곽명환','명지호','천도건'];
+var REPS_BUCHEON=[];
+function applyReps(serverList){
+  if(PLANT==='seoincheon'){
+    REPS=SEO_REPS.slice();   /* 서인천공장 — 부천 명단 섞임 0 (서버 응답·옛 캐시와 상관없이 4명 고정) */
+  }else{
+    if(serverList&&serverList.length)REPS_BUCHEON=serverList.slice();
+    REPS=REPS_BUCHEON.slice();
+  }
+  fillRepList();
+}
 function movePlantPill(){
   var box=$('plantSlide'),pill=$('plantPill');if(!box||!pill)return;
   var b=box.querySelector('.ps-seg.on');if(!b){pill.style.width='0';return}
@@ -1940,10 +1954,11 @@ function syncPlantUI(){
   if(typeof renderSegChips==='function'&&DATA)renderSegChips();
   movePlantPill();
 }
-var APP_VER='V2.7.0';
-/* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
-var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
+var APP_VER='V2.7.1';
+/* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
+var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.1',date:'2026-12-24',note:'👥 서인천공장 영업팀 4명 분리 + 로그인 허용 — ① 담당자(영업사원) 명단(REPS)을 공장별로 분리: 부천공장은 기존 명단(SALES_REPS) 그대로, 서인천공장은 정성진·곽명환·명지호·천도건 4명(그룹웨어 조직도 실측) ② 🏆 관리 스코어·담당자 선택(현장 편집·신도시 블록)·담당자 목록(자동완성)·관리자 전출전입·로그인 이름 표시가 모두 현재 공장의 명단을 쓰고, 공장 전환(부천 ↔ 서인천) 시 즉시 바뀐다 ③ 서버 Code.gs: SALESMAP_USERS 9명 → 13명(서인천 영업팀 4명 추가 · 일반 영업 권한, 관리자 권한은 기존 그대로), ALLOWED_USERS(LOGIN_USERS) 21명 → 25명 ④ 관리자 모드 영업사원 명단 저장·인수인계도 공장별 분리(SALES_REPS / SALES_REPS_SEO) ⑤ 지도·목록·시황·V2.7.0 전환·시트 데이터 변경 없음'},
   {ver:'V2.7.0',date:'2026-12-24',note:'🏭 공장 전환(부천 | 서인천) 슬라이드 + 서인천공장 영업지도 분리 — ① 지도|목록 탭 바로 위 「부천 | 서인천」 슬라이드 세그먼트(transition .22s)로 공장 전환, 상단 제목도 「한일시멘트 부천공장 ↔ 한일시멘트 서인천공장」 연동, 고른 공장은 기기에 기억 ② 서인천공장(인천광역시 서해구 봉수대로 501번길 37 원창동 · 032-578-7255) 핀 배치, 거리 재기 출발지도 서인천공장으로 ③ 서인천은 완전 분리 새 구글 시트 「서인천공장 영업지도」의 인천 전권역 9개 구(검단·서해·계양·부평·미추홀·제물포·영종·연수·남동)를 담당자 「미지정」 빈 상태로 시작 — 1군사·개인·단종·사업계획승인·관리처분인가·해체·철거 모두 부천과 분리(부천 데이터 섞임 0) ④ 신도시: 부천대장은 부천 전용(서인천에서 숨김), 인천계양은 부천 시트 신도시_블록을 공유(V2.6.8 핀 이동 저장 그대로) ⑤ 서인천 권역 외곽선(인천 9개 구 바깥 테두리) 추가, 서인천에서는 레미콘 공장 핀은 서인천공장 1곳만 ⑥ 열람 권한은 기존 SALESMAP_USERS 9명 그대로 — 부천↔서인천 양쪽 열람·입력 가능 ⑦ 서버 Code.gs: SEOINCHEON_SHEET_ID·plant 파라미터·공장별 캐시(getAll_seo_v1)·공용 신도시_블록 읽기/저장, 기존 부천 동작 100% 유지'},
   {ver:'V2.6.8',date:'2026-12-24',note:'📍 신도시(부천대장·인천계양) 블록 핀 위치 이동 — ① 부천대장·인천계양 블록 핀을 꾹 누르기(약 500ms) 또는 PC 우클릭하면 작은 메뉴 「📍 위치 이동 · 취소」 (짧게 탭하면 기존처럼 블록 상세 팝업) ② 「📍 위치 이동」을 누르면 이동 모드 — 핀에 점선 링·펄스 강조, 핀을 드래그하거나 지도 원하는 곳을 탭하면 핀이 실시간 이동, 하단 플로팅 바 「A1 위치 이동 중 · 취소 | 저장」 ③ 저장 → 서버 saveNewtownPin 이 시트 「신도시_블록」 L열(위도)·M열(경도)에 소수점 6자리로 영구 저장 후 토스트 안내·즉시 반영(재접속·다른 기기 동일) ④ 취소 → 원래 좌표로 원복 ⑤ 개인·단종 / 1군사 / 레미콘 공장 핀에서는 메뉴 미노출 · V2.6.7 지도→목록 연동 · V2.6.6 범례 · V2.6.5 시황/삭제대상 필터 변경 없음'},
   {ver:'V2.6.7',date:'2026-12-24',note:'🗺️→📋 지도에서 보던 모드 그대로 「목록」 탭으로 이어짐 — ① 지도 부천대장 → 목록: 부천대장지구 블록 목록 바로 표시(부천대장 칩 자동 활성) ② 지도 인천계양 → 목록: 인천계양지구 블록 목록 바로 표시(인천계양 칩 자동 활성) ③ 개인·단종 → 목록: 착공임박·관심 / 검색 / 권역별 현장 / 모아보기(사업계획승인·관리처분인가·해체·철거)까지만 — 하단 신도시 카드·신도시 블록 목록·모아보기·보관함 숨김 ④ 1군사 → 목록: 1군사 전용 목록 자리(아직 자료 없음 → 「1군사 목록은 자료 등록 후 표시됩니다」 안내만, 추후 카드만 꽂으면 됨) ⑤ 블록 목록의 부천대장·인천계양 칩을 누르면 지도 모드도 함께 바뀜 · 지도·범례(V2.6.6)·시황(V2.6.5)·권한·시트 데이터 변경 없음'},
@@ -2590,7 +2605,7 @@ function showForbidden(){
   FORBIDDEN=true;
   try{cacheClear()}catch(e){}
   try{viewClear()}catch(e){}
-  DATA=null;cur=null;REPS=[];PENDING_DATA=null;DIRTY_SITES={};
+  DATA=null;cur=null;REPS=[];REPS_BUCHEON=[];PENDING_DATA=null;DIRTY_SITES={};
   ['admin','verModal','exclModal','rmUserModal','lightbox','pmModal'].forEach(function(id){var n=$(id);if(n)n.hidden=true});
   ['vHome','vRegion','vNt','vScore'].forEach(function(id){var n=$(id);if(n)n.hidden=true});
   ['prioTop','regions','moreRows','ntRows','boxRows'].forEach(function(id){var n=$(id);if(n)n.textContent=''});
@@ -2809,7 +2824,7 @@ function applyData(d){
   if(!d||!d.regions){lockClose();return}
   if(editingNow()){PENDING_DATA=d;return}   /* 편집 중 — 화면·DATA·캐시 그대로 두고 나중에 반영 */
   d=mergeDirtySites(d);
-  DATA=d;REPS=d.reps||[];ntIndex();fillRepList();cacheSave(d);lockClose();
+  DATA=d;applyReps(d.reps);ntIndex();cacheSave(d);lockClose();
   syncNewTop();   /* 화면을 다시 그리기 전에 NEW 총계부터 맞춘다(V2.14: 「권역별 현장」 제목 옆) */
   if(view==='home'){
     renderHome();syncHomeLayout();
@@ -2832,7 +2847,7 @@ function applyData(d){
 function load(){
   var c=cacheLoad();
   if(c){
-    DATA=c.data;REPS=c.data.reps||[];fillRepList();
+    DATA=c.data;applyReps(c.data.reps);
     ntIndex();
     if(view==='home'){
       /* 30분 안에 보던 화면이 있으면 그 화면 그대로, 30분이 지났으면 첫 화면 */
@@ -2859,6 +2874,7 @@ function setPlant(p){
   if(PLANT===p)return;
   ntMoveAbort();ntMenuHide();closeDist();closeInfoWin();
   PLANT=p;try{localStorage.setItem('hanil_plant_v1',p)}catch(e){}
+  applyReps(null);   /* V2.7.1 — 공장을 바꾸면 담당자 명단(REPS)도 즉시 바꾼다 */
   if(PLANT==='seoincheon'){
     if(HMODE==='daejang')HMODE='gyeyang';
     if(LISTMODE==='daejang'){LISTMODE='gyeyang';NT_PICK='gyeyang';}
@@ -2871,7 +2887,7 @@ function setPlant(p){
   if(view!=='home'){view='home';HOME_TAB='map';NAV={v:'home',mode:'',arg:'',layer:'',pk:''};}
   if(HOME_TAB==='list')LISTMODE=normHomeMode(LISTMODE||HMODE);
   var c=cacheLoad();
-  if(c){DATA=c.data;REPS=c.data.reps||[];fillRepList();ntIndex();}
+  if(c){DATA=c.data;applyReps(c.data.reps);ntIndex();}
   if(DATA){
     renderHome();syncHomeLayout();
     if(HOME_TAB==='map')refreshHomeMap(false);
@@ -4551,9 +4567,9 @@ $('adRepsSave').onclick=function(){
   var adm=$('adCur').value;
   if(!adm){$('adRepsMsg').textContent='위의 현재 관리자 비밀번호를 먼저 입력하세요.';return}
   $('adRepsSave').disabled=true;$('adRepsMsg').textContent='저장 중…';
-  call('saveReps',[adm,$('adReps').value],function(res){
+  call('saveReps',[adm,$('adReps').value,PLANT],function(res){
     $('adRepsSave').disabled=false;
-    if(res&&res.reps){REPS=res.reps;fillRepList();$('adReps').value=REPS.join(', ')}
+    if(res&&res.reps){if(PLANT==='seoincheon')SEO_REPS=res.reps.slice();else REPS_BUCHEON=res.reps.slice();REPS=res.reps.slice();fillRepList();$('adReps').value=REPS.join(', ')}
     $('adRepsMsg').textContent='명단을 저장했습니다 ('+REPS.length+'명).';
     toast('영업사원 명단을 저장했습니다');
   },function(m){$('adRepsSave').disabled=false;$('adRepsMsg').textContent=(m&&String(m).indexOf('ADMIN_AUTH_FAILED')>=0)?'관리자 비밀번호가 맞지 않습니다.':'저장하지 못했습니다.'});
@@ -4591,7 +4607,7 @@ $('trGo').onclick=function(){
   call('transferRep',[adm,from,to,PLANT],function(res){
     $('trGo').disabled=false;
     var n=(res&&res.count)||0;
-    if(res&&res.reps){REPS=res.reps;fillRepList();fillTrFrom();$('adReps').value=REPS.join(', ')}
+    if(res&&res.reps){if(PLANT==='seoincheon')SEO_REPS=res.reps.slice();else REPS_BUCHEON=res.reps.slice();REPS=res.reps.slice();fillRepList();fillTrFrom();$('adReps').value=REPS.join(', ')}
     $('trMsg').textContent='현장 '+n+'건을 '+to+'님으로 인수인계했습니다.';
     toast('인수인계 완료 · 현장 '+n+'건');
     $('trTo').value='';
