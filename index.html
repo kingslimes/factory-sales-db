@@ -599,6 +599,8 @@ section[hidden]{display:none!important}
 .nt-editor .nt-hint{font-size:11.5px;line-height:1.45;color:var(--dim);margin-top:5px}
 .nt-editor input:focus,.nt-editor select:focus,.nt-editor textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);outline:none}
 .nt-editor .ntrep2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nt-editor .ntrep-col{min-width:0}
+.nt-editor .ntrep-lbl{font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:3px}
 .nt-editor .foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .nt-editor .state{font-size:12px;color:var(--dim)}
 .nt-editor .state.err{color:var(--danger)}
@@ -6529,8 +6531,11 @@ function ntEditor(b,c,paint){
     if(!bv&&extra.length)bv=extra.shift();
     selB=mkRepSel(bchList,extra);selB.value=bv;
     selS=mkRepSel(seoList,[]);selS.value=sv;
-    var two=el('div','ntrep2');two.appendChild(selB);two.appendChild(selS);
-    field('담당자',two).appendChild(el('div','nt-hint','부천 담당 | 서인천 담당 — 둘 다 고르면 「부천담당, 서인천담당」으로 저장됩니다.'));
+    var two=el('div','ntrep2'),colB=el('div','ntrep-col'),colS=el('div','ntrep-col');
+    colB.appendChild(el('div','ntrep-lbl','부천 담당'));colB.appendChild(selB);
+    colS.appendChild(el('div','ntrep-lbl','서인천 담당'));colS.appendChild(selS);
+    two.appendChild(colB);two.appendChild(colS);
+    field('담당자',two).appendChild(el('div','nt-hint','인천계양은 부천·서인천 공용 — 둘 다 고르면 「부천담당, 서인천담당」으로 저장됩니다.'));
   }else{
     sel=mkRepSel(REPS.slice(),(b.rep&&REPS.indexOf(b.rep)<0)?[b.rep]:[]);
     sel.value=b.rep||'';
