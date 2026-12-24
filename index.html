@@ -1746,8 +1746,8 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
       <section class="m3-pane on" id="m3PaneSummary" role="tabpanel" aria-labelledby="m3TabSummary">
         <div class="m3-diag">
           <span class="m3-diag-k">한눈 요약</span>
-          <h3 class="m3-diag-t">출하 4년 연속 감소 · 2027년 보합 예상</h3>
-          <p class="m3-diag-d">2025년 426.9만㎥(YoY -11.4%) → 2026년 추정 402만㎥ · 2027년 기준 402만㎥.</p>
+          <h3 class="m3-diag-t">출하 4년 연속 감소 · 2027년 회복 전망</h3>
+          <p class="m3-diag-d">2025년 426.9만㎥(YoY -11.4%) → 2026년 추정 402만㎥ · 2027년 402~414만㎥.</p>
           <p class="m3-diag-d">· 허가 YoY +46.4% — 작년 최저점 기저효과, 서부트럭 제외<br>· 착공 YoY +6.5% — 바닥 다짐, CJ·목동 제외<button type="button" class="m3-cjbtn" id="m3CjBtn" aria-expanded="false" aria-controls="m3CjPop" aria-label="CJ·목동 제외 설명 보기" title="CJ·목동 제외 이유 보기"><span aria-hidden="true">ⓘ</span></button><br>· 총계는 10년 평균의 절반 수준 (착공 10년 평균 대비 52% · 허가 10년 평균 대비 66%)</p>
         </div>
 
@@ -1776,7 +1776,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
           </div>
           <div id="m3ChartSummary"></div>
           <p class="m3-ch-cap">부천·광명·김포 권역 경쟁사 15곳(당사 포함, 인천 서구·서울 동쪽 제외).</p>
-          <p class="m3-ch-note" id="m3NoteSummary">2026* 추정 하 378 / 중 402 / 상 432만㎥(지수 56/59/64) · 2027E 전망(연한 점선): 하 379 / 중 402 / 상 412만㎥(지수 56/59/61) · 2025년 426.9만㎥(YoY -11.4%), 21년 대비 -37.2%.</p>
+          <p class="m3-ch-note" id="m3NoteSummary">2026* 추정 하 378 / 중 402 / 상 432만㎥(지수 56/59/64) · 2027E 전망(연한 점선): 하 402 / 중 412 / 상 414만㎥(지수 59/61/61) · 2025년 426.9만㎥(YoY -11.4%), 21년 대비 -37.2%.</p>
         </div>
 
         <div class="m3-sec-h"><span>영업팀 실행 방향</span><span class="m3-sec-u">3개 항목</span></div>
@@ -1851,28 +1851,30 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
           <p class="m3-nt-ds">LH 직접 발주는 관급자재(구매 여지 거의 없음)<br>민간참여 공공주택(A2 548세대·A9 574세대)은 시공사 구매 여지 있음.</p>
         </div>
         <div class="m3-sec-h"><span>2027년 시장 전망<button type="button" class="m3-cjbtn" id="m3FcInfoBtn" aria-expanded="false" aria-controls="m3FcInfoPop" aria-label="2027E 전망 산출 근거 보기" title="2027E 전망 산출 근거 보기"><span aria-hidden="true">ⓘ</span></button></span><span class="m3-sec-u">권역 경쟁사 15곳(당사 포함) · 만㎥</span></div>
-        <!-- V2.7.7 — 2027E 전망 산출 근거 팝업 (기본 접힘) -->
+        <!-- V2.7.8 — 2027E 전망 산출 근거 팝업 (공식 전망 범위만, 기본 접힘) -->
         <div class="m3-cjpop" id="m3FcInfoPop" hidden>
           <div class="m3-fci-sec"><b>산출식 (2026* 기준 402만㎥)</b>
-            <span>· 하방 <b>379만㎥</b>: 402 × 0.943 (-5.7%) — 2025년 감소율(-11.4%)의 절반 적용</span>
-            <span>· 기준 <b>402만㎥</b>: 402 × 1.000 (0.0%) — 보합 유지</span>
-            <span>· 상방 <b>412만㎥</b>: 402 × 1.024 (+2.4%) — 한국시멘트협회 2027년 전망치 적용</span>
+            <span>· 하방 <b>402만㎥</b>: 402 × 1.000 (0.0%) — 삼표산업 2027년 레미콘 보수 전망(보합)</span>
+            <span>· 기준 <b>412만㎥</b>: 402 × 1.024 (+2.4%) — 한국시멘트협회 2027년 전망(3,965만t)</span>
+            <span>· 상방 <b>414만㎥</b>: 402 × 1.030 (+3.0%) — 삼표산업 2027년 레미콘 상단 전망(1억 300만㎥)</span>
           </div>
           <div class="m3-fci-sec"><b>외부 공식 전망 참고</b>
-            <span>· 한국시멘트협회: 2027년 <b>+2.4%</b> (3,965만톤)</span>
-            <span>· 대한건설정책연구원: 2027년 건설투자 <b>+2.5%</b></span>
-            <span>· 한국건설산업연구원(2026.11): 2027년 건설투자 <b>+2.1%</b></span>
+            <span>· 한국시멘트협회: 2027년 <b>+2.4%</b> (3,965만t)</span>
+            <span>· 삼표산업 레미콘: 2027년 <b>0% ~ +3.0%</b> (9,900만~1억 300만㎥)</span>
+            <span>· 산업연구원 건설투자 <b>+1.8%</b></span>
+            <span>· 건산연 건설투자 <b>+2.1%</b> (주거 <b>+0.4%</b>)</span>
+            <span>· 건정연 건설투자 <b>+2.5%</b></span>
           </div>
-          <div class="m3-fci-lim"><b>한계</b>전국 거시 전망치를 부천·광명·김포 15곳 권역에 단순 적용한 참고 구간이며, 개별 현장 착공 지연·수주 결과에 따라 달라질 수 있음. <span>· 종전 과대 상방치는 산출식 일치 기준으로 정정.</span></div>
+          <div class="m3-fci-lim"><b>한계</b>4곳 공식 전망 모두 2027년 하락을 점치지 않아 임의 하락 가정을 제외하고 공식 범위만 반영. 전국 거시 전망치를 부천·광명·김포 15곳에 단순 적용한 참고 구간이므로 개별 현장 착공 지연·수주 결과에 따라 달라질 수 있음.</div>
         </div>
         <div class="m3-tblwrap">
           <table class="m3-mtbl" id="m3FcTable">
             <colgroup><col style="width:42px"><col><col style="width:74px"><col style="width:86px"></colgroup>
             <thead><tr><th>구분</th><th>전제</th><th class="r">2027년 전망</th><th class="r">2026* 중 대비</th></tr></thead>
             <tbody>
-              <tr><td class="k">하방</td><td class="tx">2025년 감소율(-11.4%)의 절반 둔화</td><td class="r n">379<span class="u">만㎥</span><span class="sub">지수 56</span></td><td class="r pct down">-5.7%<span class="sub">'25 대비 -11.2%</span></td></tr>
-              <tr><td class="k">기준</td><td class="tx">보합 유지 (하락 멈춤·저점 다짐)</td><td class="r n">402<span class="u">만㎥</span><span class="sub">지수 59</span></td><td class="r pct">0.0%<span class="sub">'25 대비 -5.8%</span></td></tr>
-              <tr><td class="k">상방</td><td class="tx">한국시멘트협회 2027년 전망(+2.4%) 적용</td><td class="r n">412<span class="u">만㎥</span><span class="sub">지수 61</span></td><td class="r pct up">+2.4%<span class="sub">'25 대비 -3.5%</span></td></tr>
+              <tr><td class="k">하방</td><td class="tx">삼표산업 2027년 보수 전망(보합)</td><td class="r n">402<span class="u">만㎥</span><span class="sub">지수 59</span></td><td class="r pct">0.0%<span class="sub">'25 대비 -5.8%</span></td></tr>
+              <tr><td class="k">기준</td><td class="tx">한국시멘트협회 2027년 전망(+2.4%)</td><td class="r n">412<span class="u">만㎥</span><span class="sub">지수 61</span></td><td class="r pct up">+2.4%<span class="sub">'25 대비 -3.5%</span></td></tr>
+              <tr><td class="k">상방</td><td class="tx">삼표산업 2027년 상단 전망(+3.0%)</td><td class="r n">414<span class="u">만㎥</span><span class="sub">지수 61</span></td><td class="r pct up">+3.0%<span class="sub">'25 대비 -3.0%</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -2085,10 +2087,11 @@ function syncPlantUI(){
   syncReadOnlyUI();
   movePlantPill();
 }
-var APP_VER='V2.7.7';
+var APP_VER='V2.7.8';
 /* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.8',date:'2026-12-25',note:'📊 시황 2027E를 공식 전망 범위만으로 전면 교체(임의 하락 가정 -5.7% 제외) — ① 2027E: 하방 402만㎥(402×1.000 · 0.0% · 삼표산업 보수 전망·보합 · 25년 대비 -5.8% · 지수 59) / 기준 412만㎥(402×1.024 · +2.4% · 한국시멘트협회 전망 3,965만t · 25년 대비 -3.5% · 지수 61) / 상방 414만㎥(402×1.030 · +3.0% · 삼표산업 상단 전망 1억 300만㎥ · 25년 대비 -3.0% · 지수 61) ② 요약·추이 그래프 2027E 범위 바·라벨·하단 안내문·aria와 전망 표 3행 전부 교체(지수 모드 상 61 / 중 61 / 하 59) ③ 요약 진단 제목·요약문을 「출하 4년 연속 감소 · 2027년 회복 전망」「2027년 402~414만㎥」로 정정 ④ 탭3 「산출 근거 ⓘ」 팝업 산출식 3행·외부 공식 전망 5곳(시멘트협회 +2.4% · 삼표산업 0~+3.0% · 산업연구원 +1.8% · 건산연 +2.1%(주거 +0.4%) · 건정연 +2.5%)·한계 문구 교체'},
   {ver:'V2.7.7',date:'2026-12-25',note:'📐 시황 2027E 전망 근거 정정 + 산출 근거 ⓘ — ① 2027E 전망을 전제·계산 100% 일치로 정정: 하방 379만㎥(402×0.943 · 2026* 중 대비 -5.7% · 25년 대비 -11.2% · 2021=100 지수 56) / 기준 402만㎥(보합 · 0.0% · -5.8% · 59) / 상방 412만㎥(402×1.024 · +2.4% · -3.5% · 61) ② 요약·추이 그래프 2027E 범위 바·하단 안내문·aria와 전망 표 3행 전부 정정(전제·증감률·지수) ③ 탭3 「2027년 시장 전망」 헤더에「산출 근거 ⓘ」버튼(#m3FcInfoBtn)·접힘 팝업(#m3FcInfoPop): 산출식 3행 · 외부 공식 전망(시멘트협회 +2.4% · 대한건설정책연구원 +2.5% · 한국건설산업연구원 +2.1%) · 한계 명시 ④ 모달 재열기 시 팝업 닫힘 초기화'},
   {ver:'V2.7.6',date:'2026-12-25',note:'📈 시황 2027E 전망·설명 정리 — ① 요약·추이 그래프에 2027E 전망 추가(연한 점선 + 반투명 범위 바 하 356 / 중 402 / 상 442만㎥ · 지수 52/59/65, 막대그래프는 2026*까지, 권역 경쟁사 15곳 칩일 때만) ② X축 2027E 라벨 · 2026* 상·중·하 라벨과 겹침 0 · 오른쪽 잘림 0 ③ 그래프 하단 안내에 「2027E 전망(연한 점선): 하 356 / 중 402 / 상 442만㎥」 추가 ④ 추이 그래프 오른쪽 Y축 레미콘 눈금(250·500 등) 제거 ⑤ 요약 「매출 방어」 문구를 「개인·단종 현장을 비롯한 착공 임박·관심 현장 시공사별·현장별 키맨 확인 후 영업 강화」로 교체 ⑥ 요약 「CJ·목동 제외 ⓘ」 버튼 — 가양동 CJ 3블록(마곡 더그리드·현대건설, 2025.4 착공 75.8만㎡) · 목동 924(목동윤슬자이·GS건설, 2026.7.16 착공 23.1만㎡) · 제외 이유(포함 시 144.7→96.5 -33.3% · 제외 시 68.9→73.4 +6.5%)를 기본 접힘 팝업으로'},
   {ver:'V2.7.5',date:'2026-12-25',note:'🧹 계약현장 제외 상태에서는 헤더의 계약현장 문구 숨김 — ① 개인·단종 현장 지도 상단 헤더 바가 기본(계약현장 제외)에서 「전체 194곳」처럼 깔끔하게 전체 건수만 표시(서인천 「전체 111곳」) ② 「계약현장 포함」 상태는 그대로 「전체 194곳 · 계약현장 14곳 포함」 ③ 계약현장 포함↔제외 토글 시 헤더 문구·오른쪽 건수 배지 즉시 갱신 ④ 그 밖의 V2.7.4·V2.7.3 기능과 Code.gs 변경 없음'},
@@ -7771,7 +7774,7 @@ var SALES_BND_SEO={"meta":{"name":"한일시멘트 서인천공장 영업지도 
 
 
 /* ---------- 📈 시황 모달 데이터 (V2.5.8) — 국토교통부 건축HUB 신축 2017~2026(중복 17건 보정) · 한국레미콘공업협회 통계연보 2021~2025 · 지도 등록 현장 2026-12 스냅샷 ---------- */
-var MKT3D={"years":["2021","2022","2023","2024","2025"],"years10":["2017","2018","2019","2020","2021","2022","2023","2024","2025","2026"],"permit10":[319.0,248.3,229.2,220.1,392.5,205.5,194.6,116.3,56.7,139.6],"start10":[265.3,250.7,204.3,198.8,364.7,169.8,91.9,57.6,144.7,96.5],"permit":[392.5,205.5,194.6,116.3,56.7],"start":[364.7,169.8,91.9,57.6,144.7],"rmc":{"bfg":{"label":"부천·광명·김포 권역 경쟁사 15곳","m3":[6794000.0,5702000.0,5417000.0,4820000.0,4269000.0]},"bucheon":{"label":"부천","m3":[3591000.0,3086000.0,2978000.0,2754000.0,2379000.0]},"gimpo":{"label":"김포","m3":[2418000.0,1970000.0,1815000.0,1491000.0,1403000.0]},"gwangmyeong":{"label":"광명","m3":[785000.0,646000.0,624000.0,575000.0,487000.0]}},"pct":{"bfg":{"d21_25":-37.2,"d24_25":-11.4},"bucheon":{"d21_25":-33.8,"d24_25":-13.6},"gimpo":{"d21_25":-42.0,"d24_25":-6.0},"gwangmyeong":{"d21_25":-38.0,"d24_25":-15.3}},"buildHub":{"pct":{"permit":-85.6,"start":-60.3},"pct2026":{"permit":146.2,"start":-33.3}},"exLarge":{"permit":83.0,"permitPct":46.4,"permitAmt":139.6,"permitBig":56.6,"start":73.4,"startPct":6.5,"startAmt":96.5,"startBig1":75.8,"startBig2":23.1,"startPrev":68.9},"corr":{"permit":{"0":0.99,"1":0.47,"2":0.17,"3":-0.14},"start":{"0":0.8,"1":0.59,"2":0.39,"3":0.04}},"fc":{"conservative":{"mean":379,"pct":-5.7,"pct25":-11.2},"baseline":{"mean":402,"pct":0.0,"pct25":-5.8},"optimistic":{"mean":412,"pct":2.4,"pct25":-3.5}},"newtown":{"blocks":42,"households":23222,"pubPct":74.0,"pubHouseholds":17190,"priPct":26.0,"priHouseholds":6032,"starting":{"blocks":7,"households":4850,"pct":20.9},"corePassed":{"blocks":4,"households":2505,"pct":10.8,"codes":"A5·A6·A7·A8"},"undecided":{"blocks":30,"pct":60.0}},"est2026":{"high":432,"mid":402,"low":378,"highExact":432.0,"midExact":402.0,"lowExact":378.0}};
+var MKT3D={"years":["2021","2022","2023","2024","2025"],"years10":["2017","2018","2019","2020","2021","2022","2023","2024","2025","2026"],"permit10":[319.0,248.3,229.2,220.1,392.5,205.5,194.6,116.3,56.7,139.6],"start10":[265.3,250.7,204.3,198.8,364.7,169.8,91.9,57.6,144.7,96.5],"permit":[392.5,205.5,194.6,116.3,56.7],"start":[364.7,169.8,91.9,57.6,144.7],"rmc":{"bfg":{"label":"부천·광명·김포 권역 경쟁사 15곳","m3":[6794000.0,5702000.0,5417000.0,4820000.0,4269000.0]},"bucheon":{"label":"부천","m3":[3591000.0,3086000.0,2978000.0,2754000.0,2379000.0]},"gimpo":{"label":"김포","m3":[2418000.0,1970000.0,1815000.0,1491000.0,1403000.0]},"gwangmyeong":{"label":"광명","m3":[785000.0,646000.0,624000.0,575000.0,487000.0]}},"pct":{"bfg":{"d21_25":-37.2,"d24_25":-11.4},"bucheon":{"d21_25":-33.8,"d24_25":-13.6},"gimpo":{"d21_25":-42.0,"d24_25":-6.0},"gwangmyeong":{"d21_25":-38.0,"d24_25":-15.3}},"buildHub":{"pct":{"permit":-85.6,"start":-60.3},"pct2026":{"permit":146.2,"start":-33.3}},"exLarge":{"permit":83.0,"permitPct":46.4,"permitAmt":139.6,"permitBig":56.6,"start":73.4,"startPct":6.5,"startAmt":96.5,"startBig1":75.8,"startBig2":23.1,"startPrev":68.9},"corr":{"permit":{"0":0.99,"1":0.47,"2":0.17,"3":-0.14},"start":{"0":0.8,"1":0.59,"2":0.39,"3":0.04}},"fc":{"conservative":{"mean":402,"pct":0.0,"pct25":-5.8},"baseline":{"mean":412,"pct":2.4,"pct25":-3.5},"optimistic":{"mean":414,"pct":3.0,"pct25":-3.0}},"newtown":{"blocks":42,"households":23222,"pubPct":74.0,"pubHouseholds":17190,"priPct":26.0,"priHouseholds":6032,"starting":{"blocks":7,"households":4850,"pct":20.9},"corePassed":{"blocks":4,"households":2505,"pct":10.8,"codes":"A5·A6·A7·A8"},"undecided":{"blocks":30,"pct":60.0}},"est2026":{"high":432,"mid":402,"low":378,"highExact":432.0,"midExact":402.0,"lowExact":378.0}};
 /* ---------- 📈 시황 모달 (V2.5.8) — 3탭 「요약 | 추이 | 전망·근거」 · 보고서체 · 큰 숫자 강조 없음 ----------
    데이터: 국토교통부 건축HUB 신축 2017~2026(원자료 중복 17건 보정 B안) · 한국레미콘공업협회 통계연보 2021~2025.
    · 외부 라이브러리 없이 순수 SVG. 탭1 요약(진단·흐름·실행 방향) / 탭2 추이(지역 칩 4개·지수↔실제량) / 탭3 전망·근거(표·상관계수·기관). */
@@ -7805,7 +7808,7 @@ function m3AxisFor(vmax,target){
   return {max:max,step:step,ticks:ticks};
 }
 
-/* 2021~2026* 허가·착공(막대) + 레미콘 출하(초록 꺾은선) — est(상·중·하)가 있으면 2026* 추정 범위(점선)를, fc(2027E 전망)가 있으면 2027E 전망 범위(연한 점선)를 덧붙인다. V2.6.4: 상·중·하 라벨에 숫자 병기(지수 상 64 · 중 59 · 하 56 / 실제량 상 432 · 중 402 · 하 378) · V2.7.6: 2027E 전망 추가(연한 점선) · 오른쪽 Y축 눈금 제거 · V2.7.7: 2027E 전망(하 379 / 중 402 / 상 412만㎥ · 지수 56/59/61) */
+/* 2021~2026* 허가·착공(막대) + 레미콘 출하(초록 꺾은선) — est(상·중·하)가 있으면 2026* 추정 범위(점선)를, fc(2027E 전망)가 있으면 2027E 전망 범위(연한 점선)를 덧붙인다. V2.6.4: 상·중·하 라벨에 숫자 병기(지수 상 64 · 중 59 · 하 56 / 실제량 상 432 · 중 402 · 하 378) · V2.7.6: 2027E 전망 추가(연한 점선) · 오른쪽 Y축 눈금 제거 · V2.7.8: 2027E 공식 전망 범위(하 402 / 중 412 / 상 414만㎥ · 지수 59/61/61) */
 function m3DrawCompare(host, rmcM3, view, rmcLabel, est, fc){
   if(!host)return;
   var W=310,H=164,x0=24,top=14,base=136;
@@ -7885,7 +7888,7 @@ function m3DrawCompare(host, rmcM3, view, rmcLabel, est, fc){
     s.push(m3SvgEl('text',{x:eLx,y:fw(lbM),'text-anchor':'start','class':'m3-est-lbl'},'중 '+(isAct?m3FmtInt(est.mid):iM)));
     s.push(m3SvgEl('text',{x:eLx,y:fw(lbB),'text-anchor':'start','class':'m3-est-lbl'},'하 '+(isAct?m3FmtInt(est.low):iL)));
   }
-  /* V2.7.6 — 2027E 전망: 2026* 중(기준) 점에서 연한 점선으로 이어 반투명 범위 바와 상·중·하 라벨 (V2.7.7 — 하 379 ~ 상 412) */
+  /* V2.7.6 — 2027E 전망: 2026* 중(기준) 점에서 연한 점선으로 이어 반투명 범위 바와 상·중·하 라벨 (V2.7.8 — 하 402 ~ 상 414) */
   if(hasFc){
     var cx27=x0+gw*6.5;
     var yFH=yOf(fc.optimistic.mean), yFM=yOf(fc.baseline.mean), yFL=yOf(fc.conservative.mean);
@@ -7966,7 +7969,7 @@ function m3RefreshTrend(){
   var host=document.getElementById('m3ChartTrendTop'); if(!host)return;
   var isBfg=(RKEY==='bfg');
   m3DrawCompare(host, D.rmc[RKEY].m3, VIEW, RLABEL[RKEY], isBfg?D.est2026:null, isBfg?D.fc:null);
-  var nt=document.getElementById('m3NoteTrend'); if(nt){ nt.textContent=isBfg?'2026* 레미콘은 통계연보 미발간에 따른 상·중·하 추정 범위(점선) · 하 378 / 중 402 / 상 432만㎥ · 2027E 전망(연한 점선): 하 379 / 중 402 / 상 412만㎥.':''; nt.style.display=isBfg?'':'none'; }
+  var nt=document.getElementById('m3NoteTrend'); if(nt){ nt.textContent=isBfg?'2026* 레미콘은 통계연보 미발간에 따른 상·중·하 추정 범위(점선) · 하 378 / 중 402 / 상 432만㎥ · 2027E 전망(연한 점선): 하 402 / 중 412 / 상 414만㎥.':''; nt.style.display=isBfg?'':'none'; }
   var lg=document.getElementById('m3LgRmc'); if(lg) lg.textContent='레미콘 출하량('+RLEG[RKEY]+')';
   var un=document.getElementById('m3TrendUnit'); if(un) un.textContent=(VIEW==='index')?'2021년 = 100':'단위 만㎡ · 만㎥';
   var cp=document.getElementById('m3CapTrendTop'); if(cp) cp.textContent=CAP[RKEY]();
