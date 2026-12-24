@@ -1170,6 +1170,25 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 .m3-est-bar{stroke:var(--m3-c-rmc);stroke-width:2.6;stroke-linecap:round;opacity:.92}
 .m3-est-cap{stroke:var(--m3-c-rmc);stroke-width:2.2;stroke-linecap:round}
 .m3-est-lbl{font-size:7px;font-weight:800;fill:var(--m3-c-rmc-lbl);paint-order:stroke;stroke:var(--m3-panel2);stroke-width:2.2px;stroke-linejoin:round}
+/* V2.7.6 — 2027E 전망(연한 점선·반투명 범위 바) */
+.m3-rmc-fc{stroke:var(--m3-c-rmc);stroke-width:1.8;stroke-linecap:round;fill:none;stroke-dasharray:2.2 2.8;opacity:.5}
+.m3-fc-bar{stroke:var(--m3-c-rmc);stroke-width:2.2;stroke-linecap:round;opacity:.45}
+.m3-fc-cap{stroke:var(--m3-c-rmc);stroke-width:1.8;stroke-linecap:round;opacity:.45}
+.m3-rmc-dot-fc{opacity:.5}
+.m3-fc-lbl{font-size:7px;font-weight:800;fill:var(--m3-c-rmc-lbl);opacity:.78;paint-order:stroke;stroke:var(--m3-panel2);stroke-width:2.2px;stroke-linejoin:round}
+/* V2.7.6 — 요약 「CJ·목동 제외 ⓘ」 버튼·설명 팝업 (기본 접힘) */
+.m3-cjbtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:18px;padding:0;margin-left:3px;border:1px solid var(--m3-line);border-radius:999px;background:var(--m3-panel);color:var(--m3-muted);font-family:inherit;font-size:10px;font-weight:700;line-height:1;cursor:pointer;vertical-align:middle;-webkit-tap-highlight-color:transparent}
+.m3-cjbtn.on{border-color:var(--m3-chip-on-bg);background:var(--m3-chip-on-bg);color:var(--m3-chip-on-fg)}
+.m3-cjpop{margin-top:5px;padding:8px 10px;border:1px solid var(--m3-brand-line);border-radius:12px;background:var(--m3-brand-soft);font-size:10.4px;font-weight:500;line-height:1.45;color:var(--m3-body);letter-spacing:-.01em;word-break:keep-all}
+.m3-cj-item+.m3-cj-item{margin-top:6px;padding-top:6px;border-top:1px dashed var(--m3-brand-line)}
+.m3-cj-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px}
+.m3-cj-h b{font-size:11px;font-weight:800;color:var(--m3-brand-ink);letter-spacing:-.015em}
+.m3-cj-tag{font-size:9.6px;font-weight:700;color:var(--m3-muted)}
+.m3-cj-m{margin:2px 0 0}
+.m3-cj-m b{font-weight:800;color:var(--m3-ink)}
+.m3-cj-why{margin-top:6px;padding-top:6px;border-top:1px dashed var(--m3-brand-line)}
+.m3-cj-why b{font-weight:800;color:var(--m3-down);margin-right:4px}
+.m3-cj-why span{display:block;margin-top:1px;padding-left:8px;font-size:10px;font-weight:700;color:var(--m3-body);font-variant-numeric:tabular-nums}
 .m3-v-lbl{font-size:9.4px;font-weight:700;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--m3-panel2);stroke-width:3px;stroke-linejoin:round}
 .m3-v-p{fill:var(--m3-c-permit-lbl)}
 .m3-v-s{fill:var(--m3-c-start-lbl)}
@@ -1256,6 +1275,14 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 #m3PaneSummary .m3-acts{padding:1px 12px}
 #m3PaneSummary .m3-acts li{padding:4px 0}
 #m3PaneSummary .m3-src{margin-top:3px}
+/* V2.7.6 — 탭1 390×844 스크롤 0 유지: 2027E 안내 한 줄·매출 방어 문구 2줄·CJ·목동 ⓘ 버튼 추가분만큼 세부 여백만 미세 조정 */
+#m3PaneSummary .m3-diag{padding:6px 13px}
+#m3PaneSummary .m3-diag-d{line-height:1.46}
+#m3PaneSummary .m3-card{padding:7px 12px 6px}
+#m3PaneSummary .m3-acts li{padding:2px 0}
+#m3PaneSummary .m3-acts b{line-height:1.28}
+#m3PaneSummary .m3-acts p{font-size:11.1px;line-height:1.38}
+#m3PaneSummary .m3-src{line-height:1.36}
 #m3PaneOutlook .m3-sec-h{margin:2px 2px 1px}
 #m3PaneOutlook .m3-mtbl th,#m3PaneOutlook .m3-mtbl td{padding-top:3px;padding-bottom:3px}
 /* V2.6.3 — 2027년 흐름 전망 표에 '25년 대비 보조줄(2줄) 추가분만큼 셀 여백·보조줄 행간 미세 조정 */
@@ -1713,11 +1740,27 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
           <span class="m3-diag-k">한눈 요약</span>
           <h3 class="m3-diag-t">출하 4년 연속 감소 · 2027년 보합 예상</h3>
           <p class="m3-diag-d">2025년 426.9만㎥(YoY -11.4%) → 2026년 추정 402만㎥ · 2027년 기준 402만㎥.</p>
-          <p class="m3-diag-d">· 허가 YoY +46.4% — 작년 최저점 기저효과, 서부트럭 제외<br>· 착공 YoY +6.5% — 바닥 다짐, CJ·목동 제외<br>· 총계는 10년 평균의 절반 수준 (착공 10년 평균 대비 52% · 허가 10년 평균 대비 66%)</p>
+          <p class="m3-diag-d">· 허가 YoY +46.4% — 작년 최저점 기저효과, 서부트럭 제외<br>· 착공 YoY +6.5% — 바닥 다짐, CJ·목동 제외<button type="button" class="m3-cjbtn" id="m3CjBtn" aria-expanded="false" aria-controls="m3CjPop" aria-label="CJ·목동 제외 설명 보기" title="CJ·목동 제외 이유 보기"><span aria-hidden="true">ⓘ</span></button><br>· 총계는 10년 평균의 절반 수준 (착공 10년 평균 대비 52% · 허가 10년 평균 대비 66%)</p>
+        </div>
+
+        <!-- V2.7.6 — CJ공장부지·목동 924 제외 설명 팝업 (기본 접힘) -->
+        <div class="m3-cjpop" id="m3CjPop" hidden>
+          <div class="m3-cj-item">
+            <div class="m3-cj-h"><b>가양동 CJ공장부지 특별계획구역 3블록</b><span class="m3-cj-tag">마곡 더그리드 · 현대건설</span></div>
+            <p class="m3-cj-m">2025년 4월 착공 · <b>75.8만㎡</b> · 3블록 지산→공동주택 960가구 변경 확정</p>
+          </div>
+          <div class="m3-cj-item">
+            <div class="m3-cj-h"><b>목동 924외 2필지 복합시설</b><span class="m3-cj-tag">목동윤슬자이 · 옛 KT부지 · GS건설</span></div>
+            <p class="m3-cj-m">2026년 7월 16일 착공 · <b>23.1만㎡</b> · 48층 복합시설 · 50개월 공사</p>
+          </div>
+          <div class="m3-cj-why"><b>제외 이유</b>1건짜리 초대형 현장 때문에 증감률이 뒤집혀 보여 일반 시장 흐름을 보기 위해 제외
+            <span>· 포함 시: 144.7 → 96.5만㎡ (-33.3%)</span>
+            <span>· 제외 시: 68.9 → 73.4만㎡ (+6.5%)</span>
+          </div>
         </div>
 
         <div class="m3-card">
-          <div class="m3-ch-head"><span class="m3-ch-t">2021~2026* 흐름</span><span class="m3-ch-u">지수 · 2021년 = 100</span></div>
+          <div class="m3-ch-head"><span class="m3-ch-t">2021~2027E 흐름</span><span class="m3-ch-u">지수 · 2021년 = 100</span></div>
           <div class="m3-legend">
             <span><i class="lp"></i>건축허가면적</span>
             <span><i class="ls"></i>건축착공면적</span>
@@ -1725,12 +1768,12 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
           </div>
           <div id="m3ChartSummary"></div>
           <p class="m3-ch-cap">부천·광명·김포 권역 경쟁사 15곳(당사 포함, 인천 서구·서울 동쪽 제외).</p>
-          <p class="m3-ch-note" id="m3NoteSummary">2026* 추정 하 378 / 중 402 / 상 432만㎥(지수 56/59/64) · 2025년 426.9만㎥(YoY -11.4%), 21년 대비 -37.2%.</p>
+          <p class="m3-ch-note" id="m3NoteSummary">2026* 추정 하 378 / 중 402 / 상 432만㎥(지수 56/59/64) · 2027E 전망(연한 점선): 하 356 / 중 402 / 상 442만㎥(지수 52/59/65) · 2025년 426.9만㎥(YoY -11.4%), 21년 대비 -37.2%.</p>
         </div>
 
         <div class="m3-sec-h"><span>영업팀 실행 방향</span><span class="m3-sec-u">3개 항목</span></div>
         <ul class="m3-acts">
-          <li><span class="m3-ai">1</span><div><b>매출 방어</b><p>착공 임박·관심 현장 권역별 묶음 방문으로 회전율 제고</p></div></li>
+          <li><span class="m3-ai">1</span><div><b>매출 방어</b><p>개인·단종 현장을 비롯한 착공 임박·관심 현장 시공사별·현장별 키맨 확인 후 영업 강화</p></div></li>
           <li><span class="m3-ai">2</span><div><b>중기 대형 선점</b><p>1군사 미착공 4곳(BYC 복합빌딩·우리금융사옥·여의도동 35-8·당산동4가 91) · 서부트럭터미널 접점 확보</p></div></li>
           <li><span class="m3-ai">3</span><div><b>대장신도시 준비</b><p>2028년 이후 선점 대상 · 시공사별 구매 확인</p></div></li>
         </ul>
@@ -2020,10 +2063,11 @@ function syncPlantUI(){
   syncReadOnlyUI();
   movePlantPill();
 }
-var APP_VER='V2.7.5';
+var APP_VER='V2.7.6';
 /* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.6',date:'2026-12-25',note:'📈 시황 2027E 전망·설명 정리 — ① 요약·추이 그래프에 2027E 전망 추가(연한 점선 + 반투명 범위 바 하 356 / 중 402 / 상 442만㎥ · 지수 52/59/65, 막대그래프는 2026*까지, 권역 경쟁사 15곳 칩일 때만) ② X축 2027E 라벨 · 2026* 상·중·하 라벨과 겹침 0 · 오른쪽 잘림 0 ③ 그래프 하단 안내에 「2027E 전망(연한 점선): 하 356 / 중 402 / 상 442만㎥」 추가 ④ 추이 그래프 오른쪽 Y축 레미콘 눈금(250·500 등) 제거 ⑤ 요약 「매출 방어」 문구를 「개인·단종 현장을 비롯한 착공 임박·관심 현장 시공사별·현장별 키맨 확인 후 영업 강화」로 교체 ⑥ 요약 「CJ·목동 제외 ⓘ」 버튼 — 가양동 CJ 3블록(마곡 더그리드·현대건설, 2025.4 착공 75.8만㎡) · 목동 924(목동윤슬자이·GS건설, 2026.7.16 착공 23.1만㎡) · 제외 이유(포함 시 144.7→96.5 -33.3% · 제외 시 68.9→73.4 +6.5%)를 기본 접힘 팝업으로'},
   {ver:'V2.7.5',date:'2026-12-25',note:'🧹 계약현장 제외 상태에서는 헤더의 계약현장 문구 숨김 — ① 개인·단종 현장 지도 상단 헤더 바가 기본(계약현장 제외)에서 「전체 194곳」처럼 깔끔하게 전체 건수만 표시(서인천 「전체 111곳」) ② 「계약현장 포함」 상태는 그대로 「전체 194곳 · 계약현장 14곳 포함」 ③ 계약현장 포함↔제외 토글 시 헤더 문구·오른쪽 건수 배지 즉시 갱신 ④ 그 밖의 V2.7.4·V2.7.3 기능과 Code.gs 변경 없음'},
   {ver:'V2.7.4',date:'2026-12-25',note:'🤝 지도 헤더에 계약현장 포함/제외 상태와 건수 표시 — ① 개인·단종 현장 지도 상단 헤더 바(「전체 00곳」 줄)에 현재 토글 상태를 「전체 194곳 · 계약현장 14곳 포함」 / 「전체 194곳 · 계약현장 14곳 제외」 로 항상 표시 ② 계약현장 건수는 현재 공장(부천·서인천)의 개인·단종 현장 중 실제 계약현장(한일·한일+타사 · 관리제외 아님)을 계산 — 없으면 「계약현장 0곳 포함/제외」 ③ 계약현장 포함↔제외 토글을 누르면 헤더 문구와 오른쪽 표시 건수 배지(00곳)가 즉시 함께 갱신 ④ 390px 모바일 한 줄 수납 유지 · V2.7.3 편집 잠금·기본 공장·인근사 팝업·6개 구 외곽선·인천계양 담당자 2칸·Code.gs 변경 없음'},
   {ver:'V2.7.3',date:'2026-12-24',note:'🔒 공장별 편집 잠금 + 첫 로그인 시 자기 공장 기본 표시 — ① 열람은 13명 전원 부천·서인천 양쪽 자유, 편집(추가·수정·삭제·사진·상태·관리제외·담당자 명단·전출전입·신도시 블록/핀)은 이준규·성하윤 2명만 양쪽 공장 가능 ② 부천 영업팀은 부천 권역·부천대장·인천계양 편집 / 서인천 6개 구는 읽기 전용 ③ 서인천 영업팀 4명은 서인천 6개 구·인천계양 편집 / 부천 권역·부천대장은 읽기 전용 ④ 인천계양지구(신도시_블록 공용)는 부천·서인천 양쪽 모두 편집 가능 ⑤ 서버 Code.gs 가 쓰기 API마다 로그인 사용자와 공장을 검증해 권한이 없으면 READ_ONLY_OTHER_PLANT("다른 공장의 데이터는 열람만 가능합니다.")로 즉시 거부 ⑥ 프론트는 읽기 전용 공장·화면에서 상단에 얇은 「읽기 전용 · 열람만 가능」 배지를 띄우고 편집·사진·추가·확인·삭제·담당자 입력·신도시 편집을 숨기거나 잠그며 인천계양 탭은 편집 가능 유지 ⑦ localStorage 에 고른 공장이 없거나 새 로그인 직후에는 서인천 4명=서인천, 부천 9명=부천이 기본으로 열림 ⑧ 인근사(레미콘 공장) 팝업을 부천·서인천 공통 양식(B/P · ㎥/h · 트럭 / 사일로 / 2025출하)으로 통일하고 white-space:normal·word-break:keep-all·max-width 로 흰색 말풍선 밖 넘침을 막음'},
@@ -7738,14 +7782,17 @@ function m3AxisFor(vmax,target){
   return {max:max,step:step,ticks:ticks};
 }
 
-/* 2021~2026* 허가·착공(막대) + 레미콘 출하(초록 꺾은선) — est(상·중·하)가 있으면 2026* 추정 범위(점선)를 덧붙인다. V2.6.4: 상·중·하 라벨에 숫자 병기(지수 상 64 · 중 59 · 하 56 / 실제량 상 432 · 중 402 · 하 378) */
-function m3DrawCompare(host, rmcM3, view, rmcLabel, est){
+/* 2021~2026* 허가·착공(막대) + 레미콘 출하(초록 꺾은선) — est(상·중·하)가 있으면 2026* 추정 범위(점선)를, fc(2027E 전망)가 있으면 2027E 전망 범위(연한 점선)를 덧붙인다. V2.6.4: 상·중·하 라벨에 숫자 병기(지수 상 64 · 중 59 · 하 56 / 실제량 상 432 · 중 402 · 하 378) · V2.7.6: 2027E 전망(하 356 / 중 402 / 상 442만㎥) · 오른쪽 Y축 눈금 제거 */
+function m3DrawCompare(host, rmcM3, view, rmcLabel, est, fc){
   if(!host)return;
   var W=310,H=164,x0=24,top=14,base=136;
   var isAct=(view==='actual');
+  /* V2.7.6 — 2027E 전망(fc)이 있으면 슬롯 7개(2021~2026* + 2027E · 막대는 2026*까지). 오른쪽 Y축 눈금이 빠진 만큼 오른쪽 여백을 넓혀 2026*·2027E 라벨을 나란히 둔다 */
+  var hasFc=!!(est&&fc);
   /* V2.5.9 — 추정 라벨에 숫자(상 432 등)가 붙어 오른쪽 자리가 더 필요하다: 지수 302→296 · 실제량+추정 280→258 */
-  var x1=isAct?(est?258:280):(est?296:302);
-  var n=est?6:5;
+  var x1=hasFc?290:(isAct?(est?258:280):(est?296:302));
+  var n=hasFc?7:(est?6:5);
+  var nBar=est?6:5;
   var plotH=base-top;
   var rIdx=m3Idx(rmcM3);
   var manm3=rmcM3.map(function(v){return v/10000;});
@@ -7753,7 +7800,7 @@ function m3DrawCompare(host, rmcM3, view, rmcLabel, est){
   var stArr=est?D.start.concat([D.start10[9]]):D.start;
   var P6=est?m3Idx(perArr):P_IDX, S6=est?m3Idx(stArr):S_IDX;
   var axL=isAct?m3AxisFor(Math.max.apply(null,perArr.concat(stArr)),4):{max:100,ticks:[0,50,100]};
-  var axR=isAct?m3AxisFor(Math.max.apply(null,manm3.concat(est?[est.high]:[])),3):null;
+  var axR=isAct?m3AxisFor(Math.max.apply(null,manm3.concat(est?[est.high]:[],hasFc?[fc.optimistic.mean]:[])),3):null;
   var s=[];
   var fw=function(v){return Math.round(v*10)/10;};
   axL.ticks.forEach(function(t){
@@ -7762,16 +7809,9 @@ function m3DrawCompare(host, rmcM3, view, rmcLabel, est){
     else s.push(m3SvgEl('line',{x1:x0,y1:fw(y),x2:x1,y2:fw(y),'class':'m3-ax-grid'}));
     s.push(m3SvgEl('text',{x:x0-4,y:fw(y+3),'text-anchor':'end','class':'m3-ax-lbl'},m3FmtAxis(t)));
   });
-  if(axR){
-    var estAct=(est&&isAct);
-    axR.ticks.forEach(function(t){
-      if(t===0) return;
-      var y=base-t/axR.max*plotH;
-      s.push(m3SvgEl('text',{x:estAct?(W-3):(x1+4),y:fw(y+3),'text-anchor':estAct?'end':'start','class':'m3-ax-lbl m3-ax-lbl-r'},m3FmtAxis(t)));
-    });
-  }
+  /* V2.7.6 — 오른쪽 Y축 레미콘 눈금 텍스트(250·500 등) 제거(초록 선 위 연도 숫자로 대신함) */
   var gw=(x1-x0)/n, bw=14, gap=2;
-  for(var i=0;i<n;i++){
+  for(var i=0;i<nBar;i++){
     var cx=x0+gw*(i+0.5);
     var pv=isAct?perArr[i]:P6[i];
     var sv=isAct?stArr[i]:S6[i];
@@ -7785,6 +7825,10 @@ function m3DrawCompare(host, rmcM3, view, rmcLabel, est){
       s.push(m3SvgEl('text',{x:fw(xp+bw/2),y:fw(base-hp-3.5),'text-anchor':'middle','class':'m3-v-lbl m3-v-p'},isAct?String(Math.round(perArr[i])):String(Math.round(P6[i]))));
       s.push(m3SvgEl('text',{x:fw(xs+bw/2),y:fw(base-hs-3.5),'text-anchor':'middle','class':'m3-v-lbl m3-v-s'},isAct?String(Math.round(stArr[i])):String(Math.round(S6[i]))));
     }
+  }
+  if(hasFc){
+    /* V2.7.6 — 2027E X축 라벨 (허가·착공 막대 없음) */
+    s.push(m3SvgEl('text',{x:fw(x0+gw*6.5),y:base+16,'text-anchor':'middle','class':'m3-x-lbl'},'2027E'));
   }
   var pts=[];
   for(var j=0;j<5;j++){
@@ -7818,16 +7862,35 @@ function m3DrawCompare(host, rmcM3, view, rmcLabel, est){
     s.push(m3SvgEl('text',{x:eLx,y:fw(lbM),'text-anchor':'start','class':'m3-est-lbl'},'중 '+(isAct?m3FmtInt(est.mid):iM)));
     s.push(m3SvgEl('text',{x:eLx,y:fw(lbB),'text-anchor':'start','class':'m3-est-lbl'},'하 '+(isAct?m3FmtInt(est.low):iL)));
   }
-  var lastI=n-1;
+  /* V2.7.6 — 2027E 전망: 2026* 중(기준) 점에서 연한 점선으로 이어 반투명 범위 바(하 356 ~ 상 442)와 상·중·하 라벨 */
+  if(hasFc){
+    var cx27=x0+gw*6.5;
+    var yFH=yOf(fc.optimistic.mean), yFM=yOf(fc.baseline.mean), yFL=yOf(fc.conservative.mean);
+    s.push('<line class="m3-rmc-fc" x1="'+fw(cx26)+'" y1="'+fw(yM)+'" x2="'+fw(cx27)+'" y2="'+fw(yFM)+'"/>');
+    s.push('<line class="m3-fc-bar" x1="'+fw(cx27)+'" y1="'+fw(yFH)+'" x2="'+fw(cx27)+'" y2="'+fw(yFL)+'"/>');
+    s.push('<line class="m3-fc-cap" x1="'+fw(cx27-5)+'" y1="'+fw(yFH)+'" x2="'+fw(cx27+5)+'" y2="'+fw(yFH)+'"/>');
+    s.push('<line class="m3-fc-cap" x1="'+fw(cx27-5)+'" y1="'+fw(yFL)+'" x2="'+fw(cx27+5)+'" y2="'+fw(yFL)+'"/>');
+    s.push(m3SvgEl('circle',{cx:fw(cx27),cy:fw(yFM),r:3.2,'class':'m3-rmc-dot m3-rmc-dot-fc'}));
+    var fIH=Math.round(fc.optimistic.mean/manm3[0]*100), fIM=Math.round(fc.baseline.mean/manm3[0]*100), fIL=Math.round(fc.conservative.mean/manm3[0]*100);
+    var fLx=fw(cx27+7.0);
+    var fM=yFM+2.2, fT=Math.min(yFH-1.2, fM-10.2), fB=Math.max(yFL+5.0, fM+10.2);
+    s.push(m3SvgEl('text',{x:fLx,y:fw(fT),'text-anchor':'start','class':'m3-fc-lbl'},'상 '+(isAct?m3FmtInt(fc.optimistic.mean):fIH)));
+    s.push(m3SvgEl('text',{x:fLx,y:fw(fM),'text-anchor':'start','class':'m3-fc-lbl'},'중 '+(isAct?m3FmtInt(fc.baseline.mean):fIM)));
+    s.push(m3SvgEl('text',{x:fLx,y:fw(fB),'text-anchor':'start','class':'m3-fc-lbl'},'하 '+(isAct?m3FmtInt(fc.conservative.mean):fIL)));
+  }
+  var lastI=est?5:4;
   var eP=isAct?(Math.round(perArr[lastI])+'만㎡'):Math.round(P6[lastI]);
   var eS=isAct?(Math.round(stArr[lastI])+'만㎡'):Math.round(S6[lastI]);
   var eR=isAct?(Math.round(manm3[4])+'만㎥'):Math.round(rIdx[4]);
-  var ariaBase='2021~'+(est?'2026*':'2025')+'년 '+(isAct?'실제량':'지수(2021=100)')+' 추이 · ';
+  var ariaBase='2021~'+(est?(hasFc?'2027E':'2026*'):'2025')+'년 '+(isAct?'실제량':'지수(2021=100)')+' 추이 · ';
   var aria=isAct
     ?(ariaBase+'건축허가면적 '+eP+' · 건축착공면적 '+eS+' · '+rmcLabel+' 레미콘 출하량 '+eR)
     :(ariaBase+'건축허가면적 100 → '+eP+' · 건축착공면적 100 → '+eS+' · '+rmcLabel+' 레미콘 출하량 100 → '+eR);
   if(est){
     aria+=' · 2026* 추정 범위 상 '+(isAct?(m3FmtInt(est.high)+'만㎥'):iH)+' · 중 '+(isAct?(m3FmtInt(est.mid)+'만㎥'):iM)+' · 하 '+(isAct?(m3FmtInt(est.low)+'만㎥'):iL)+'(점선)';
+  }
+  if(hasFc){
+    aria+=' · 2027E 전망 범위 상 '+(isAct?(m3FmtInt(fc.optimistic.mean)+'만㎥'):fIH)+' · 중 '+(isAct?(m3FmtInt(fc.baseline.mean)+'만㎥'):fIM)+' · 하 '+(isAct?(m3FmtInt(fc.conservative.mean)+'만㎥'):fIL)+'(연한 점선)';
   }
   host.innerHTML='<svg class="m3-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+aria+'">'+s.join('')+'</svg>';
 }
@@ -7879,8 +7942,8 @@ var CAP={
 function m3RefreshTrend(){
   var host=document.getElementById('m3ChartTrendTop'); if(!host)return;
   var isBfg=(RKEY==='bfg');
-  m3DrawCompare(host, D.rmc[RKEY].m3, VIEW, RLABEL[RKEY], isBfg?D.est2026:null);
-  var nt=document.getElementById('m3NoteTrend'); if(nt){ nt.textContent=isBfg?'2026* 레미콘은 통계연보 미발간에 따른 상·중·하 추정 범위(점선) · 하 378 / 중 402 / 상 432만㎥.':''; nt.style.display=isBfg?'':'none'; }
+  m3DrawCompare(host, D.rmc[RKEY].m3, VIEW, RLABEL[RKEY], isBfg?D.est2026:null, isBfg?D.fc:null);
+  var nt=document.getElementById('m3NoteTrend'); if(nt){ nt.textContent=isBfg?'2026* 레미콘은 통계연보 미발간에 따른 상·중·하 추정 범위(점선) · 하 378 / 중 402 / 상 432만㎥ · 2027E 전망(연한 점선): 하 356 / 중 402 / 상 442만㎥.':''; nt.style.display=isBfg?'':'none'; }
   var lg=document.getElementById('m3LgRmc'); if(lg) lg.textContent='레미콘 출하량('+RLEG[RKEY]+')';
   var un=document.getElementById('m3TrendUnit'); if(un) un.textContent=(VIEW==='index')?'2021년 = 100':'단위 만㎡ · 만㎥';
   var cp=document.getElementById('m3CapTrendTop'); if(cp) cp.textContent=CAP[RKEY]();
@@ -7939,6 +8002,9 @@ function m3Reset(){
   var rb=document.getElementById('m3RangeBtn'), rp=document.getElementById('m3RangePop');
   if(rp) rp.hidden=true;
   if(rb){rb.classList.remove('on'); rb.setAttribute('aria-expanded','false');}
+  var cj=document.getElementById('m3CjPop'), cjb=document.getElementById('m3CjBtn');
+  if(cj) cj.hidden=true;
+  if(cjb){cjb.classList.remove('on'); cjb.setAttribute('aria-expanded','false');}
   var p=document.getElementById('m3Panes'); if(p) p.scrollTop=0;
 }
 function openMarket(){
@@ -7976,6 +8042,14 @@ if(rgBtn && rgPop) rgBtn.addEventListener('click',function(){
   rgBtn.classList.toggle('on',open);
   rgBtn.setAttribute('aria-expanded',open?'true':'false');
 });
+/* V2.7.6 — 요약 'CJ·목동 제외 ⓘ' 설명 팝오버 (기본 닫힘) */
+var cjBtn=document.getElementById('m3CjBtn'), cjPop=document.getElementById('m3CjPop');
+if(cjBtn && cjPop) cjBtn.addEventListener('click',function(){
+  var open=cjPop.hidden;
+  cjPop.hidden=!open;
+  cjBtn.classList.toggle('on',open);
+  cjBtn.setAttribute('aria-expanded',open?'true':'false');
+});
 var ntBtn=document.getElementById('m3NoteBtn'), ntWrap=document.getElementById('m3Note');
 if(ntBtn && ntWrap) ntBtn.addEventListener('click',function(){
   var open=!ntWrap.classList.contains('open');
@@ -7984,7 +8058,7 @@ if(ntBtn && ntWrap) ntBtn.addEventListener('click',function(){
 });
 
 /* ---------- 초기 렌더 ---------- */
-m3DrawCompare(document.getElementById('m3ChartSummary'), D.rmc.bfg.m3, 'index', '부천·광명·김포 권역 경쟁사 15곳', D.est2026);
+m3DrawCompare(document.getElementById('m3ChartSummary'), D.rmc.bfg.m3, 'index', '부천·광명·김포 권역 경쟁사 15곳', D.est2026, D.fc);
 m3Draw10y(document.getElementById('m3ChartTrend10y'));
 m3RefreshTrend();
 m3SetTab('summary');
