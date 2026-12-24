@@ -1,0 +1,1639 @@
+/**
+ * 공장발주 데이터베이스 — Google Apps Script 웹앱 (서버)
+ * 데이터: 피클이 매일 갱신하는 구글 시트를 그대로 DB로 사용 (공공데이터 API 직접 호출 없음)
+ *
+ * 시트 구조(권역 탭 21열): A 현장PK, B 시군구, C 현장명, D 시공사, E 주소, F 지도, G 연면적(㎡),
+ *   H 종류(주용도), I 건축구분, J 허가일, K 실착공/예정일, L 현장상태, M 확인일자, N 비고,
+ *   O 계약구분(한일 / 한일+타사 / 타사 / 미정), P 타사업체명, Q 담당자, R 1군현장(체크박스), S 우선표시(관심/착공임박), T 업데이트일(YYYY-MM-DD 글자),
+ *   U 사진(드라이브 사진 주소 목록, 줄바꿈으로 구분)
+ *   현장을 수정하면 같은 행의 T열(업데이트일)에 오늘 날짜를 적는다 → 웹앱이 최근 7일 현장에 NEW 배지를 표시.
+ *
+ * 관리제외(2026-12-08 개편)
+ *   - 제외 사유는 네 가지: R열 1군현장 TRUE / O열 계약구분 '타사'(타사계약) / L열 현장상태 '준공' / V열 관급 TRUE.
+ *   - 사유가 하나라도 붙은 채 저장하면 T열에 '수정:YYYY-MM-DD HH:mm'(분 단위)을 적는다.
+ *     웹앱은 이 시각으로 5분 유예를 계산해, 5분 동안은 원래 권역 리스트·지도에 빨간 테두리와 'N분 뒤 제외'
+ *     배지로 남겨 두었다가 5분이 지나면 '관리제외' 리스트로 옮긴다(새로고침·다른 기기에서도 같은 계산).
+ *   - T열이 '수정:YYYY-MM-DD'뿐이거나(예전 저장) 비어 있는 과거 행은 5분이 이미 지난 것으로 본다.
+ *   - 옛 데이터의 현장상태='관리제외'(사유 없음)도 제외 상태로 호환한다.
+ *   - V열 '관급'은 맨 뒤에 덧붙인 열이라 기존 A~U 구조를 건드리지 않는다(자동 갱신 스크립트는 V열을 쓰지 않는다).
+ * 저장은 행 번호가 아니라 현장PK로 찾아서 해당 칸만 씁니다 → 피클이 행을 다시 정렬해도 안전.
+ *
+ * 현장 사진(2026-12-07 추가)
+ *   - 웹앱에서 찍거나 고른 사진을 브라우저에서 긴 변 1024px·JPEG 0.78로 줄여 uploadSitePhoto 로 보낸다.
+ *   - 서버는 드라이브 루트의 '개인현장_사진' 폴더에 파일을 만들고 '링크가 있는 모든 사용자(보기)'로 공유한 뒤
+ *     https://lh3.googleusercontent.com/d/<파일ID>=w1000 주소를 그 현장 행의 U열에 덧붙인다(최대 12장).
+ *   - deleteSitePhoto 는 U열에서 그 주소만 뺀다. 드라이브 파일은 지우지 않는다(원본 보존).
+ *   - setupPhotoHeader() 는 6개 권역 탭 U1 에 '사진' 머리글을 T1 서식 그대로 넣는 1회용 정비 함수.
+ *
+ * 접속 보호(2026-12-07 추가)
+ *   - 모든 데이터/쓰기 함수는 첫 인자로 접속 비밀번호(pw)를 받아 서버에서 검증한다.
+ *   - 비밀번호는 PropertiesService(스크립트 속성) APP_PASS / ADMIN_PASS 에 저장한다.
+ *   - 관리자 모드(changePasswords)에서만 비밀번호를 바꿀 수 있다.
+ *
+ * 권역
+ *   - 요약 탭의 권역 행이 곧 홈 화면 카드다(현재 6개: 부천·서울 4권역 + 기타 지역).
+ *   - 요약 탭 H열 '수집 방식'이 '수기'인 권역(기타 지역)은 자동 수집 없이 사람이 직접
+ *     현장을 추가한다. 이 권역의 시군구는 자유 입력이며 비우면 '기타 지역'으로 저장된다.
+ */
+const SHEET_ID = '1lm_hhJlK4gvooXcmjymSKiNdtnErB_H4Jbxqa1ucIf8';
+/* V2.7.0 (2026-12-24) 서인천공장 영업지도 — 부천공장 시트와 완전 분리한 새 구글 시트.
+   서인천공장(인천 서해구 봉수대로 501번길 37 원창동) 영업팀이 직접 입력하고,
+   신도시 '인천계양지구' 블록만 부천 시트의 신도시_블록 탭을 공유한다. */
+const SEOINCHEON_SHEET_ID = '1txQhXvFfHH8pXbAfdYQwOQKzy3yU6vjO7wpJz1_XAoU';
+const PLANT_BUCHEON = 'bucheon';
+const PLANT_SEOINCHEON = 'seoincheon';
+const SUMMARY = '요약_권역별담당자';
+const NCOL = 22;   /* A~U 21열 + V열 '관급'(2026-12-08 추가, 맨 뒤에 덧붙임) */
+const C = { pk:1, sg:2, nm:3, con:4, ad:5, map:6, ar:7, us:8, gb:9, pd:10, sd:11, st:12, chk:13, memo:14, ct:15, rival:16, owner:17, tier1:18, prio:19, upd:20, photos:21, gov:22 };
+const UPD_DATE = 7;   /* 최근 며칠 내 수정/추가된 현장을 NEW 로 볼지 (화면 계산은 Index.html) */
+/* 신도시 블록(부천대장·인천계양) — 시트 '신도시_블록' 탭 15열
+   A 지구, B 블록ID, C 블록명, D 용도, E 세대수, F 시공사, G 진행단계,
+   H 레미콘발주사, I 담당자, J 비고, K 업데이트일, L 위도, M 경도, N 착공예정, O 민간발주있음
+   업데이트일이 YYYY-MM-DD(아침 8시 자동 갱신이 바뀐 블록)면 웹앱이 NEW 배지를 띄우고,
+   웹앱에서 저장하면 '수정:YYYY-MM-DD' 로 바뀌어 배지가 즉시 빠진다.
+   N열(착공예정)은 현창섭 님 첨부 계획표(2026-12-08) 값, O열(민간발주있음)은 '민간발주 있음' 체크다.
+   매일 자동 갱신(newtown_sync.py)은 A~M만 쓰므로 두 열과 충돌하지 않는다. */
+const NT_TAB = '신도시_블록';
+const NT_COL = 15;
+const NT = { d:1, b:2, nm:3, type:4, units:5, builder:6, stage:7, remicon:8, rep:9, note:10, upd:11, lat:12, lng:13, start:14, priv:15 };
+const EDITABLE = { con:C.con, st:C.st, chk:C.chk, memo:C.memo, ct:C.ct, rival:C.rival, owner:C.owner, tier1:C.tier1, prio:C.prio };
+/* 우선표시: '' | '관심' | '착공임박' | '관심,착공임박' — ⭐관심·🔥착공임박을 함께 켤 수 있다(저장 순서는 항상 관심,착공임박) */
+const PRIOS = ['', '관심', '착공임박', '관심,착공임박'];
+/* 현장상태 버튼은 6개(미착공·철거전·철거중·나대지·착공계·공사중).
+   '준공'은 관리제외 사유 체크박스로 저장하고, 옛 '관리제외' 값도 제외 상태로 호환한다.
+   2026-12-10(V1.80): 현장상태 '착공'을 '착공계'로 바꿨다(우선표시 🔥착공임박과 헷갈리지 않게).
+   2026-12-11(V1.95): 착공계(착공계를 낸 단계) 다음 단계 '공사중'을 더했다.
+   시트에 남은 옛 값 '착공'은 계속 저장 허용하고, 읽을 때 '착공계'로 정규화해 내려준다(아래 readTab_). */
+const ACTIVE_STATUSES = ['미착공(허가)', '철거전', '철거중', '나대지', '착공계', '공사중'];
+const STATUSES = ACTIVE_STATUSES.concat(['관리제외', '준공', '착공']);   /* 저장 허용값(옛 값 '착공' 호환 포함) */
+/* 계약구분: 미정(=미계약) / 한일 / 한일+타사(한일이 포함된 복수 업체, P열에 타사 업체명을 쉼표로) / 타사(옛 값).
+   웹앱 버튼은 '미계약 · 한일 · 한일+타사' 세 개이고, '타사'는 관리제외 사유 '타사계약' 체크로 저장한다.
+   '한일+타사'는 한일 물량이 들어간 현장이라 제외하지 않는다. */
+const CTYPES = ['', '미정', '한일', '한일+타사', '타사'];
+const TZ = 'Asia/Seoul';
+
+/* 현장 사진 */
+const PHOTO_FOLDER = '개인현장_사진';   /* 드라이브 루트의 사진 폴더 */
+const PHOTO_MAX = 12;                   /* 한 현장에 목록으로 남기는 사진 수 */
+const PHOTO_MAX_BYTES = 6 * 1024 * 1024;/* 한 장 최대 크기(압축 후 기준) */
+
+/* 초기 비밀번호 (스크립트 속성에 값이 없을 때만 쓰이고, 처음 한 번 저장된다) */
+const DEFAULT_APP_PASS = 'hanil2026';   /* 옛 공용 비밀번호 — 2026-12-09부터 로그인에는 쓰지 않는다(호환용으로만 남김) */
+const DEFAULT_ADMIN_PASS = 'admin2026';
+/* 로그인 허용 명단 (2026-12-21) — 부천레미콘공장 21명(기존 9명 + 품질관리팀 10명 + 관리팀 2명).
+   여기 없는 주소로는 인증번호 메일이 나가지 않고, 모든 데이터 API가 잠긴다.
+   사람이 바뀌면 관리자 모드(추가·제외)에서 고치거나, 이 배열을 고쳐 다시 배포한 뒤
+   편집기에서 syncAllowedUsers()를 한 번 실행해 속성 LOGIN_USERS 와 맞춘다.
+   협력사(@partner.hanil.com) 등 타 도메인은 절대 넣지 않는다. */
+const ALLOWED_USERS = [
+  { name: '이준규', email: 'hn2008@hanil.com' },
+  { name: '현창섭', email: 'twinx777@hanil.com' },
+  { name: '이동현', email: 'ldh0117@hanil.com' },
+  { name: '이승규', email: 'dltmdrb3@hanil.com' },
+  { name: '전성기', email: 'heyday@hanil.com' },
+  { name: '김영훈', email: 'hoon3110@hanil.com' },
+  { name: '유경종', email: 'booo54@hanil.com' },
+  { name: '성하윤', email: 'hysung@hanil.com' },
+  { name: '김중석', email: 'ogik@hanil.com' },
+  /* 품질관리팀 10명 (2026-12-21 추가) */
+  { name: '김영만', email: 'yunkim@hanil.com' },
+  { name: '김효섭', email: 'kim4302@hanil.com' },
+  { name: '김인국', email: 'ohi9@hanil.com' },
+  { name: '차현욱', email: 'hw6785@hanil.com' },
+  { name: '정예찬', email: 'joung94@hanil.com' },
+  { name: '이동규', email: 'perky0204@hanil.com' },
+  { name: '윤형엽', email: 'hytias@hanil.com' },
+  { name: '김규현', email: 'kkhg6835@hanil.com' },
+  { name: '최민기', email: 'godokx@hanil.com' },
+  { name: '김태선', email: 'taesun_kim@hanil.com' },
+  /* 관리팀 2명 (2026-12-21 추가) */
+  { name: '최아람', email: 'dkfka28@hanil.com' },
+  { name: '이성민', email: 'smlee@hanil.com' }
+];
+/* 레미콘 영업지도 데이터 열람·편집 권한 (2026-12-21 V2.37)
+   로그인 허용(LOGIN_USERS, 21명)은 한일시멘트 부천공장 레미콘 업무보드 SSO 와 함께 쓰므로 그대로 두고,
+   레미콘 영업지도 데이터는 영업팀·공장장·관리팀장 9명에게만 서버에서 허용한다.
+   이 9명 밖의 로그인 사용자가 데이터 API 를 부르면 SALESMAP_FORBIDDEN 으로 거절한다. */
+const SALESMAP_USERS = [
+  'hn2008@hanil.com',     /* 이준규 */
+  'twinx777@hanil.com',   /* 현창섭 */
+  'ldh0117@hanil.com',    /* 이동현 */
+  'dltmdrb3@hanil.com',   /* 이승규 */
+  'heyday@hanil.com',     /* 전성기 */
+  'hoon3110@hanil.com',   /* 김영훈 */
+  'booo54@hanil.com',     /* 유경종 */
+  'hysung@hanil.com',     /* 성하윤 */
+  'ogik@hanil.com'        /* 김중석 */
+];
+const SALESMAP_FORBIDDEN = 'SALESMAP_FORBIDDEN';
+const SALESMAP_FORBIDDEN_MSG = '레미콘 영업지도는 영업팀·공장장·관리팀장만 열람할 수 있습니다. 한일시멘트 부천공장 레미콘 업무보드를 이용해 주세요.';
+/* 영업사원 명단 기본값 (관리자 모드에서 바꾸면 스크립트 속성 SALES_REPS 에 저장) */
+const DEFAULT_REPS = ['유경종', '이준규', '현창섭', '이동현', '이승규', '전성기', '김영훈'];
+
+/* 앱 아이콘(파비콘) — 구글 드라이브 공개 PNG 256x256 */
+const FAVICON_URL = 'https://lh3.googleusercontent.com/d/1HXgjZvYVDKRrhK9cVUnc1aHdTv-b5HHh#.png';
+
+/* V2.23: 구 /exec 주소(GET)는 GitHub Pages 새 주소 안내 페이지를 보여 준다(링크는 target=_top). 데이터 API(doPost)는 그대로 여기서 응답한다. */
+var PAGES_URL = 'https://kingslimes.github.io/factory-sales-db/';
+function doGet() {
+  ensureProps_();
+  return HtmlService.createHtmlOutput(
+    '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>레미콘 영업지도</title></head>' +
+    '<body style="font-family:sans-serif;margin:0;padding:32px 24px;line-height:1.6;text-align:center">' +
+    '<p style="font-size:20px;font-weight:700">레미콘 영업지도는 새 주소로 옮겼습니다.</p>' +
+    '<p><a href="' + PAGES_URL + '" target="_top" style="display:inline-block;padding:14px 24px;background:#df5518;color:#ffffff;border-radius:12px;text-decoration:none;font-weight:700">레미콘 영업지도 열기</a></p>' +
+    '<p style="color:#555555;word-break:break-all"><a href="' + PAGES_URL + '" target="_top">' + PAGES_URL + '</a></p>' +
+    '<p style="color:#555555">이전에 홈 화면에 추가한 아이콘은 삭제한 뒤 위 주소로 다시 추가해 주세요.</p>' +
+    '</body></html>'
+  ).setTitle('레미콘 영업지도');
+}
+
+/* GitHub Pages 등 외부 정적 웹앱에서 호출하는 JSON API 게이트웨이 */
+function doPost(e) {
+  ensureProps_();
+  var out = function (obj) {
+    return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+  };
+  try {
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var fnName = String(body.fn || '');
+    var ALLOWED_API = {
+      checkSession: checkSession,
+      loginStart: loginStart,
+      loginForgotStart: loginForgotStart,
+      loginVerify: loginVerify,
+      setMyPass: setMyPass,
+      logout: logout,
+      getAll: getAll,
+      getRegion: getRegion,
+      saveManager: saveManager,
+      saveField: saveField,
+      clearSiteNew: clearSiteNew,
+      saveExclusion: saveExclusion,
+      deleteSitePhoto: deleteSitePhoto,
+      uploadSitePhoto: uploadSitePhoto,
+      addSite: addSite,
+      saveReps: saveReps,
+      transferRep: transferRep,
+      saveNewtownField: saveNewtownField,
+      saveNewtownPin: saveNewtownPin,
+      getUsers: getUsers,
+      addUser: addUser,
+      removeUser: removeUser,
+      resetUserPass: resetUserPass,
+      changeAdminPass: changeAdminPass,
+      changeMyPass: changeMyPass
+    };
+    var fn = ALLOWED_API[fnName];
+    if (!fn) return out({ ok: false, error: 'UNKNOWN_FN' });
+    var args = Array.isArray(body.args) ? body.args : [];
+    var res = fn.apply(null, args);
+    return out({ ok: true, result: res });
+  } catch (err) {
+    var em = (err && err.message) ? err.message : String(err);
+    var eo = { ok: false, error: em };
+    /* V2.43 — 영업지도 권한 밖 계정 차단 시 새 안내 문구(레미콘 업무보드 이름)를 함께 반환한다. */
+    if (em === SALESMAP_FORBIDDEN) eo.message = SALESMAP_FORBIDDEN_MSG;
+    return out(eo);
+  }
+}
+
+/* ---------- 접속 비밀번호 ---------- */
+function props_() { return PropertiesService.getScriptProperties(); }
+function ensureProps_() {
+  const p = props_();
+  if (!p.getProperty('APP_PASS')) p.setProperty('APP_PASS', DEFAULT_APP_PASS);
+  if (!p.getProperty('ADMIN_PASS')) p.setProperty('ADMIN_PASS', DEFAULT_ADMIN_PASS);
+  if (!p.getProperty('SALES_REPS')) p.setProperty('SALES_REPS', JSON.stringify(DEFAULT_REPS));
+}
+function appPass_() {
+  ensureProps_();
+  return props_().getProperty('APP_PASS') || DEFAULT_APP_PASS;
+}
+function adminPass_() {
+  ensureProps_();
+  return props_().getProperty('ADMIN_PASS') || DEFAULT_ADMIN_PASS;
+}
+/** 영업사원 명단(배열). 속성이 깨졌으면 기본 명단. */
+function getReps_() {
+  ensureProps_();
+  const raw = props_().getProperty('SALES_REPS') || '';
+  let list = [];
+  try { list = JSON.parse(raw); } catch (e) { list = raw.split(/[,\n]/); }
+  if (!Array.isArray(list)) list = String(list).split(/[,\n]/);
+  list = list.map(s_).filter(v => v).slice(0, 100);
+  return list.length ? list : DEFAULT_REPS.slice();
+}
+/** 관리자 모드: 영업사원 명단 저장 (접속 비밀번호 + 관리자 비밀번호 확인) */
+function saveReps(pw, adminPw, repsList) {
+  authSalesmap_(pw);
+  if (s_(adminPw) !== adminPass_()) throw new Error('ADMIN_AUTH_FAILED');
+  let arr = Array.isArray(repsList) ? repsList : String(repsList || '').split(/[,\n]/);
+  const seen = {}, out = [];
+  arr.forEach(v => {
+    const n = s_(v).slice(0, 30);
+    if (!n || seen[n]) return;
+    seen[n] = 1; out.push(n);
+  });
+  if (out.length > 100) throw new Error('영업사원은 100명까지만 등록할 수 있습니다.');
+  props_().setProperty('SALES_REPS', JSON.stringify(out));
+  clearCache_();
+  return { ok: true, reps: out, at: now_() };
+}
+/* ================= 로그인 (2026-12-09 · 옵션 B + 보안 보강) =================
+   - 아이디: 등록된 사내메일 전체(hn2008@hanil.com) 또는 앞부분(hn2008) — 둘 다 같은 사람으로 본다.
+   - 비밀번호: 처음엔 전원 공통 1212. 첫 로그인(사내메일 인증)을 마치면 곧바로 본인만의 새 비밀번호를 정한다.
+     비밀번호는 시트에 절대 적지 않고, 계정마다 다른 salt + SHA-256 해시로만 스크립트 속성(USR_*)에 보관한다.
+   - 6자리 인증번호: 비밀번호가 맞으면 그 사람의 사내메일로 6자리를 보낸다(10분 유효·5회 제한·60초 재발송 제한).
+   - 30일 기기 토큰: 인증을 마치면 토큰을 만들어 속성(SESS_+해시)에 만료시각과 함께 저장하고 화면(localStorage)에 준다.
+     getAll·saveField·uploadSitePhoto 등 모든 데이터 API 는 이 토큰이 없거나 만료면 AUTH_REQUIRED 로 거절한다.
+   - 5회 연속 실패(비밀번호 또는 인증번호): 그 아이디를 15분 잠근다(CacheService). 성공하면 실패 횟수를 지운다.
+   - 모든 시도는 시트 '로그인_기록' 탭(없으면 자동 생성)에 시각·이름·메일·결과·내용·기기로 남긴다.
+   ================================================================ */
+const SESS_DAYS = 30;
+const OTP_MINUTES = 10;
+const OTP_MAX_TRY = 5;
+const OTP_RESEND_SEC = 60;
+const OTP_HOUR_MAX = 10;
+const INIT_PASS = '1212';     /* 첫 로그인 공통 비밀번호 */
+const PASS_MIN = 4;           /* 새 비밀번호 최소 길이 */
+const FAIL_MAX = 5;           /* 연속 실패 허용 횟수 */
+const LOCK_MIN = 15;          /* 잠금 시간(분) */
+const LOG_TAB = '로그인_기록';
+
+/* 허용 명단은 스크립트 속성 LOGIN_USERS 에 둔다(없으면 코드의 기본 명단 ALLOWED_USERS 로 시작).
+   관리자 모드에서 추가·제외하면 이 속성이 바뀌고, 다음 로그인부터 바로 적용된다. */
+function users_() {
+  const raw = props_().getProperty('LOGIN_USERS');
+  if (!raw) {
+    props_().setProperty('LOGIN_USERS', JSON.stringify(ALLOWED_USERS));
+    return ALLOWED_USERS.slice();
+  }
+  let list = null;
+  try { list = JSON.parse(raw); } catch (e) { list = null; }
+  if (!Array.isArray(list) || !list.length) return ALLOWED_USERS.slice();
+  const out = [];
+  list.forEach(function (u) {
+    if (!u || !u.email) return;
+    out.push({ name: s_(u.name), email: String(u.email).toLowerCase() });
+  });
+  return out.length ? out : ALLOWED_USERS.slice();
+}
+function saveUsers_(list) { props_().setProperty('LOGIN_USERS', JSON.stringify(list)); }
+
+/** 코드 기본 명단(ALLOWED_USERS)에 있는데 속성 LOGIN_USERS 에 없는 사내메일만 더한다(기존·수동 명단은 유지).
+   2026-12-21 부천레미콘공장 누락 12명 반영용 — 편집기에서 한 번 실행한다. 인증메일은 보내지 않는다. */
+function syncAllowedUsers() {
+  ensureProps_();
+  const list = users_();
+  const seen = {};
+  list.forEach(function (u) { seen[String(u.email).toLowerCase()] = 1; });
+  let added = 0;
+  ALLOWED_USERS.forEach(function (u) {
+    const e = String(u.email || '').toLowerCase();
+    if (!/^[a-z0-9._-]+@hanil\.com$/.test(e) || seen[e]) return;
+    list.push({ name: s_(u.name), email: e });
+    seen[e] = 1; added++;
+  });
+  if (added) saveUsers_(list);
+  const out = users_();
+  const summary = {
+    ok: true, added: added, total: out.length,
+    users: out.map(function (u) { return u.name + ' <' + u.email + '>'; }),
+    partnerOrOther: out.filter(function (u) { return !/@hanil\.com$/.test(String(u.email).toLowerCase()); })
+      .map(function (u) { return u.email; })
+  };
+  console.log(JSON.stringify(summary));
+  return summary;
+}
+
+/** 관리자: 허용 명단에 사내메일 추가 */
+function addUser(adminPw, name, email) {
+  if (s_(adminPw) !== adminPass_()) throw new Error('ADMIN_AUTH_FAILED');
+  const e = normId_(email);
+  if (!/^[a-z0-9._-]+@hanil\.com$/.test(e)) throw new Error('@hanil.com 사내메일 주소만 등록할 수 있습니다.');
+  const list = users_();
+  if (list.some(function (u) { return u.email === e; })) throw new Error('이미 등록된 사내메일입니다.');
+  const nm = s_(name).slice(0, 20) || e.split('@')[0];
+  list.push({ name: nm, email: e });
+  saveUsers_(list);
+  logLogin_(nm, e, '성공', '관리자가 허용 명단에 추가', '', true);
+  return { ok: true };
+}
+
+/** 관리자: 허용 명단에서 제외 (그 사람의 비밀번호 기록과 30일 토큰도 함께 폐기) */
+function removeUser(adminPw, email) {
+  if (s_(adminPw) !== adminPass_()) throw new Error('ADMIN_AUTH_FAILED');
+  const e = normId_(email);
+  const list = users_();
+  const left = list.filter(function (u) { return u.email !== e; });
+  if (left.length === list.length) throw new Error('등록된 사용자가 아닙니다.');
+  if (!left.length) throw new Error('마지막 한 사람은 명단에서 뺄 수 없습니다.');
+  saveUsers_(left);
+  try { props_().deleteProperty(passKey_(e)); } catch (e2) {}
+  try { props_().deleteProperty(lastLoginKey_(e)); } catch (e2) {}
+  const all = props_().getProperties();
+  for (const k in all) {
+    if (k.indexOf('SESS_') !== 0) continue;
+    try { const o = JSON.parse(all[k]); if (o && o.e === e) props_().deleteProperty(k); } catch (e2) {}
+  }
+  logLogin_('', e, '성공', '관리자가 허용 명단에서 제외(기기 토큰 폐기)', '', true);
+  return { ok: true };
+}
+/** 'hn2008' / 'HN2008@hanil.com' → 'hn2008@hanil.com' */
+function normId_(v) {
+  let t = String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, '');
+  if (!t) return '';
+  if (t.indexOf('@') < 0) t += '@hanil.com';
+  return t;
+}
+function findUser_(idInput) {
+  const e = normId_(idInput);
+  if (!e) return null;
+  const list = users_();
+  for (let i = 0; i < list.length; i++) if (String(list[i].email).toLowerCase() === e) return list[i];
+  return null;
+}
+function maskEmail_(e) {
+  const p = String(e).split('@');
+  const n = p[0] || '';
+  return n.slice(0, Math.min(3, n.length)) + '***@' + (p[1] || '');
+}
+function hash_(v) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(v), Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+function code6_() { return String(Math.floor(Math.random() * 900000) + 100000); }
+function token_() { return Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); }
+function sessKey_(tok) { return 'SESS_' + hash_(tok).slice(0, 40); }
+
+/* ---------- 계정별 비밀번호 (salt + SHA-256, 평문 저장 없음) ---------- */
+function passKey_(email) { return 'USR_' + hash_(String(email).toLowerCase()).slice(0, 32); }
+function recGet_(email) {
+  const raw = props_().getProperty(passKey_(email));
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch (e) { return null; }
+}
+function recSave_(rec) { props_().setProperty(passKey_(rec.e), JSON.stringify(rec)); }
+/** 기록이 없으면 공통 1212 로 만들고 '바꿔야 함(must=1)'으로 둔다 */
+function recInit_(u) {
+  let r = recGet_(u.email);
+  if (!r || !r.s || !r.p) {
+    const salt = Utilities.getUuid().replace(/-/g, '');
+    r = { n: u.name, e: u.email, s: salt, p: hash_(salt + INIT_PASS), must: 1, at: now_() };
+    recSave_(r);
+  }
+  return r;
+}
+function passOk_(rec, plain) { return !!(rec && rec.s && rec.p && rec.p === hash_(rec.s + s_(plain))); }
+function setPass_(rec, plain) {
+  rec.s = Utilities.getUuid().replace(/-/g, '');
+  rec.p = hash_(rec.s + s_(plain));
+  rec.must = 0;
+  rec.at = now_();
+  recSave_(rec);
+}
+
+/* ---------- 5회 실패 → 15분 잠금 (CacheService) ---------- */
+function lockK_(email) { return 'LK_' + hash_(String(email).toLowerCase()).slice(0, 24); }
+function failK_(email) { return 'FL_' + hash_(String(email).toLowerCase()).slice(0, 24); }
+function lockLeft_(email) {
+  const v = CacheService.getScriptCache().get(lockK_(email));
+  const t = v ? Number(v) : 0;
+  return t > Date.now() ? Math.max(1, Math.ceil((t - Date.now()) / 60000)) : 0;
+}
+function failAdd_(email) {
+  const c = CacheService.getScriptCache(), k = failK_(email);
+  const n = Number(c.get(k) || 0) + 1;
+  if (n >= FAIL_MAX) {
+    c.put(lockK_(email), String(Date.now() + LOCK_MIN * 60000), LOCK_MIN * 60);
+    c.remove(k);
+    return { n: n, locked: LOCK_MIN };
+  }
+  c.put(k, String(n), LOCK_MIN * 60);
+  return { n: n, locked: 0 };
+}
+function failClear_(email) {
+  const c = CacheService.getScriptCache();
+  c.remove(failK_(email));
+  c.remove(lockK_(email));
+}
+
+/* ---------- 로그인 기록 (시트 '로그인_기록') ----------
+   시트를 여는 데 몇 초가 걸려 인증번호 확인(loginVerify)이 느려지던 문제를 없앤다.
+   정상 흐름(성공·OTP 발송)은 CacheService 의 LOG_QUEUE(JSON 배열)에 적재만 하고 바로 돌아가고,
+   이미 시트를 열어 둔 함수(getAll·getRegion)가 flushLogs_() 로 한 번에 내려놓는다.
+   실패·잠금·관리자 조작은 감사 기록이라 그 자리에서 바로 시트에 남긴다. */
+const LOGQ_KEY = 'LOG_QUEUE';
+const LOGQ_MAX = 60;        /* 큐 한도 — 넘으면 그 자리에서 한 번에 내려놓는다 */
+const LOGQ_TTL = 21600;     /* CacheService 최대 6시간 */
+function logSheet_(ss) {
+  ss = ss || ss_();
+  let sh = ss.getSheetByName(LOG_TAB);
+  if (!sh) {
+    sh = ss.insertSheet(LOG_TAB);
+    sh.getRange(1, 1, 1, 6).setValues([['시각(KST)', '이름', '이메일', '결과', '내용', '기기']]);
+    sh.setFrozenRows(1);
+    try {
+      sh.setColumnWidth(1, 150); sh.setColumnWidth(2, 90); sh.setColumnWidth(3, 200);
+      sh.setColumnWidth(4, 100); sh.setColumnWidth(5, 230); sh.setColumnWidth(6, 230);
+    } catch (e) {}
+  }
+  return sh;
+}
+function lockLog_(fn) {
+  const lk = LockService.getScriptLock();
+  if (lk.tryLock(5000)) { try { return fn(); } finally { lk.releaseLock(); } }
+  return fn();
+}
+function logQueue_() {
+  try {
+    const raw = CacheService.getScriptCache().get(LOGQ_KEY);
+    if (!raw) return [];
+    const a = JSON.parse(raw);
+    return Array.isArray(a) ? a : [];
+  } catch (e) { return []; }
+}
+/** 큐에 쌓인 로그인 기록을 시트에 한 번에 적는다 — 이미 시트를 열어 둔 함수에서만 부른다(잠금 구간 밖). */
+function flushLogs_(ss) {
+  const c = CacheService.getScriptCache();
+  const lk = LockService.getScriptLock();
+  const got = lk.tryLock(1500);      /* 다른 사람 저장 중이면 기다리지 않고 그냥 지나간다 */
+  let written = 0;
+  try {
+    let raw = '';
+    try { raw = c.get(LOGQ_KEY) || ''; } catch (e) { return 0; }
+    if (!raw) return 0;
+    let q = [];
+    try { q = JSON.parse(raw); } catch (e) { q = []; }
+    if (!Array.isArray(q) || !q.length) { try { c.remove(LOGQ_KEY); } catch (e) {} return 0; }
+    const rows = q.map(function (r) {
+      const a = Array.isArray(r) ? r : [];
+      return [s_(a[0]).slice(0, 20), s_(a[1]).slice(0, 40), s_(a[2]).slice(0, 80),
+        s_(a[3]).slice(0, 20), s_(a[4]).slice(0, 150), s_(a[5]).slice(0, 70)];
+    });
+    const sh = logSheet_(ss);
+    sh.getRange(Math.max(2, sh.getLastRow() + 1), 1, rows.length, 6).setValues(rows);
+    written = rows.length;
+    /* 그사이 다른 실행이 큐에 덧붙였으면 지우지 않고 남긴다(다음 flush 가 이어서 기록) */
+    try { if (c.get(LOGQ_KEY) === raw) c.remove(LOGQ_KEY); } catch (e) {}
+  } catch (e) { try { console.error('로그 큐 기록 실패: ' + e.message); } catch (e2) {} }
+  finally { if (got) { try { lk.releaseLock(); } catch (e) {} } }
+  return written;
+}
+/** 로그인 기록 한 줄. immediate=true 또는 실패·잠금이면 바로 시트에, 정상 흐름이면 큐에 적재만. */
+function logLogin_(name, email, result, note, device, immediate) {
+  const row = [now_(), s_(name), s_(email), s_(result), s_(note).slice(0, 150), s_(device).slice(0, 70)];
+  if (!immediate && (result === '성공' || result === 'OTP 발송')) {
+    try {
+      const c = CacheService.getScriptCache();
+      let q = logQueue_();
+      if (q.length >= LOGQ_MAX) { flushLogs_(); q = []; }   /* 너무 쌓였으면 지금 내려놓는다 */
+      q.push(row);
+      c.put(LOGQ_KEY, JSON.stringify(q), LOGQ_TTL);
+      return;
+    } catch (e) { /* 캐시를 못 쓰면 아래에서 바로 기록 */ }
+  }
+  try {
+    lockLog_(function () { logSheet_().appendRow(row); });
+  } catch (e) { try { console.error('로그인 기록 실패: ' + e.message); } catch (e2) {} }
+}
+
+/* ---------- 사용자별 최종 접속 일시 (관리자 모드 허용 명단, V1.81 → V1.82) ----------
+   loginVerify 가 6자리 인증을 마치면 LAST_LOGIN_<해시 24> 속성에 'yyyy-MM-dd HH:mm' 을 남긴다.
+   속성이 아직 없는 사람(이 기능 전에 로그인한 사람)은 '로그인_기록' 시트와 아직 시트에 내려놓지 않은
+   대기 큐에서 실제 로그인 인증을 마친 행(결과 '성공' + 내용 '인증 성공')의 가장 최근 시각을 찾아
+   한 번 채워 넣는다. 관리자 조작(비밀번호 초기화·명단 추가/제외)과 비밀번호 변경 행은 로그인으로 보지 않는다. */
+function lastLoginKey_(email) { return 'LAST_LOGIN_' + hash_(String(email).toLowerCase()).slice(0, 24); }
+/** 그 사람의 최종 접속 시각을 남긴다.
+   throttled === true 는 30일 세션 토큰으로 앱을 여는 경로(checkSession·auth_)다. 화면 한 번에
+   여러 API 가 불리므로 사람마다 60초에 한 번만 속성에 쓴다(그 안에서는 지난 시각을 그대로 둔다).
+   6자리 인증을 막 마친 loginVerify 는 throttled 없이 곧바로 갱신한다. */
+function markLastLogin_(email, throttled) {
+  const e = s_(email);
+  if (!e) return;
+  try {
+    if (throttled === true) {
+      const c = CacheService.getScriptCache(), ping = 'LAST_SEEN_PING_' + hash_(e.toLowerCase()).slice(0, 24);
+      if (c.get(ping)) return;
+      c.put(ping, '1', 60);
+    }
+    props_().setProperty(lastLoginKey_(e), now_());
+  } catch (e2) {}
+}
+/** 로그 기록(대기 큐 → 시트)에서 이메일별 마지막 '인증 성공' 시각을 찾는다. want={email:1}
+   시트 A열은 날짜/시간 서식으로 읽혀 '2026-12-10 7:51' 처럼 시(時)가 한 자리로 올 수 있어
+   now_() 와 같은 'yyyy-MM-dd HH:mm' 꼴로 맞춰 준다. */
+function lastLoginFromLogs_(want) {
+  const found = {};
+  const stamp_ = function (t) {
+    const m = /^(\d{4})[.\-\/]\s?(\d{1,2})[.\-\/]\s?(\d{1,2})\.?\s+(\d{1,2}):(\d{2})/.exec(t);
+    if (!m) return '';
+    return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) + ' ' +
+      ('0' + m[4]).slice(-2) + ':' + m[5];
+  };
+  const take = function (r) {
+    r = r || [];
+    const e = s_(r[2]).toLowerCase();
+    if (!want[e] || found[e]) return;
+    if (s_(r[3]) !== '성공' || s_(r[4]).indexOf('인증 성공') < 0) return;
+    const t = stamp_(s_(r[0]));
+    if (t) found[e] = t;
+  };
+  /* 아직 시트에 안 내려놓은 큐가 더 최신이다 — 뒤에서 앞으로 */
+  try { const q = logQueue_(); for (let i = q.length - 1; i >= 0; i--) take(q[i]); } catch (e) {}
+  try {
+    const sh = ss_().getSheetByName(LOG_TAB);
+    const n = sh ? sh.getLastRow() : 0;
+    if (n >= 2) {
+      const v = sh.getRange(2, 1, n - 1, 5).getDisplayValues();
+      for (let i = v.length - 1; i >= 0; i--) take(v[i]);
+    }
+  } catch (e) { try { console.error('최종 로그인 백필 실패: ' + e.message); } catch (e2) {} }
+  return found;
+}
+/** 명단 각자의 최종 로그인 일시 { email: 'yyyy-MM-dd HH:mm' }. 없는 사람은 로그 기록에서 한 번 채운다. */
+function lastLogins_(list) {
+  const p = props_(), out = {}, missing = {};
+  let lack = 0;
+  (list || []).forEach(function (u) {
+    const e = String(u.email).toLowerCase();
+    const v = s_(p.getProperty(lastLoginKey_(e)));
+    if (v) out[e] = v; else { missing[e] = 1; lack++; }
+  });
+  if (!lack) return out;
+  /* 아직 로그인한 적 없는 사람이 명단에 남아 있으면 열 때마다 시트를 읽게 되므로 10분에 한 번만 훑는다 */
+  const c = CacheService.getScriptCache(), guard = 'LASTLOGIN_SCAN';
+  try { if (c.get(guard)) return out; c.put(guard, '1', 600); } catch (e) {}
+  const found = lastLoginFromLogs_(missing), setter = {};
+  for (const e in found) { out[e] = found[e]; setter[lastLoginKey_(e)] = found[e]; }
+  if (Object.keys(setter).length) { try { p.setProperties(setter, false); } catch (e) {} }
+  return out;
+}
+
+/* ---------- 30일 세션 토큰 (휴대폰·기기 변경 시 재인증) ---------- */
+function activeSessKey_(email) { return 'ACTSESS_' + hash_(String(email || '').toLowerCase()).slice(0, 28); }
+function saveSession_(u, device) {
+  const tok = token_();
+  const exp = Date.now() + SESS_DAYS * 86400000;
+  const p = props_();
+  const sk = sessKey_(tok);
+  /* V2.23: 한 계정에서 PC·아이폰·여러 브라우저 세션이 함께 살아 있게 한다.
+     (예전에는 새로 로그인할 때 ACTSESS_ 로 이전 기기 세션을 찾아 지워서 서로 로그아웃됐다.) */
+  p.setProperty(sk, JSON.stringify({ n: u.name, e: u.email, exp: exp, dev: s_(device).slice(0, 70) }));
+  /* cleanupSessions_ 는 속성 전체를 훑느라 느리다 — 로그인마다가 아니라 10% 확률로만 정리한다 */
+  if (Math.random() < 0.1) cleanupSessions_();
+  return { token: tok, exp: exp };
+}
+function readSession_(tok, device) {
+  const t = s_(tok);
+  if (t.length < 20 || t.length > 120) return null;
+  const sk = sessKey_(t);
+  const raw = props_().getProperty(sk);
+  if (!raw) return null;
+  let o = null;
+  try { o = JSON.parse(raw); } catch (e) { return null; }
+  if (!o || !o.exp || !o.e || o.exp < Date.now()) { try { props_().deleteProperty(sk); } catch (e) {} return null; }
+  /* V2.23: 기기 문자열(o.dev)이 달라도, 다른 기기에서 로그인했다는 이유도 세션을 지우지 않는다.
+     화면 회전·iOS 업데이트·구 /exec↔GitHub Pages 전환처럼 기기 문자열만 바뀌어도 토큰이 통째로
+     사라져 로그아웃되던 문제를 없앴다. device 인자는 호환용으로 남긴다. */
+  return o;
+}
+/** 만료된 세션을 지우고 최근 300개만 남긴다(속성 저장소는 500KB 한도) */
+function cleanupSessions_() {
+  const p = props_(), all = p.getProperties(), now = Date.now(), live = [];
+  for (const k in all) {
+    if (k.indexOf('ACTSESS_') === 0) { p.deleteProperty(k); continue; }   /* V2.23: 더 이상 쓰지 않는 옛 단일 세션 포인터 정리 */
+    if (k.indexOf('SESS_') !== 0) continue;
+    let o = null;
+    try { o = JSON.parse(all[k]); } catch (e) { o = null; }
+    if (!o || !o.exp || o.exp < now) { p.deleteProperty(k); continue; }
+    live.push({ k: k, exp: o.exp });
+  }
+  if (live.length > 300) {
+    live.sort(function (a, b) { return a.exp - b.exp; });
+    for (let i = 0; i < live.length - 300; i++) p.deleteProperty(live[i].k);
+  }
+}
+function cleanupOtps_() {
+  const p = props_(), all = p.getProperties(), now = Date.now();
+  for (const k in all) {
+    if (k.indexOf('OTP_') !== 0) continue;
+    if (k.indexOf('OTP_RL_') === 0 || k.indexOf('OTP_H_') === 0) continue;
+    let o = null;
+    try { o = JSON.parse(all[k]); } catch (e) { o = null; }
+    if (!o || !o.exp || o.exp < now) p.deleteProperty(k);
+  }
+}
+
+/** 데이터 API 인증: 30일 토큰이 살아 있어야만 통과한다. */
+function auth_(tok) {
+  const o = readSession_(tok);
+  if (!o) throw new Error('AUTH_REQUIRED');
+  /* 토큰으로 데이터를 부르는 모든 경로(getAll·getRegion·getUsers·저장)에서 최종 접속 시각을 갱신한다.
+     갱신 대상은 인증한 본인(o.e)뿐이라, 관리자가 명단(getUsers)을 열어도 다른 사람 시각은 바뀌지 않는다. */
+  markLastLogin_(o.e, true);
+  return o;
+}
+/** 레미콘 영업지도 열람·편집 허용 여부 — SALESMAP_USERS 9명만 true (대소문자 무시) */
+function salesmapAllowed_(email) {
+  return SALESMAP_USERS.indexOf(String(email || '').trim().toLowerCase()) >= 0;
+}
+/** 레미콘 영업지도 데이터 API 인증: 30일 로그인 세션 + 영업지도 허용 9명 확인.
+   로그인은 됐지만 영업지도 권한이 없는 사람(레미콘 업무보드 전용 12명)은 SALESMAP_FORBIDDEN 으로 거절한다. */
+function authSalesmap_(tok) {
+  const o = auth_(tok);
+  if (!salesmapAllowed_(o.e)) throw new Error(SALESMAP_FORBIDDEN);
+  return o;
+}
+/** 옛 이름 호환(화면은 checkSession 을 쓴다) */
+function verifyPass(tok) { const r = checkSession(tok); return r.ok ? r : { ok: false, error: 'AUTH_REQUIRED' }; }
+
+/** 새로고침·재방문 때 저장된 30일 토큰 확인 */
+function checkSession(tok, device) {
+  const o = readSession_(tok, device);
+  if (!o) return { ok: false, error: 'AUTH_REQUIRED' };
+  /* 30일 자동 로그인으로 앱을 열어도 최종 접속 시각이 최신이 되게 한다(60초 쓰로틀) */
+  markLastLogin_(o.e, true);
+  const rec = recGet_(o.e);
+  return { ok: true, name: o.n, email: o.e, exp: o.exp, days: SESS_DAYS, mustChange: !!(rec && rec.must),
+    salesmapAllowed: salesmapAllowed_(o.e) };
+}
+
+/** 로그아웃 — 이 기기의 토큰만 지운다 */
+function logout(tok) {
+  const t = s_(tok);
+  if (t) { try { props_().deleteProperty(sessKey_(t)); } catch (e) {} }
+  return { ok: true };
+}
+
+/** 로그인 1단계: 아이디 + 비밀번호 확인 → 사내메일로 6자리 발송 */
+function loginStart(idInput, pass, device) {
+  const dev = s_(device).slice(0, 70);
+  const u = findUser_(idInput);
+  if (!u) {
+    logLogin_('', '', '실패', '등록되지 않은 아이디: ' + s_(idInput).slice(0, 40), dev);
+    return { ok: false, error: 'NOT_ALLOWED', message: '등록되지 않은 사내메일입니다. 관리자(이준규)에게 문의하세요.' };
+  }
+  const left = lockLeft_(u.email);
+  if (left) {
+    logLogin_(u.name, u.email, '잠금', '잠금 중 로그인 시도(남은 ' + left + '분)', dev);
+    return { ok: false, error: 'LOCKED', message: '비밀번호를 ' + FAIL_MAX + '번 연속 틀려 ' + left + '분 동안 잠겼습니다. 잠시 뒤 다시 시도해 주세요.' };
+  }
+  const rec = recInit_(u);
+  if (!passOk_(rec, pass)) {
+    const f = failAdd_(u.email);
+    if (f.locked) {
+      logLogin_(u.name, u.email, '잠금', '비밀번호 ' + FAIL_MAX + '회 연속 실패 → ' + LOCK_MIN + '분 잠금', dev);
+      return { ok: false, error: 'LOCKED', message: '비밀번호를 ' + FAIL_MAX + '번 연속 틀려 ' + LOCK_MIN + '분 동안 잠겼습니다.' };
+    }
+    logLogin_(u.name, u.email, '실패', '비밀번호 불일치(' + f.n + '/' + FAIL_MAX + ')', dev);
+    return { ok: false, error: 'BAD_PASS', message: '비밀번호가 맞지 않습니다. (' + f.n + '/' + FAIL_MAX + ')' };
+  }
+  const p = props_(), now = Date.now();
+  const rlKey = 'OTP_RL_' + hash_(u.email).slice(0, 24);
+  const hKey = 'OTP_H_' + hash_(u.email).slice(0, 24);
+  const last = Number(p.getProperty(rlKey) || 0);
+  if (now - last < OTP_RESEND_SEC * 1000) {
+    return { ok: false, error: 'TOO_SOON', message: '인증번호를 방금 보냈습니다. ' + Math.ceil((OTP_RESEND_SEC * 1000 - (now - last)) / 1000) + '초 뒤에 다시 받아 주세요.' };
+  }
+  let hr = null;
+  try { hr = JSON.parse(p.getProperty(hKey) || 'null'); } catch (e) { hr = null; }
+  if (!hr || !hr.r || hr.r < now) hr = { n: 0, r: now + 3600000 };
+  if (hr.n >= OTP_HOUR_MAX) {
+    logLogin_(u.name, u.email, '실패', '인증번호 요청 시간당 ' + OTP_HOUR_MAX + '회 초과', dev);
+    return { ok: false, error: 'TOO_MANY_SEND', message: '인증번호를 너무 많이 요청했습니다. 한 시간 뒤에 다시 시도해 주세요.' };
+  }
+  const code = code6_(), ch = token_();
+  p.setProperty('OTP_' + ch, JSON.stringify({ c: hash_(code), e: u.email, n: u.name, exp: now + OTP_MINUTES * 60000, t: 0, d: dev }));
+  p.setProperty(rlKey, String(now));
+  hr.n = Number(hr.n || 0) + 1;
+  p.setProperty(hKey, JSON.stringify(hr));
+  cleanupOtps_();
+  try {
+    MailApp.sendEmail({
+      to: u.email,
+      subject: '[공장발주 데이터베이스] 로그인 인증번호 ' + code,
+      name: '공장발주 데이터베이스',
+      body: u.name + ' 님, 안녕하세요.\n\n공장발주 데이터베이스 로그인 인증번호입니다.\n\n    인증번호: ' + code + '\n\n' + OTP_MINUTES + '분 안에 웹앱에 입력해 주세요. 인증을 마치면 이 기기(폰·PC)에서는 ' + SESS_DAYS + '일 동안 다시 인증하지 않아도 됩니다.\n\n※ 본인이 요청하지 않았다면 이 메일은 무시하세요. 비밀번호를 아는 사람이 로그인을 시도한 것이니 관리자(이준규)에게 알려 주세요.\n'
+    });
+  } catch (e) {
+    const detail = String((e && e.message) || e).slice(0, 160);
+    try { console.error('MailApp.sendEmail 실패: ' + detail); } catch (e2) {}
+    logLogin_(u.name, u.email, '실패', '인증메일 발송 실패: ' + detail, dev);
+    return { ok: false, error: 'MAIL_FAIL', message: '인증메일을 보내지 못했습니다. 관리자에게 알려 주세요.', detail: detail };
+  }
+  logLogin_(u.name, u.email, 'OTP 발송', '인증번호 발송(' + OTP_MINUTES + '분 유효)', dev);
+  return { ok: true, step: 'code', challenge: ch, email: maskEmail_(u.email), name: u.name, minutes: OTP_MINUTES, mustChange: !!rec.must };
+}
+
+/** 비밀번호 재설정 1단계: 아이디만 받아 사내메일로 6자리 재설정 인증번호를 보낸다.
+   비밀번호를 잊은 사람을 위한 길이라 비밀번호는 묻지 않는다.
+   단, 이 단계에서는 기존 비밀번호(USR_*)를 절대 지우거나 바꾸지 않는다 —
+   인증번호를 통과한 뒤 새 비밀번호를 저장할 때만 덮어쓴다. */
+function loginForgotStart(idInput, device) {
+  const dev = s_(device).slice(0, 70);
+  const u = findUser_(idInput);
+  if (!u) {
+    logLogin_('', '', '실패', '비밀번호 재설정 요청 — 등록되지 않은 아이디: ' + s_(idInput).slice(0, 40), dev);
+    return { ok: false, error: 'NOT_ALLOWED', message: '등록되지 않은 사내메일입니다. 관리자(이준규)에게 문의하세요.' };
+  }
+  const left = lockLeft_(u.email);
+  if (left) {
+    logLogin_(u.name, u.email, '잠금', '잠금 중 비밀번호 재설정 시도(남은 ' + left + '분)', dev);
+    return { ok: false, error: 'LOCKED', message: '비밀번호를 ' + FAIL_MAX + '번 연속 틀려 ' + left + '분 동안 잠겼습니다. 잠시 뒤 다시 시도해 주세요.' };
+  }
+  const p = props_(), now = Date.now();
+  const rlKey = 'OTP_RL_' + hash_(u.email).slice(0, 24);
+  const hKey = 'OTP_H_' + hash_(u.email).slice(0, 24);
+  const last = Number(p.getProperty(rlKey) || 0);
+  if (now - last < OTP_RESEND_SEC * 1000) {
+    return { ok: false, error: 'TOO_SOON', message: '인증번호를 방금 보냈습니다. ' + Math.ceil((OTP_RESEND_SEC * 1000 - (now - last)) / 1000) + '초 뒤에 다시 받아 주세요.' };
+  }
+  let hr = null;
+  try { hr = JSON.parse(p.getProperty(hKey) || 'null'); } catch (e) { hr = null; }
+  if (!hr || !hr.r || hr.r < now) hr = { n: 0, r: now + 3600000 };
+  if (hr.n >= OTP_HOUR_MAX) {
+    logLogin_(u.name, u.email, '실패', '재설정 인증번호 요청 시간당 ' + OTP_HOUR_MAX + '회 초과', dev);
+    return { ok: false, error: 'TOO_MANY_SEND', message: '인증번호를 너무 많이 요청했습니다. 한 시간 뒤에 다시 시도해 주세요.' };
+  }
+  const code = code6_(), ch = token_();
+  /* r:1 = 비밀번호 재설정용 인증(통과하면 반드시 새 비밀번호를 정하게 한다) */
+  p.setProperty('OTP_' + ch, JSON.stringify({ c: hash_(code), e: u.email, n: u.name, exp: now + OTP_MINUTES * 60000, t: 0, d: dev, r: 1 }));
+  p.setProperty(rlKey, String(now));
+  hr.n = Number(hr.n || 0) + 1;
+  p.setProperty(hKey, JSON.stringify(hr));
+  cleanupOtps_();
+  try {
+    MailApp.sendEmail({
+      to: u.email,
+      subject: '[공장발주 데이터베이스] 비밀번호 재설정 인증번호 ' + code,
+      name: '공장발주 데이터베이스',
+      body: u.name + ' 님, 안녕하세요.\n\n공장발주 데이터베이스 비밀번호 재설정 인증번호입니다.\n\n    인증번호: ' + code + '\n\n' + OTP_MINUTES + '분 안에 웹앱에 입력해 주세요. 인증을 마치면 새 비밀번호를 정할 수 있고, 정하기 전까지 기존 비밀번호는 그대로 유지됩니다.\n\n※ 본인이 요청하지 않았다면 이 메일은 무시하세요. 비밀번호를 바꾸려는 사람이 있다는 뜻이니 관리자(이준규)에게 알려 주세요.\n'
+    });
+  } catch (e) {
+    const detail = String((e && e.message) || e).slice(0, 160);
+    try { console.error('MailApp.sendEmail 실패(재설정): ' + detail); } catch (e2) {}
+    logLogin_(u.name, u.email, '실패', '재설정 인증메일 발송 실패: ' + detail, dev);
+    return { ok: false, error: 'MAIL_FAIL', message: '인증메일을 보내지 못했습니다. 관리자에게 알려 주세요.', detail: detail };
+  }
+  logLogin_(u.name, u.email, 'OTP 발송', '비밀번호 재설정 인증번호 발송(' + OTP_MINUTES + '분 유효)', dev);
+  return { ok: true, step: 'code', reset: true, challenge: ch, email: maskEmail_(u.email), name: u.name, minutes: OTP_MINUTES, mustChange: true };
+}
+
+/** 로그인 2단계: 6자리 확인 → 30일 토큰 발급 */
+function loginVerify(challenge, code, device) {
+  const dev = s_(device).slice(0, 70);
+  const key = 'OTP_' + s_(challenge), p = props_();
+  if (key.length < 10) return { ok: false, error: 'CODE_EXPIRED', message: '인증번호가 만료되었습니다. 처음부터 다시 로그인해 주세요.' };
+  const raw = p.getProperty(key);
+  if (!raw) return { ok: false, error: 'CODE_EXPIRED', message: '인증번호가 만료되었습니다. 처음부터 다시 로그인해 주세요.' };
+  let o = null;
+  try { o = JSON.parse(raw); } catch (e) { o = null; }
+  if (!o || !o.exp || o.exp < Date.now()) { try { p.deleteProperty(key); } catch (e) {} return { ok: false, error: 'CODE_EXPIRED', message: '인증번호가 만료되었습니다. 처음부터 다시 로그인해 주세요.' }; }
+  const left = lockLeft_(o.e);
+  if (left) {
+    logLogin_(o.n, o.e, '잠금', '잠금 중 인증 시도(남은 ' + left + '분)', dev);
+    return { ok: false, error: 'LOCKED', message: '인증번호를 ' + FAIL_MAX + '번 연속 틀려 ' + left + '분 동안 잠겼습니다.' };
+  }
+  o.t = Number(o.t || 0) + 1;
+  if (o.t > OTP_MAX_TRY) {
+    try { p.deleteProperty(key); } catch (e) {}
+    return { ok: false, error: 'TOO_MANY_TRY', message: '인증번호를 ' + OTP_MAX_TRY + '번 넘게 틀렸습니다. 처음부터 다시 로그인해 주세요.' };
+  }
+  if (hash_(s_(code)) !== o.c) {
+    p.setProperty(key, JSON.stringify(o));
+    const f = failAdd_(o.e);
+    if (f.locked) {
+      logLogin_(o.n, o.e, '잠금', '인증번호 ' + FAIL_MAX + '회 연속 실패 → ' + LOCK_MIN + '분 잠금', dev);
+      return { ok: false, error: 'LOCKED', message: '인증번호를 ' + FAIL_MAX + '번 연속 틀려 ' + LOCK_MIN + '분 동안 잠겼습니다.' };
+    }
+    logLogin_(o.n, o.e, '실패', '인증번호 불일치(' + o.t + '/' + OTP_MAX_TRY + ')', dev);
+    return { ok: false, error: 'BAD_CODE', message: '인증번호가 맞지 않습니다. (' + o.t + '/' + OTP_MAX_TRY + ')' };
+  }
+  try { p.deleteProperty(key); } catch (e) {}
+  failClear_(o.e);
+  const ses = saveSession_({ name: o.n, email: o.e }, dev);
+  let rec = recGet_(o.e);
+  /* 비밀번호 기록이 아예 없던 사람이 재설정 인증을 마치면 빈 기록만 만들어 준다(기존 비번은 건드리지 않음) */
+  if (o.r && !rec) rec = recInit_({ name: o.n, email: o.e });
+  const reset = !!o.r;
+  logLogin_(o.n, o.e, '성공', reset ? '비밀번호 재설정 인증 성공 · 새 비밀번호 설정 필요'
+    : (rec && rec.must) ? '인증 성공 · 새 비밀번호 설정 필요' : '인증 성공 · ' + SESS_DAYS + '일 유지', dev);
+  markLastLogin_(o.e);   /* 관리자 모드 허용 명단의 '최종 접속' — 인증 직후에는 쓰로틀 없이 바로 */
+  return { ok: true, token: ses.token, exp: ses.exp, days: SESS_DAYS, name: o.n, email: o.e, reset: reset, mustChange: reset ? true : !!(rec && rec.must) };
+}
+
+/** 첫 로그인·비밀번호 재설정: 본인만의 새 비밀번호 설정 (1212 금지)
+   mode='reset' 이면 사내메일 재설정 인증을 마친 사람이 새 비밀번호를 정한 것 */
+function setMyPass(tok, newPw, mode) {
+  const ses = auth_(tok);
+  const np = s_(newPw);
+  if (np.length < PASS_MIN) throw new Error('새 비밀번호는 ' + PASS_MIN + '자 이상으로 정해 주세요.');
+  if (np === INIT_PASS) throw new Error('처음 비밀번호(1212) 말고 본인만의 비밀번호로 정해 주세요.');
+  const rec = recGet_(ses.e);
+  if (!rec) throw new Error('계정 정보를 찾지 못했습니다. 관리자에게 알려 주세요.');
+  setPass_(rec, np);
+  const reset = (s_(mode) === 'reset');
+  logLogin_(ses.n, ses.e, '성공', reset ? '비밀번호 재설정 완료(사내메일 인증 후 본인이 새 비밀번호 설정)' : '새 비밀번호 설정 완료', '');
+  return { ok: true, mustChange: false, reset: reset };
+}
+/** 로그인한 사람이 스스로 비밀번호 변경 */
+function changeMyPass(tok, curPw, newPw) {
+  const ses = auth_(tok);
+  const rec = recGet_(ses.e);
+  if (!rec || !passOk_(rec, curPw)) throw new Error('현재 비밀번호가 맞지 않습니다.');
+  const np = s_(newPw);
+  if (np.length < PASS_MIN) throw new Error('새 비밀번호는 ' + PASS_MIN + '자 이상으로 정해 주세요.');
+  setPass_(rec, np);
+  logLogin_(ses.n, ses.e, '성공', '비밀번호 변경(본인)', '');
+  return { ok: true };
+}
+/** 관리자: 한 사람의 비밀번호를 1212 로 초기화(다음 로그인 때 다시 새로 정하게 됨) */
+function resetUserPass(adminPw, email) {
+  if (s_(adminPw) !== adminPass_()) throw new Error('ADMIN_AUTH_FAILED');
+  const u = findUser_(email);
+  if (!u) throw new Error('등록된 사용자가 아닙니다.');
+  const salt = Utilities.getUuid().replace(/-/g, '');
+  recSave_({ n: u.name, e: u.email, s: salt, p: hash_(salt + INIT_PASS), must: 1, at: now_() });
+  failClear_(u.email);
+  logLogin_(u.name, u.email, '성공', '관리자가 비밀번호를 초기화(1212)', '', true);
+  return { ok: true };
+}
+/** 내 정보(이름·메일·비밀번호 변경 필요 여부) */
+function getMe(tok) {
+  const ses = auth_(tok);
+  const rec = recGet_(ses.e);
+  return { ok: true, name: ses.n, email: ses.e, mustChange: !!(rec && rec.must) };
+}
+/** 관리자 모드: 등록된 허용 명단 + 각자의 비밀번호 설정 여부 + 최종 로그인 일시 */
+function getUsers(tok) {
+  authSalesmap_(tok);
+  const list = users_(), last = lastLogins_(list);
+  return {
+    ok: true,
+    users: list.map(function (u) {
+      const r = recGet_(u.email);
+      return { name: u.name, email: u.email, must: !!(r && r.must), set: !!(r && r.p),
+        lastLogin: last[String(u.email).toLowerCase()] || '',
+        salesmap: salesmapAllowed_(u.email) };
+    })
+  };
+}
+
+/** 관리자 모드: 관리자 비밀번호를 바꾼다. */
+function changeAdminPass(adminPw, newAdminPw) {
+  ensureProps_();
+  if (s_(adminPw) !== adminPass_()) throw new Error('ADMIN_AUTH_FAILED');
+  const nad = s_(newAdminPw);
+  if (!nad) throw new Error('바꿀 관리자 비밀번호를 입력해 주세요.');
+  if (nad.length < 4) throw new Error('새 관리자 비밀번호는 4자 이상으로 정해 주세요.');
+  props_().setProperty('ADMIN_PASS', nad);
+  return { ok: true, adminChanged: true, at: now_() };
+}
+
+/* ---------- 서버 캐시: getAll 결과를 5분 동안 담아 둔다 ----------
+   시트 6개 탭을 매번 처음부터 읽는 시간(1~3초)을 줄이기 위해 getAll 결과 JSON을 gzip+base64 로
+   압축해 CacheService 에 담는다. CacheService 한 칸의 한도가 100KB 라 압축해도 넘치면 85KB 청크로 나눈다.
+   캐시를 읽고 쓰다가 실패하면 조용히 기존 시트 읽기로 돌아간다(화면은 항상 정상 동작).
+   시트 데이터를 바꾸는 쓰기 함수는 끝날 때마다 clearCache_() 로 캐시를 지운다. */
+const CACHE_KEY = 'getAll_v1';
+const CACHE_KEY_SEO = 'getAll_seo_v1';   /* V2.7.0 — 서인천공장 getAll 캐시(부천과 분리) */
+const CACHE_TTL = 300;      /* 초 */
+const CACHE_CHUNK = 85000;  /* 한 칸에 담는 base64 글자 수(100KB 한도보다 여유) */
+
+function cacheRead_(key) {
+  key = key || CACHE_KEY;
+  try {
+    const c = CacheService.getScriptCache();
+    const n = Number(c.get(key + '_n') || 0);
+    if (!(n >= 1)) return null;
+    let b64 = '';
+    if (n === 1) {
+      b64 = c.get(key + '_1') || '';
+    } else {
+      const keys = [];
+      for (let i = 1; i <= n; i++) keys.push(key + '_' + i);
+      const parts = c.getAll(keys);
+      for (let i = 1; i <= n; i++) {
+        const p = parts[key + '_' + i];
+        if (!p) return null;              /* 일부 청크가 만료·삭제됐으면 캐시 없음으로 본다 */
+        b64 += p;
+      }
+    }
+    if (!b64) return null;
+    const bytes = Utilities.base64Decode(b64);
+    /* ungzip 은 blob 의 ContentType 이 'application/x-gzip' 이어야 한다(아니면 '잘못된 인수(ContentType)' 오류) */
+    const text = Utilities.ungzip(Utilities.newBlob(bytes, 'application/x-gzip')).getDataAsString('UTF-8');
+    const obj = JSON.parse(text);
+    return (obj && obj.regions) ? obj : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function cacheWrite_(obj, key) {
+  key = key || CACHE_KEY;
+  try {
+    const gz = Utilities.gzip(Utilities.newBlob(JSON.stringify(obj), 'application/json'));
+    const b64 = Utilities.base64Encode(gz.getBytes());
+    const n = Math.max(1, Math.ceil(b64.length / CACHE_CHUNK));
+    const c = CacheService.getScriptCache();
+    const vals = {};
+    for (let i = 0; i < n; i++) vals[key + '_' + (i + 1)] = b64.slice(i * CACHE_CHUNK, (i + 1) * CACHE_CHUNK);
+    vals[key + '_n'] = String(n);
+    c.putAll(vals, CACHE_TTL);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/** 시트 데이터가 바뀌었으니 캐시를 즉시 지운다(다음 getAll 은 시트에서 새로 읽는다).
+ *  V2.7.0 — 부천(getAll_v1)과 서인천(getAll_seo_v1) 캐시를 둘 다 지운다(신도시_블록은 양쪽이 공유). */
+function clearCache_() {
+  [CACHE_KEY, CACHE_KEY_SEO].forEach(function (k) {
+    try {
+      const c = CacheService.getScriptCache();
+      const n = Number(c.get(k + '_n') || 0) || 0;
+      const keys = [k + '_n', k + '_1'];
+      for (let i = 2; i <= n; i++) keys.push(k + '_' + i);
+      c.removeAll(keys);
+    } catch (e) {}
+  });
+}
+/** 공장별 getAll 캐시 키 — 부천은 기존 키, 서인천은 별도 키. */
+function cacheKeyFor_(plant) { return plantNorm_(plant) === PLANT_SEOINCHEON ? CACHE_KEY_SEO : CACHE_KEY; }
+
+/* ---------- 내부 도우미 ---------- */
+function ss_() { return SpreadsheetApp.openById(SHEET_ID); }
+/** 공장 구분 정규화 — 'seoincheon'·'서인천' 만 서인천, 나머지(빈 값 포함)는 부천(기본) */
+function plantNorm_(plant) {
+  const p = String(plant == null ? '' : plant).trim().toLowerCase();
+  return (p === 'seoincheon' || p === 'seo' || p === '서인천' || p === '서인천공장') ? PLANT_SEOINCHEON : PLANT_BUCHEON;
+}
+/** 공장별 시트 열기 — 부천=공장발주 데이터베이스, 서인천=서인천공장 영업지도 */
+function ssFor_(plant) {
+  return SpreadsheetApp.openById(plantNorm_(plant) === PLANT_SEOINCHEON ? SEOINCHEON_SHEET_ID : SHEET_ID);
+}
+function s_(v) { return v == null ? '' : String(v).trim(); }
+/* 기타 제외사유는 열을 늘리지 않고 비고(N열) 맨 앞 태그 '[제외사유: …]' 하나로 저장한다(V1.78).
+   나머지 비고 내용은 그대로 보존한다. */
+const EX_TAG_ = /\[제외사유:\s*([^\]]*)\]/;
+function memoNoTag_(v) { return s_(String(v == null ? '' : v).replace(EX_TAG_, '')); }
+/** S열 우선표시 정규화 — '관심'·'착공임박'·'관심,착공임박'만 인정하고 순서를 관심,착공임박으로 맞춘다 */
+function prioNorm_(v) {
+  const t = s_(v), g = t.indexOf('관심') >= 0, c = t.indexOf('착공임박') >= 0;
+  return (g && c) ? '관심,착공임박' : (c ? '착공임박' : (g ? '관심' : ''));
+}
+function num_(v) { const n = parseFloat(String(v).replace(/,/g, '')); return isNaN(n) ? 0 : n; }
+function now_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'); }
+function today_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
+/** T열에 적는 값 — 관리제외 사유가 붙은 저장은 분 단위 시각까지(5분 유예 계산용), 그 밖에는 날짜만. */
+function updText_(excl) { return '수정:' + (excl ? now_() : today_()); }
+/** 같은 행의 T열(업데이트일)에 오늘 날짜를 글자로 적는다. (자동 수집·새 현장 추가용) */
+function touchUpd_(sh, row) {
+  const cell = sh.getRange(row, C.upd);
+  cell.setNumberFormat('@');
+  cell.setValue(today_());
+}
+/**
+ * 사람이 편집했을 때 T열(업데이트일)에 '수정:YYYY-MM-DD' 를 적는다.
+ * 웹앱은 이 접두어를 보면 그 현장의 NEW 배지를 즉시 끈다(자동 수집·새 추가만 NEW 로 남는다).
+ * excl=true(관리제외 사유가 붙은 저장)면 '수정:YYYY-MM-DD HH:mm' — 웹앱이 이 시각으로 5분 유예를 센다.
+ */
+function touchEdit_(sh, row, excl) {
+  const cell = sh.getRange(row, C.upd);
+  cell.setNumberFormat('@');
+  cell.setValue(updText_(excl));
+}
+/** 이 행이 지금 관리제외 상태인가 — 1군현장(R) · 타사계약(O='타사') · 준공/옛 관리제외(L) · 관급(V) · 기타(N 태그) */
+function exclNow_(sh, row) {
+  const st = s_(sh.getRange(row, C.st).getDisplayValue());
+  const ct = s_(sh.getRange(row, C.ct).getDisplayValue());
+  const t1 = sh.getRange(row, C.tier1).getValue();
+  const gv = sh.getRange(row, C.gov).getValue();
+  const mm = s_(sh.getRange(row, C.memo).getDisplayValue());
+  return t1 === true || s_(t1).toUpperCase() === 'TRUE' || ct === '타사' || st === '관리제외' || st === '준공'
+    || gv === true || s_(gv).toUpperCase() === 'TRUE' || s_(gv) === '관급' || EX_TAG_.test(mm);
+}
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) throw new Error('다른 사람이 저장 중입니다. 잠시 후 다시 시도해 주세요.');
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+/** 요약 탭에서 권역 목록(이름·시트 탭·담당자·포함 시군구)과 담당자 칸 위치를 읽음 */
+function regions_(ss) {
+  const sh = ss.getSheetByName(SUMMARY);
+  if (!sh) throw new Error('"' + SUMMARY + '" 탭을 찾을 수 없습니다.');
+  const v = sh.getDataRange().getDisplayValues();
+  const h = v.findIndex(r => s_(r[0]) === '권역');
+  if (h < 0) throw new Error('요약 탭에서 "권역" 머리글을 찾을 수 없습니다.');
+  const head = v[h].map(s_);
+  const iMgr = head.indexOf('권역 담당자'), iTab = head.indexOf('시트 탭'), iSgg = head.indexOf('포함 시군구');
+  const iHow = head.indexOf('수집 방식');   /* '수기' = 자동 수집 없이 사람이 직접 입력하는 권역(6번 기타 지역) */
+  const out = [];
+  for (let i = h + 1; i < v.length; i++) {
+    const name = s_(v[i][0]), tab = s_(v[i][iTab]);
+    if (!name || name === '합계' || !tab || !ss.getSheetByName(tab)) continue;
+    out.push({ name: name, tab: tab, row: i + 1, mgrCol: iMgr + 1,
+      mgr: iMgr >= 0 ? s_(v[i][iMgr]) : '',
+      manual: iHow >= 0 ? s_(v[i][iHow]).indexOf('수기') >= 0 : false,
+      sgg: iSgg >= 0 ? s_(v[i][iSgg]).split(',').map(s_).filter(String) : [] });
+  }
+  return { list: out, info: [s_(v[1] && v[1][0]), s_(v[2] && v[2][0])] };
+}
+
+/**
+ * 실제 데이터가 있는 마지막 행. '기타 지역'처럼 빈 서식 행이 1,300행까지 잡혀 있어도
+ * C열(현장명)·E열(주소)만 가볍게 훑어 21열 전체를 끝까지 읽지 않는다.
+ * (현장명·주소가 둘 다 빈 행은 어차피 아래 readTab_ 에서 건너뛴다.)
+ */
+function dataEndRow_(sh, last) {
+  if (last - 1 <= 200) return last;                 /* 작은 탭은 그냥 한 번에 읽는다 */
+  const probe = sh.getRange(2, C.nm, last - 1, C.ad - C.nm + 1).getDisplayValues();  /* C~E 3열 */
+  for (let i = probe.length - 1; i >= 0; i--) {
+    if (s_(probe[i][0]) || s_(probe[i][2])) return i + 2;
+  }
+  return 1;
+}
+
+/** 한 권역 탭의 신축 현장. PK가 빈 수기 행에는 MANUAL- 번호를 붙여 줌. 준공 현장은 내려주지 않음. */
+function readTab_(ss, tab) {
+  const sh = ss.getSheetByName(tab);
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const end = dataEndRow_(sh, last);
+  if (end < 2) return [];
+  const v = sh.getRange(2, 1, end - 1, NCOL).getDisplayValues();
+  const out = [], fix = [];
+  v.forEach((r, i) => {
+    if (!s_(r[C.nm - 1]) && !s_(r[C.ad - 1])) return;   // 빈 여유 행
+    let pk = s_(r[C.pk - 1]);
+    if (!pk) { pk = newPk_(); fix.push([i + 2, pk]); }
+    const gb = s_(r[C.gb - 1]);
+    if (gb && gb !== '신축' && gb !== '사업계획승인' && gb !== '관리처분인가' && gb.indexOf('해체') < 0) return;   // 신축 + 사업계획승인 + 관리처분인가(2026-12-08) + 해체·철거(해체심의·해체현황, 2026-12-10 V1.88)
+    /* 준공 현장도 내려준다 — 관리제외 사유('준공')로 보고 '관리제외' 리스트에 모은다. */
+    /* 옛 상태명 호환 — '영업제외'→'관리제외', '착공'→'착공계'(2026-12-10 V1.80).
+       시트 L열이 아직 '착공'인 기존 행도 웹앱 전체에서 '착공계' 하나로 보이게 한다. */
+    const stRaw = s_(r[C.st - 1]);
+    const st = stRaw === '영업제외' ? '관리제외' : (stRaw === '착공' ? '착공계' : stRaw);
+    out.push({ id: pk, sg: s_(r[C.sg - 1]), nm: s_(r[C.nm - 1]), con: s_(r[C.con - 1]), ad: s_(r[C.ad - 1]), gb: gb,
+      ar: num_(r[C.ar - 1]), us: s_(r[C.us - 1]), pd: s_(r[C.pd - 1]), sd: s_(r[C.sd - 1]),
+      st: st || '미착공(허가)', chk: s_(r[C.chk - 1]), memo: s_(r[C.memo - 1]),
+      ct: s_(r[C.ct - 1]), rival: s_(r[C.rival - 1]), owner: s_(r[C.owner - 1]), man: pk.indexOf('MANUAL-') === 0,
+      gov: (r[C.gov - 1] === true || s_(r[C.gov - 1]).toUpperCase() === 'TRUE' || s_(r[C.gov - 1]) === '관급'),
+      upd: s_(r[C.upd - 1]), photos: photoList_(r[C.photos - 1]),
+      tier1: (r[C.tier1 - 1] === true || s_(r[C.tier1 - 1]) === 'TRUE' || s_(r[C.tier1 - 1]) === '1군' || s_(r[C.tier1 - 1]) === 'Y'),
+      prio: prioNorm_(r[C.prio - 1]) });
+  });
+  if (fix.length) withLock_(() => fix.forEach(f => { if (!s_(sh.getRange(f[0], C.pk).getValue())) sh.getRange(f[0], C.pk).setValue(f[1]); }));
+  return out;
+}
+function newPk_() { return 'MANUAL-' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHHmmss') + '-' + Math.floor(Math.random() * 9000 + 1000); }
+function findRow_(sh, pk) {
+  const last = sh.getLastRow();
+  if (last < 2) return -1;
+  const ids = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
+  for (let i = 0; i < ids.length; i++) if (s_(ids[i][0]) === pk) return i + 2;
+  return -1;
+}
+
+/* ---------- 현장 사진 (U열 + 드라이브 '개인현장_사진' 폴더) ---------- */
+
+/** U열 글자(줄바꿈·|·, 구분) → 사진 주소 배열 */
+function photoList_(v) {
+  return s_(v).split(/[\n\r|,]+/).map(s_).filter(function (x) { return x; });
+}
+/** 드라이브 사진 주소에서 파일ID만 뽑는다 */
+function photoId_(url) {
+  const m = s_(url).match(/[A-Za-z0-9_-]{20,}/);
+  return m ? m[0] : '';
+}
+/** 사진 표시용 주소(링크 공유 파일을 <img> 로 바로 보여 줌) */
+function photoUrl_(id) {
+  return 'https://lh3.googleusercontent.com/d/' + id + '=w1000';
+}
+/** 드라이브 루트의 '개인현장_사진' 폴더(없으면 만든다) */
+function photoFolder_() {
+  const it = DriveApp.getFoldersByName(PHOTO_FOLDER);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(PHOTO_FOLDER);
+}
+
+/**
+ * 현장 사진 한 장 올리기.
+ * pw: 접속 비밀번호, tab: 권역 탭, pk: 현장PK, b64: (data:...;base64, 접두어 허용) base64 문자열,
+ * mimeType: 'image/jpeg' 등, filename: 원본 파일 이름
+ * → 드라이브에 저장 + 링크 공유 + U열에 주소 추가 + T열 오늘 날짜
+ */
+function uploadSitePhoto(pw, tab, pk, b64, mimeType, filename, plant) {
+  authSalesmap_(pw);
+  const raw = s_(b64).replace(/^data:[^,]*,/, '');
+  if (!raw) throw new Error('사진 데이터가 없습니다.');
+  const mt = s_(mimeType) || 'image/jpeg';
+  if (mt.indexOf('image/') !== 0) throw new Error('이미지 파일만 올릴 수 있습니다.');
+  if (raw.length > Math.ceil(PHOTO_MAX_BYTES * 4 / 3) + 4096) throw new Error('사진이 너무 큽니다. 다시 찍거나 줄여서 올려 주세요.');
+  let bytes;
+  try { bytes = Utilities.base64Decode(raw); } catch (e) { throw new Error('사진을 읽지 못했습니다. 다시 시도해 주세요.'); }
+  if (!bytes || !bytes.length) throw new Error('사진 데이터가 비어 있습니다.');
+  if (bytes.length > PHOTO_MAX_BYTES) throw new Error('사진이 너무 큽니다. 다시 찍거나 줄여서 올려 주세요.');
+
+  let name = s_(filename) || ('현장사진_' + today_() + '.jpg');
+  name = name.replace(/[\\/:*?"<>|]+/g, '_').slice(-90);
+  if (!/\.[A-Za-z0-9]{2,5}$/.test(name)) name += (mt === 'image/png' ? '.png' : '.jpg');
+
+  return withLock_(function () {
+    const sh = ssFor_(plant).getSheetByName(tab);
+    if (!sh) throw new Error('권역 탭을 찾을 수 없습니다.');
+    const row = findRow_(sh, pk);
+    if (row < 0) throw new Error('시트에서 이 현장을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+    const folder = photoFolder_();
+    const file = folder.createFile(Utilities.newBlob(bytes, mt, name));
+    let warning = '';
+    try {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (e) {
+      warning = '사진은 저장했지만 링크 공유 설정에 실패했습니다(다른 사람 화면에서 안 보일 수 있음).';
+    }
+    const id = file.getId();
+    const url = photoUrl_(id);
+    const list = photoList_(sh.getRange(row, C.photos).getDisplayValue()).filter(function (u) { return u !== url; });
+    list.push(url);
+    while (list.length > PHOTO_MAX) list.shift();
+    const cell = sh.getRange(row, C.photos);
+    cell.setNumberFormat('@');
+    cell.setValue(list.join('\n'));
+    touchEdit_(sh, row, exclNow_(sh, row));
+    clearCache_();
+    return { ok: true, url: url, id: id, photos: list, warning: warning, upd: updText_(exclNow_(sh, row)), at: now_() };
+  });
+}
+
+/** 현장 사진 목록에서 한 장 빼기 (드라이브 파일은 그대로 둔다) */
+function deleteSitePhoto(pw, tab, pk, photoUrl, plant) {
+  authSalesmap_(pw);
+  const target = s_(photoUrl);
+  if (!target) throw new Error('지울 사진을 찾지 못했습니다.');
+  const tid = photoId_(target);
+  return withLock_(function () {
+    const sh = ssFor_(plant).getSheetByName(tab);
+    if (!sh) throw new Error('권역 탭을 찾을 수 없습니다.');
+    const row = findRow_(sh, pk);
+    if (row < 0) throw new Error('시트에서 이 현장을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+    const cell = sh.getRange(row, C.photos);
+    const list = photoList_(cell.getDisplayValue());
+    const kept = list.filter(function (u) { return u !== target && (!tid || photoId_(u) !== tid); });
+    if (kept.length === list.length) throw new Error('이미 목록에서 지워진 사진입니다. 새로고침 후 확인해 주세요.');
+    cell.setNumberFormat('@');
+    cell.setValue(kept.join('\n'));
+    touchEdit_(sh, row, exclNow_(sh, row));
+    clearCache_();
+    return { ok: true, photos: kept, upd: updText_(exclNow_(sh, row)), at: now_() };
+  });
+}
+
+/** 1회 정비: 6개 권역 탭 U1 에 '사진' 머리글을 T1 서식 그대로 넣는다(여러 번 실행해도 안전). */
+function setupPhotoHeader() {
+  ensureProps_();
+  const ss = ss_();
+  const out = [];
+  regions_(ss).list.forEach(function (r) {
+    const sh = ss.getSheetByName(r.tab);
+    if (!sh) return;
+    const h = sh.getRange(1, C.photos);
+    if (s_(h.getDisplayValue()) !== '사진') {
+      sh.getRange(1, C.upd).copyTo(h);        /* T1(업데이트일) 서식 — 굵기·배경·가운데 정렬 — 을 그대로 복사 */
+      h.setValue('사진');
+      h.setNumberFormat('@');
+    }
+    out.push(r.tab + ' => ' + s_(h.getDisplayValue()));
+  });
+  Logger.log(out.join('\n'));
+  return out;
+}
+
+/* ---------- 화면에서 부르는 함수 (첫 인자 pw 필수) ---------- */
+
+/** '신도시_블록' 탭 전체를 읽어 신도시 블록 배열로 돌려준다(블록이 없으면 빈 배열) */
+function readNewtown_(ss) {
+  const sh = ss.getSheetByName(NT_TAB);
+  if (!sh) return [];
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const v = sh.getRange(2, 1, last - 1, NT_COL).getDisplayValues();
+  const out = [];
+  v.forEach(function (r) {
+    const d = s_(r[NT.d - 1]), b = s_(r[NT.b - 1]);
+    if (!d || !b) return;
+    out.push({ d: d, b: b, nm: s_(r[NT.nm - 1]), type: s_(r[NT.type - 1]), units: num_(r[NT.units - 1]),
+      builder: s_(r[NT.builder - 1]), stage: s_(r[NT.stage - 1]), remicon: s_(r[NT.remicon - 1]),
+      rep: s_(r[NT.rep - 1]), note: s_(r[NT.note - 1]), upd: s_(r[NT.upd - 1]),
+      lat: num_(r[NT.lat - 1]), lng: num_(r[NT.lng - 1]), start: s_(r[NT.start - 1]),
+      priv: /^(true|y|1|사급)$/i.test(s_(r[NT.priv - 1])) });
+  });
+  return out;
+}
+
+/** 첫 화면: 권역 카드용 요약(요약 탭에 있는 권역 전부) + 전체 현장(검색용) + 신도시 블록
+ *  V2.7.0 — plant 를 넘기면 그 공장 시트를 읽는다. 기본(빈 값)은 부천공장.
+ *  서인천공장: 자기 시트의 9개 인천 권역 + 부천 시트 신도시_블록의 '인천계양지구' 블록만 공유해 내려준다. */
+function getAll(pw, plant) {
+  authSalesmap_(pw);
+  const pl = plantNorm_(plant);
+  const ck = cacheKeyFor_(pl);
+  const hit = cacheRead_(ck);          /* 5분 안에 읽은 자료가 있으면 시트를 다시 읽지 않는다 */
+  if (hit) return hit;
+  const ss = ssFor_(pl);
+  flushLogs_(ss_());                   /* 로그인 기록 큐는 부천공장 시트 로그인_기록 한 곳에 내려놓는다(로그인 공용) */
+  const R = regions_(ss);
+  const regions = R.list.map(r => {
+    const sites = readTab_(ss, r.tab);
+    return { name: r.name, tab: r.tab, mgr: r.mgr, manual: r.manual, sgg: r.sgg, sites: sites };
+  });
+  /* 신도시: 부천 = 부천 시트 전체(부천대장 + 인천계양), 서인천 = 부천 시트의 인천계양지구만 공유 */
+  const ntAll = readNewtown_(ss_());
+  const nt = (pl === PLANT_SEOINCHEON)
+    ? ntAll.filter(function (x) { return String(x.d || '').indexOf('인천') >= 0 || String(x.d || '').indexOf('계양') >= 0; })
+    : ntAll;
+  const out = { regions: regions, newtown: nt, info: R.info, at: now_(), statuses: ACTIVE_STATUSES, reps: getReps_(), plant: pl };
+  cacheWrite_(out, ck);                /* 압축 캐시 저장(실패해도 응답은 그대로) */
+  return out;
+}
+
+/** 한 권역만 다시 읽기(새로고침) — V2.7.0 plant(기본 부천) */
+function getRegion(pw, tab, plant) {
+  authSalesmap_(pw);
+  const ss = ssFor_(plant);
+  flushLogs_(ss_());
+  const r = regions_(ss).list.find(x => x.tab === tab);
+  if (!r) throw new Error('권역 탭을 찾을 수 없습니다: ' + tab);
+  return { name: r.name, tab: r.tab, mgr: r.mgr, manual: r.manual, sgg: r.sgg, sites: readTab_(ss, tab), at: now_() };
+}
+
+/** 현장 한 칸 저장 (현장상태·확인일자·비고·시공사·계약구분·타사업체명·담당자) */
+function saveField(pw, tab, pk, field, value, plant) {
+  authSalesmap_(pw);
+  if (!EDITABLE[field]) throw new Error('수정할 수 없는 항목입니다.');
+  if (field === 'tier1') {
+    const b = (value === true || s_(value) === 'true' || s_(value) === 'TRUE' || s_(value) === '1' || s_(value) === '1군' || s_(value) === 'Y');
+    return withLock_(() => {
+      const sh = ssFor_(plant).getSheetByName(tab);
+      if (!sh) throw new Error('권역 탭을 찾을 수 없습니다.');
+      const row = findRow_(sh, pk);
+      if (row < 0) throw new Error('시트에서 이 현장을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+      sh.getRange(row, C.tier1).setValue(b);
+      touchEdit_(sh, row, b);
+      clearCache_();
+      return { ok: true, tier1: b, st: s_(sh.getRange(row, C.st).getDisplayValue()), upd: updText_(b), at: now_() };
+    });
+  }
+  value = s_(value).slice(0, 1000);
+  if (field === 'prio') value = prioNorm_(value);   /* '관심,착공임박'도 그대로 저장(시트 S열은 글자 값) */
+  if (field === 'st' && value && STATUSES.indexOf(value) < 0) throw new Error('현장상태 값이 올바르지 않습니다.');
+  if (field === 'ct' && CTYPES.indexOf(value) < 0) throw new Error('계약구분 값이 올바르지 않습니다.');
+  if (field === 'chk' && value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error('날짜 형식이 올바르지 않습니다.');
+  return withLock_(() => {
+    const sh = ssFor_(plant).getSheetByName(tab);
+    if (!sh) throw new Error('권역 탭을 찾을 수 없습니다.');
+    const row = findRow_(sh, pk);
+    if (row < 0) throw new Error('시트에서 이 현장을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+    /* 계약 완료 현장(한일·한일+타사)은 담당자가 이미 정해져 있으면 바꿀 수 없다(7일과 무관).
+       담당자가 비어 있을 때의 최초 지정은 허용하고, 같은 값을 다시 보내는 것도 통과시킨다.
+       관리자 전출·전입(transferRep)은 이 함수를 거치지 않고 시트에 직접 쓰므로 그대로 동작한다. */
+    if (field === 'owner') {
+      const ctNow = s_(sh.getRange(row, C.ct).getDisplayValue());
+      const ownerNow = s_(sh.getRange(row, C.owner).getDisplayValue());
+      if ((ctNow === '한일' || ctNow === '한일+타사') && ownerNow && ownerNow !== value) {
+        throw new Error('계약 완료 현장은 담당자를 변경할 수 없습니다.');
+      }
+    }
+    /* 비고는 앱 입력창이 본문만 보여 주므로, 저장값에 제외사유 태그가 빠져 있으면
+       지금 시트의 태그를 앞에 다시 붙여 기타 사유를 잃지 않게 한다(V1.78). */
+    if (field === 'memo') {
+      const curMemo = s_(sh.getRange(row, C.memo).getDisplayValue());
+      const mt = curMemo.match(EX_TAG_);
+      if (mt && String(value).indexOf('[제외사유:') < 0) value = mt[0] + (value ? ' ' + value : '');
+    }
+    const cell = sh.getRange(row, EDITABLE[field]);
+    const oldCt = field === 'ct' ? s_(cell.getDisplayValue()) : '';
+    if (field === 'chk') cell.setNumberFormat('@');   // 날짜를 글자 그대로 저장
+    cell.setValue(value);
+    let st = null;
+    if (field === 'ct') {
+      const stCell = sh.getRange(row, C.st);
+      if (value === '타사') {                          // 옛 값 '타사'를 직접 보내면 예전처럼 관리제외
+        stCell.setValue('관리제외');
+        st = '관리제외';
+      } else if (oldCt === '타사' && s_(stCell.getDisplayValue()) === '관리제외') {
+        /* '타사'에서 '한일'·'한일+타사'·'미정'으로 바뀌면 타사 규칙으로 붙였던 관리제외를 되돌린다 */
+        stCell.setValue('미착공(허가)');
+        st = '미착공(허가)';
+      }
+    }
+    touchEdit_(sh, row, exclNow_(sh, row));             // T열 — 제외 사유가 붙었으면 분 단위까지
+    clearCache_();
+    return { ok: true, st: st, upd: updText_(exclNow_(sh, row)), at: now_() };
+  });
+}
+/**
+ * 관리제외 사유 저장 — [1군현장] [타사계약] [준공] [관급] [기타] 체크박스와 기타 사유를 한 번에 저장한다.
+ *   o.tier1   R열 1군현장 TRUE/FALSE
+ *   o.rival   O열 계약구분 '타사' / 아니면 '미정' (한일·한일+타사는 그대로 둔다)
+ *   o.done    L열 현장상태 '준공'
+ *   o.gov     V열 관급 TRUE/FALSE
+ *   o.etc     기타 — done 이 아니면 L열 '관리제외', 사유는 아래 비고 태그
+ *   o.etcText 기타 사유 글자(예: 허가취소) — 비고(N열) 맨 앞 '[제외사유: …]', 비면 '[제외사유: 기타]'
+ *   o.prevSt  사유를 모두 풀었을 때 되돌릴 직전 상태(없으면 '미착공(허가)')
+ * 기타를 풀면 비고에서 제외사유 태그만 지우고 나머지 비고 내용은 그대로 둔다.
+ * 사유가 하나라도 남으면 T열에 '수정:YYYY-MM-DD HH:mm'(5분 유예 기준 시각),
+ * 모두 풀면 '수정:YYYY-MM-DD' 로 적어 즉시 원래 리스트·지도로 돌아오게 한다.
+ */
+function saveExclusion(pw, tab, pk, o, plant) {
+  authSalesmap_(pw);
+  o = o || {};
+  return withLock_(function () {
+    const sh = ssFor_(plant).getSheetByName(tab);
+    if (!sh) throw new Error('권역 탭을 찾을 수 없습니다.');
+    const row = findRow_(sh, pk);
+    if (row < 0) throw new Error('시트에서 이 현장을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+    const tier1 = !!(o.tier1);
+    const rival = !!(o.rival);
+    const done = !!(o.done);
+    const gov = !!(o.gov);
+    const etc = !!(o.etc);
+    const etcText = s_(o.etcText);
+    /* 계약구분 — 타사계약을 체크하면 '타사', 풀면 '타사'→'미정'. '한일+타사'는 복수 계약이라 그대로 둔다. */
+    const ctCell = sh.getRange(row, C.ct);
+    const oldCt = s_(ctCell.getDisplayValue());
+    let ct = oldCt;
+    if (rival) {
+      if (oldCt === '한일') ct = '한일+타사';        /* 한일이 들어간 현장에 타사 계약도 있으면 복수 계약 */
+      else if (oldCt !== '한일+타사') ct = '타사';
+    } else if (oldCt === '타사') ct = '미정';
+    if (ct !== oldCt) ctCell.setValue(ct);
+    /* 현장상태 — 준공 > 기타 > 직전 상태(옛 '관리제외'도 여기서 정리된다) */
+    const stCell = sh.getRange(row, C.st);
+    const oldSt = s_(stCell.getDisplayValue());
+    let st = oldSt;
+    if (done) st = '준공';
+    else if (etc) st = '관리제외';
+    else if (oldSt === '준공' || oldSt === '관리제외') st = s_(o.prevSt) || '미착공(허가)';
+    if (st !== oldSt) stCell.setValue(st);
+    /* 1군현장 · 관급(V열) */
+    sh.getRange(row, C.tier1).setValue(tier1);
+    sh.getRange(row, C.gov).setValue(gov);
+    /* 비고(N열) 맨 앞 제외사유 태그 — 기타를 체크하면 갱신, 풀면 태그만 걷어 낸다(다른 비고는 그대로) */
+    const memoCell = sh.getRange(row, C.memo);
+    const oldMemo = s_(memoCell.getDisplayValue());
+    const memoBody = memoNoTag_(oldMemo);
+    let memo = oldMemo;
+    if (etc) {
+      const label = (etcText && etcText !== '기타') ? etcText.slice(0, 80) : '기타';
+      memo = '[제외사유: ' + label + ']' + (memoBody ? ' ' + memoBody : '');
+    } else {
+      memo = memoBody;
+    }
+    if (memo !== oldMemo) memoCell.setValue(memo);
+    const excl = tier1 || rival || done || gov || etc || st === '준공' || st === '관리제외';
+    touchEdit_(sh, row, excl);
+    clearCache_();
+    return { ok: true, ct: ct, st: st, tier1: tier1, gov: gov, excl: excl, memo: memo, upd: updText_(excl), at: now_() };
+  });
+}
+
+/**
+ * 목록 카드의 NEW 배지만 지운다 — 현장상태·비고·담당자 같은 값은 그대로 두고
+ * T열(업데이트일)만 '수정:오늘'로 바꿔 웹앱이 NEW 를 다시 띄우지 않게 한다(웹앱 '✓ 확인' 버튼).
+ */
+function clearSiteNew(pw, tab, pk, plant) {
+  authSalesmap_(pw);
+  const t = s_(tab), p = s_(pk);
+  if (!t || !p) throw new Error('현장을 찾지 못했습니다.');
+  return withLock_(function () {
+    const sh = ssFor_(plant).getSheetByName(t);
+    if (!sh) throw new Error('권역 탭을 찾을 수 없습니다.');
+    const row = findRow_(sh, p);
+    if (row < 0) throw new Error('시트에서 이 현장을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+    touchEdit_(sh, row, exclNow_(sh, row));
+    clearCache_();
+    return { ok: true, upd: updText_(exclNow_(sh, row)), at: now_() };
+  });
+}
+
+/**
+ * 신도시 블록 한 칸 저장 — 지구('부천대장지구'/'인천계양지구') + 블록ID 로 행을 찾아
+ * 레미콘발주사(H)·담당자(I)·비고(J)를 적고, 업데이트일(K)에 '수정:오늘' 을 남겨 NEW 배지를 끈다.
+ * 진행단계·시공사를 함께 넘기면 그 칸도 고친다(비우고 넘기면 그대로 둔다).
+ * 담당자는 7일 잠금 없이 언제든 바꿀 수 있다(현장 담당자와 규칙이 다름).
+ */
+function saveNewtownField(pw, district, blockId, remicon, rep, note, stage, builder, priv) {
+  authSalesmap_(pw);
+  const d = s_(district), b = s_(blockId);
+  if (!d || !b) throw new Error('블록을 찾지 못했습니다.');
+  return withLock_(function () {
+    const sh = ss_().getSheetByName(NT_TAB);
+    if (!sh) throw new Error('"' + NT_TAB + '" 탭을 찾을 수 없습니다.');
+    const last = sh.getLastRow();
+    if (last < 2) throw new Error('신도시 블록이 없습니다.');
+    const v = sh.getRange(2, 1, last - 1, 2).getDisplayValues();
+    let row = -1;
+    for (let i = 0; i < v.length; i++) {
+      const dd = s_(v[i][0]), bb = s_(v[i][1]);
+      if ((dd === d || (dd.indexOf('부천') >= 0 && d.indexOf('부천') >= 0) || (dd.indexOf('인천') >= 0 && d.indexOf('인천') >= 0)) && bb === b) { row = i + 2; break; }
+    }
+    if (row < 0) throw new Error('시트에서 이 블록을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+    if (remicon != null) sh.getRange(row, NT.remicon).setValue(s_(remicon).slice(0, 100));
+    if (rep != null) sh.getRange(row, NT.rep).setValue(s_(rep).slice(0, 30));
+    if (note != null) sh.getRange(row, NT.note).setValue(s_(note).slice(0, 1000));
+    if (stage != null && s_(stage)) sh.getRange(row, NT.stage).setValue(s_(stage).slice(0, 300));
+    if (builder != null && s_(builder)) sh.getRange(row, NT.builder).setValue(s_(builder).slice(0, 100));
+    /* 민간발주 있음 체크 — true/'사급'/'민간' 이면 TRUE, false/빈값이면 FALSE 로 저장 */
+    if (priv != null) sh.getRange(row, NT.priv).setValue(priv === true || /^(true|y|1|사급)$/i.test(s_(priv)));
+    const cell = sh.getRange(row, NT.upd);
+    cell.setNumberFormat('@');
+    cell.setValue('수정:' + today_());
+    clearCache_();
+    return { ok: true, upd: '수정:' + today_(), at: now_() };
+  });
+}
+
+/**
+ * 신도시 블록 핀 좌표 저장 (V2.6.8) — 지도에서 부천대장·인천계양 블록 핀을 옮겨 저장할 때 부른다.
+ * 지구('부천대장지구'/'인천계양지구') + 블록ID 로 행을 찾아 L열(위도)·M열(경도)을 소수점 6자리로 적는다.
+ * 한반도 범위(위도 34~39 · 경도 125~130) 밖의 값은 거절하고, 업데이트일(K열)은 건드리지 않는다(NEW 배지 유지).
+ */
+function saveNewtownPin(pw, district, blockId, lat, lng) {
+  authSalesmap_(pw);
+  const d = s_(district), b = s_(blockId);
+  if (!d || !b) throw new Error('블록을 찾지 못했습니다.');
+  const la = Math.round(parseFloat(String(lat).replace(/,/g, '')) * 1e6) / 1e6;
+  const ln = Math.round(parseFloat(String(lng).replace(/,/g, '')) * 1e6) / 1e6;
+  if (!isFinite(la) || !isFinite(ln) || la < 34 || la > 39 || ln < 125 || ln > 130) throw new Error('좌표 범위가 올바르지 않습니다.');
+  return withLock_(function () {
+    const sh = ss_().getSheetByName(NT_TAB);
+    if (!sh) throw new Error('"' + NT_TAB + '" 탭을 찾을 수 없습니다.');
+    const last = sh.getLastRow();
+    if (last < 2) throw new Error('신도시 블록이 없습니다.');
+    const v = sh.getRange(2, 1, last - 1, 2).getDisplayValues();
+    let row = -1;
+    for (let i = 0; i < v.length; i++) {
+      const dd = s_(v[i][0]), bb = s_(v[i][1]);
+      if ((dd === d || (dd.indexOf('부천') >= 0 && d.indexOf('부천') >= 0) || (dd.indexOf('인천') >= 0 && d.indexOf('인천') >= 0)) && bb === b) { row = i + 2; break; }
+    }
+    if (row < 0) throw new Error('시트에서 이 블록을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+    const cLat = sh.getRange(row, NT.lat), cLng = sh.getRange(row, NT.lng);
+    cLat.setNumberFormat('0.000000'); cLng.setNumberFormat('0.000000');
+    cLat.setValue(la); cLng.setValue(ln);
+    clearCache_();
+    return { ok: true, district: d, blockId: b, lat: la, lng: ln, at: now_() };
+  });
+}
+
+/** 권역 담당자 저장 (요약 탭 '권역 담당자' 칸) */
+function saveManager(pw, tab, value, plant) {
+  authSalesmap_(pw);
+  value = s_(value).slice(0, 50);
+  return withLock_(() => {
+    const ss = ssFor_(plant);
+    const r = regions_(ss).list.find(x => x.tab === tab);
+    if (!r || r.mgrCol < 1) throw new Error('담당자 칸을 찾을 수 없습니다.');
+    ss.getSheetByName(SUMMARY).getRange(r.row, r.mgrCol).setValue(value);
+    clearCache_();
+    return { ok: true };
+  });
+}
+
+/** 관리자 모드: 영업사원 전출/전입 인수인계 — 전 권역 담당자(Q열)·요약 담당자·명단을 한 번에 교체 */
+function transferRep(pw, adminPw, fromRep, toRep, plant) {
+  authSalesmap_(pw);
+  if (s_(adminPw) !== adminPass_()) throw new Error('ADMIN_AUTH_FAILED');
+  const from = s_(fromRep), to = s_(toRep);
+  if (!from || !to) throw new Error('전출자와 전입자를 모두 정해 주세요.');
+  if (from === to) throw new Error('전출자와 전입자가 같습니다.');
+  return withLock_(() => {
+    const ss = ssFor_(plant);
+    let count = 0;
+    regions_(ss).list.forEach(r => {
+      const sh = ss.getSheetByName(r.tab);
+      if (!sh) return;
+      const last = sh.getLastRow();
+      if (last < 2) return;
+      const vals = sh.getRange(2, C.owner, last - 1, 1).getValues();
+      for (let i = 0; i < vals.length; i++) {
+        if (s_(vals[i][0]) === from) {
+          sh.getRange(i + 2, C.owner).setValue(to);
+          count++;
+        }
+      }
+    });
+    const R = regions_(ss), sum = ss.getSheetByName(SUMMARY);
+    R.list.forEach(r => {
+      if (r.mgr === from) sum.getRange(r.row, r.mgrCol).setValue(to);
+    });
+    let reps = getReps_().filter(n => n !== from);
+    if (reps.indexOf(to) < 0) reps.push(to);
+    props_().setProperty('SALES_REPS', JSON.stringify(reps));
+    clearCache_();
+    return { ok: true, count: count, reps: reps, at: now_() };
+  });
+}
+
+/** 새 현장 직접 추가 — 표 아래 첫 빈 행에 MANUAL- 번호로 기록 (피클 자동 갱신이 건드리지 않음) */
+function addSite(pw, tab, o, plant) {
+  authSalesmap_(pw);
+  const nm = s_(o.nm), ad = s_(o.ad);
+  if (!nm || !ad) throw new Error('현장명과 주소는 꼭 입력해 주세요.');
+  const reg = regions_(ssFor_(plant)).list.find(x => x.tab === tab);
+  let sg = s_(o.sg);
+  if (!sg && reg && reg.manual) sg = '기타 지역';        /* 수기 입력 권역은 시군구 기본값 */
+  return withLock_(() => {
+    const sh = ssFor_(plant).getSheetByName(tab);
+    if (!sh) throw new Error('권역 탭을 찾을 수 없습니다.');
+    const max = Math.max(sh.getMaxRows(), 2);
+    const v = sh.getRange(2, 1, max - 1, C.ad).getDisplayValues();
+    let row = -1;
+    for (let i = 0; i < v.length; i++) if (!s_(v[i][C.pk - 1]) && !s_(v[i][C.nm - 1]) && !s_(v[i][C.ad - 1])) { row = i + 2; break; }
+    if (row < 0) { sh.insertRowAfter(max); row = max + 1; }
+    const pk = newPk_();
+    const vals = [pk, sg, nm, s_(o.con), ad];
+    sh.getRange(row, 1, 1, 5).setValues([vals]);
+    sh.getRange(row, C.ar, 1, 4).setValues([[num_(o.ar) || '', s_(o.us), '신축', s_(o.pd)]]);
+    sh.getRange(row, C.st).setValue('미착공(허가)');
+    touchUpd_(sh, row);
+    if (!s_(sh.getRange(row, C.map).getFormula())) {
+      sh.getRange(row, C.map).setFormula('=IF($E' + row + '="","",HYPERLINK("https://map.naver.com/p/search/"&ENCODEURL($E' + row + '),"지도보기"))');
+    }
+    clearCache_();
+    return { ok: true, id: pk };
+  });
+}
+
+/* ---------- 드라이브 권한 승인용 (비밀번호 검증 없음) ---------- */
+
+/**
+ * 편집기에서 직접 한 번 실행해 DriveApp 권한을 승인받기 위한 함수.
+ * '개인현장_사진' 폴더를 찾거나 만들고, '링크가 있는 모든 사용자(보기)'로 공유한 뒤 폴더 ID를 돌려준다.
+ * 처음 실행할 때 Google 권한 검토(액세스 허용) 창이 뜬다 → kingslimes@gmail.com 선택 → 고급 → 계속.
+ */
+function authorizeDrive() {
+  var it = DriveApp.getFoldersByName('개인현장_사진');
+  var folder = it.hasNext() ? it.next() : DriveApp.createFolder('개인현장_사진');
+  folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return 'OK: ' + folder.getId();
+}
+
+/* ==========================================================================
+   ⚙️ 신도시_블록 탭 1회 정비 (2026-12-08) — 첨부 계획표(현창섭 님) 기준
+   - 부천대장 42블록 / 인천계양 29블록으로 행을 다시 채운다(A~N 14열).
+   - 사람이 쓴 H(레미콘발주사)·I(담당자)·J(비고)·K(업데이트일)는 같은 블록ID의
+     기존 행에서 그대로 가져온다. A16→A16-1, 'AC1·2·5·6'→AC1 로 이어받는다.
+   - 실행: 편집기에서 rebuildNewtownSheet 함수를 한 번 실행(또는 ?run=rebuild).
+   - 이 함수는 한 번만 쓰는 정비용이며, 매일 자동 갱신(newtown_sync.py)과 무관하다.
+   ========================================================================== */
+const NT_REBUILD_ROWS = [["부천대장지구","A1","A1블록","통합공공임대",1002,"남광토건(주)","2025.09 착공 · 2028.07 준공 예정","","","","",37.540813,126.772591,"'25.12"],["부천대장지구","A2","A2블록 (하우스토리 디센트)","공공분양",548,"남광토건(주)","2026.02 착공 · 2028.05~2029.06","","","","",37.540203,126.774098,"'25.12"],["부천대장지구","A3","A3블록","통합공공임대",740,"미정 (LH)","지구계획 반영 · 공급 미정","","","","",37.535459,126.770501,"'28.12"],["부천대장지구","A4","A4블록","공공분양",574,"미정 (LH)","지구계획 반영 · 공급 미정","","","","",37.535077,126.772169,"'28.12"],["부천대장지구","A5","A5블록 (e편한세상 대장 퍼스티움)","신혼희망 (공분638+행복314)",952,"DL이앤씨(주)","공사 중(공정률 61.15%) · 2027.10~11 입주","","","","",37.53646,126.791353,"'24.12"],["부천대장지구","A6","A6블록 (e편한세상 대장 퍼스티움)","신혼희망 (공분461+행복227)",688,"DL이앤씨(주)","공사 중(공정률 61.15%) · 2027.10~11 입주","","","","",37.534812,126.790534,"'24.12"],["부천대장지구","A7","A7블록","공공분양 (59㎡)",473,"(주)흥화·동화건설·한일이앤씨","골조 공사(공정률 47.04%) · 2028.01 입주","","","","",37.535924,126.796063,"'24.12"],["부천대장지구","A8","A8블록","공공분양 (59㎡)",392,"(주)흥화·동화건설·한일이앤씨","골조 공사(공정률 50.85%) · 2028.01 입주","","","","",37.534308,126.796139,"'24.12"],["부천대장지구","A9","A9블록 (스타클래스 비스텔라 아고라)","분양전환 공공임대",574,"극동건설(주)","시공사 선정 · 2030~2031 입주 예정","","","","",37.534266,126.798284,"'26.06"],["부천대장지구","A10","A10블록","공공분양",668,"미정 (LH)","지구계획 반영 · 공급 미정","","","","",37.532995,126.799213,"2029"],["부천대장지구","A11","A11블록","통합공공임대",573,"미정 (LH)","지구계획 반영 · 공급 미정","","","","",37.533346,126.802376,"'26.12"],["부천대장지구","A12","A12블록","통합공공임대(고령자포함)",795,"남광토건(주)","2026.03 착공 · 2028.06 준공 예정","","","","",37.53582,126.777186,"'25.12"],["부천대장지구","A13","A13블록","공공분양",654,"미정","후속 공공분양 예정","","","","",37.534504,126.776597,"'28.12"],["부천대장지구","A14","A14블록","공공분양",334,"미정","후속 공공분양 예정","","","","",37.533382,126.771815,"'28.12"],["부천대장지구","A15","A15블록","분양전환 공공임대",360,"미정","후속 공급 예정","","","","",37.53317,126.773494,"'26.12"],["부천대장지구","A16-1","A16-1블록","공공분양",763,"미정","4차 지구계획 변경 반영 · 북측","","","","",37.53495,126.779893,"2029"],["부천대장지구","A16-2","A16-2블록","공공분양",700,"미정","4차 지구계획 변경 반영 · 남측","","","","",37.53441,126.779893,"'28.12"],["부천대장지구","A17","A17블록 (지구 내 신설)","통합공공임대",514,"미정 (LH)","4차 지구계획 변경 신설(514호)","","","","",37.534134,126.793534,"'27.12"],["부천대장지구","B1","B1블록 (대방 디에트르)","민간분양 806 + 통합공임 90",896,"대방건설(주)","토지 매각 완료 · 2028.12 목표","","","","",37.539394,126.778464,"'27.07"],["부천대장지구","B2","B2블록 (대방 디에트르 1차)","민간분양 954 + 통합공임 108",1062,"대방건설(주)","선도단지 · 2026~2027 분양","","","","",37.53871,126.781471,"'27.07"],["부천대장지구","B3","B3블록 (아파트)","민간임대",588,"미정","모집·공급시기 미확정","","","","",37.533613,126.770077,"2029"],["부천대장지구","B4","B4블록 (대방 디에트르)","민간분양·통합공임",1264,"대방건설(주)","대방 디에트르 타운 (고시상 B4/B5)","","","","",37.53585,126.7846,"'28.12"],["부천대장지구","B5","B5블록","민간분양",647,"대방건설(주)","민간분양 (2028 예정)","","","","",37.5375,126.7869,"'28.12"],["부천대장지구","B6","B6블록","민간임대",281,"미정","남측 주거블록","","","","",37.538,126.7865,""],["부천대장지구","M","M블록 (유보)","공공임대",1321,"미정","유보지 · 공공임대","","","","",37.5415,126.7732,"'27.12"],["부천대장지구","PC1","PC1블록","주상·복합용지",845,"미정","공공복합 · 통합공공임대","","","","",37.5372,126.7727,"'27.12"],["부천대장지구","PC2","PC2블록","주상·복합용지",210,"미정","공공복합 · 통합공공임대","","","","",37.5364,126.77305,"2029"],["부천대장지구","PC3","PC3블록","주상·복합용지",0,"미정","복합시설 계획","","","","",37.5367,126.77385,""],["부천대장지구","PC4","PC4블록","주상·복합용지",0,"미정","복합시설 계획","","","","",37.536,126.77425,""],["부천대장지구","RB1","RB1블록","공공분양",501,"미정","중심복합 · 공공분양","","","","",37.5377,126.77405,"'27.12"],["부천대장지구","RB2","RB2블록","공공임대",112,"미정","중심복합 · 공공임대","","","","",37.53753,126.77535,"'27.12"],["부천대장지구","RB3","RB3블록","공공임대",170,"미정","중심복합 · 공공임대","","","","",37.53697,126.7779,"'27.12"],["부천대장지구","RB4","RB4블록","공공임대",218,"미정","중심복합 · 공공임대","","","","",37.5363,126.78091,"'27.12"],["부천대장지구","RB5","RB5블록","공공임대",97,"미정","중심복합 · 공공임대","","","","",37.53579,126.78322,"'28.12"],["부천대장지구","RC1","RC1블록","주상복합",455,"미정 (민간매각)","대장역(예정) 인접 복합","","","","",37.537213,126.771019,"2029"],["부천대장지구","RC2","RC2블록","주상복합·민간분양",297,"미정 (민간매각)","대장역(예정) 인접 복합","","","","",37.538431,126.775388,"'27.12"],["부천대장지구","RC3","RC3블록","주상복합·민간분양",242,"미정 (민간매각)","대장역(예정) 인접 복합","","","","",37.537874,126.777935,"'27.12"],["부천대장지구","RC4","RC4블록","주상복합 (민간+공임)",755,"미정 (민간매각)","4차 변경 755호","","","","",37.537197,126.780957,"'27.12"],["부천대장지구","RC5","RC5블록","공공분양",353,"미정","중심복합 · 공공분양","","","","",37.536687,126.783264,"'28.12"],["부천대장지구","RC6","RC6블록","공공분양",294,"미정","중심복합 · 공공분양","","","","",37.533224,126.789772,"2029"],["부천대장지구","RC7","RC7블록","공공임대",555,"미정","중심복합 · 공공임대","","","","",37.532909,126.792634,"'28.12"],["부천대장지구","RC8","RC8블록","주상복합",755,"미정","오정IC 인접 복합","","","","",37.5333,126.7952,""],["인천계양지구","A1","A1블록","공공분양",714,"미정 (LH)","계획 단계","","","","",37.557065,126.754336,"'27.12"],["인천계양지구","A2","A2블록 (루시안트)","공공분양",747,"제일건설(주)","공정률 100% · 2026.12 입주","","","","",37.55595,126.754383,"'24.3"],["인천계양지구","A3","A3블록","신혼희망타운",538,"제일건설(주)","공정률 100% · 2026.12 입주","","","","",37.55642,126.757506,"'24.3"],["인천계양지구","A4","A4블록","민간분양",379,"금강주택","2027 상반기 분양 예정","","","","",37.556263,126.759623,"'27.7"],["인천계양지구","A5","A5블록","민간분양",691,"호반산업","2027 상반기 분양 예정","","","","",37.552708,126.753222,"'27.1"],["인천계양지구","A6","A6블록","공공분양",663,"KR산업(90%)·우암건설","2026.08 착공(3.24%) · 12.15 계약","","","","",37.552601,126.756043,"'25.12"],["인천계양지구","A7","A7블록","민간분양",662,"한림건설","2027 상반기 분양 예정","","","","",37.553218,126.758383,"'27.2"],["인천계양지구","A8","A8블록","민간분양",787,"미정","계획 단계","","","","",37.557285,126.762665,"'27.11"],["인천계양지구","A9","A9블록","신혼희망타운",475,"진흥기업(주)","기초 공사(16.35%) · 2028.10 준공","","","","",37.556791,126.765182,"'25.9"],["인천계양지구","A10","A10블록","통합공공임대",778,"(주)대우건설","기초 공사(3.88%) · 2029.01 준공","","","","",37.553072,126.761591,"'25.12"],["인천계양지구","A11","A11블록","공공분양",398,"미정 (LH)","계획 단계","","","","",37.553012,126.763993,"'28.~"],["인천계양지구","A12","A12블록","공공임대",936,"미정 (LH)","계획 단계","","","","",37.548556,126.750697,"'28.~"],["인천계양지구","A13","A13블록","민간임대",585,"미정","계획 단계","","","","",37.548887,126.753155,"'28.~"],["인천계양지구","A14","A14블록","공임+분양(신혼)",674,"미정 (LH)","계획 단계","","","","",37.546756,126.750783,"'28.9"],["인천계양지구","A15","A15블록","민간분양",546,"신해공영·우미건설","2027 상반기 분양 예정","","","","",37.547715,126.75827,"'28.6"],["인천계양지구","A16","A16블록","분양전환 공공임대",434,"미정 (LH)","2027 하반기 예정","","","","",37.545081,126.753217,"'26.6"],["인천계양지구","A17","A17블록","공공분양(신혼희망)",463,"(주)케이씨씨건설","2026.07 착공(3.65%) · 2029.08 준공","","","","",37.544901,126.755211,"'26.6"],["인천계양지구","A18","A18블록","공공임대",782,"미정 (LH)","계획 단계","","","","",37.545155,126.757477,"'26.6"],["인천계양지구","A19","A19블록","공공임대",576,"미정 (LH)","계획 단계","","","","",37.544088,126.756847,"'26.9"],["인천계양지구","A21","A21블록","민간분양",536,"대방산업개발","2027 상반기 분양 예정","","","","",37.546903,126.752533,"'27.1"],["인천계양지구","A22","A22블록","분양전환 공공임대",556,"미정 (LH)","2027 하반기 예정","","","","",37.550814,126.756103,"'26.12"],["인천계양지구","AC1","AC1블록","공임+분양(신혼)",429,"미정","복합 · 미공급","","","","",37.551045,126.758628,"'27.12"],["인천계양지구","AC2-1","AC2-1블록","공공임대",609,"미정","복합 · 보편임대 포함","","","","",37.5499,126.7576,"2027"],["인천계양지구","AC2-2","AC2-2블록","공공분양",518,"미정","복합 · 공공분양","","","","",37.5503,126.7601,"2027"],["인천계양지구","AC3","AC3블록 (카이브 유보라)","주상복합 (민간)",614,"반도건설","분양 완료/예정 · 2029.08 준공","","","","",37.554749,126.754115,"'26.10"],["인천계양지구","AC4","AC4블록 (카이브 유보라)","주상복합 (민간)",496,"반도건설","분양 완료/예정 · 2029.08 준공","","","","",37.554131,126.761734,"'26.10"],["인천계양지구","AC5","AC5블록","공공분양",759,"미정","복합 · 공공분양","","","","",37.549262,126.756271,"'27.12"],["인천계양지구","AC6","AC6블록","공임+분양(신혼)",898,"미정","복합 · 공임+분양","","","","",37.551191,126.761407,"'27.12"],["인천계양지구","자족","자족블록","공공임대",433,"미정","자족시설 · 공공임대","","","","",37.5496,126.7618,"'27.12"]];
+function rebuildNewtownSheet(adminPw) {
+  if (s_(adminPw) !== adminPass_()) throw new Error('ADMIN_AUTH_FAILED');
+  const ss = ss_();
+  let sh = ss.getSheetByName(NT_TAB);
+  if (!sh) sh = ss.insertSheet(NT_TAB);
+  const old = {};
+  const last = sh.getLastRow();
+  if (last > 1) {
+    sh.getRange(2, 1, last - 1, NT_COL).getDisplayValues().forEach(function (r) {
+      const k = s_(r[0]) + '|' + s_(r[1]);
+      if (k !== '|') old[k] = { remicon: s_(r[7]), rep: s_(r[8]), note: s_(r[9]), upd: s_(r[10]), priv: s_(r[14]) };
+    });
+  }
+  const INHERIT = { '부천대장지구|A16-1': '부천대장지구|A16', '인천계양지구|AC1': '인천계양지구|AC1·2·5·6' };
+  /* 민간발주 있음 초기값 — 사용자가 확인한 블록(2026-12-08: 부천대장 A2·A5·A6·A9·A12, 인천계양 A16·A18) */
+  const PRIV_DEFAULT = { '부천대장지구|A2': true, '부천대장지구|A5': true, '부천대장지구|A6': true,
+    '부천대장지구|A9': true, '부천대장지구|A12': true,
+    '인천계양지구|A16': true, '인천계양지구|A18': true };
+  const head = ['지구','블록ID','블록명','용도','세대수','시공사','진행단계','레미콘발주사','담당자','비고','업데이트일','위도','경도','착공예정','민간발주있음'];
+  const out = [head];
+  let kept = 0;
+  NT_REBUILD_ROWS.forEach(function (r) {
+    const key = r[0] + '|' + r[1];
+    const o = old[key] || old[INHERIT[key]] || null;
+    out.push([r[0], r[1], r[2], r[3], r[4], r[5], r[6],
+      o ? o.remicon : '', o ? o.rep : '', o ? o.note : '', o ? o.upd : '',
+      r[11], r[12], r[13], (o && /^(true|y|1|사급)$/i.test(o.priv || '')) ? true : (PRIV_DEFAULT[key] || false)]);
+    if (o && (o.remicon || o.rep || o.note)) kept++;
+  });
+  sh.clearContents();
+  sh.getRange(1, 1, out.length, head.length).setValues(out);
+  sh.getRange(1, 1, 1, head.length).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  SpreadsheetApp.flush();
+  clearCache_();
+  return '신도시_블록 ' + (out.length - 1) + '행 기록 · 사람이 쓴 값 유지 ' + kept + '건';
+}
+
+
+/** 메일 발송 권한 확인용 — 편집기에서 한 번 실행하면 MailApp 승인 창이 뜬다 */
+function mailCheck() {
+  return { ok: true, quota: MailApp.getRemainingDailyQuota(), at: now_() };
+}
