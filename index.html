@@ -394,6 +394,11 @@ section[hidden]{display:none!important}
 .addgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .addgrid .w{grid-column:1/-1}
 .note{margin:16px 4px 0;font-size:12px;color:var(--dim);line-height:1.6}
+/* V2.6.7 — 1군사 목록 자리(아직 자료 없음 안내) */
+.t1empty{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:26px 18px;text-align:center}
+.t1empty b{display:block;font-size:14.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.t1empty span{display:block;margin-top:6px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+#secTier1[hidden],#secNt[hidden],#secNtBlocks[hidden],#secRegions[hidden],#secMore[hidden],#secBox[hidden],#prioTop[hidden],#listSearch[hidden]{display:none!important}
 .exinfo{margin:10px 2px 0;padding:8px 12px;border:1px solid var(--line);border-left:3px solid var(--danger);border-radius:9px;background:var(--panel);font-size:12.5px;line-height:1.5;color:var(--muted)}
 .exinfo[hidden]{display:none!important}
 .site-menu{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:2px 12px 11px}
@@ -1386,21 +1391,21 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 
     <section class="pane" id="paneList" aria-label="목록" hidden>
       <div class="regions" id="prioTop"></div>
-      <div class="search"><input id="q" type="search" placeholder="현장명·주소·시공사·비고 검색 (전 권역)" autocomplete="off"></div>
-      <div class="sec">
+      <div class="search" id="listSearch"><input id="q" type="search" placeholder="현장명·주소·시공사·비고 검색 (전 권역)" autocomplete="off"></div>
+      <div class="sec" id="secRegions">
         <div class="sec-hd"><div class="sec-hd-left"><h2>권역별 현장</h2><button class="newmini newtop-btn" id="newTopBtn" type="button" title="미확인 NEW 현장 모아보기" hidden>NEW <span id="newTopN">0</span></button></div><button id="reload">새로고침</button></div>
         <div class="regions" id="regions"><div class="loading">시트를 읽는 중…</div></div>
       </div>
-      <div class="sec">
+      <div class="sec" id="secMore">
         <div class="sec-hd"><h2>모아보기</h2><span class="sd">전 권역에서 한 번에</span></div>
         <div class="regions" id="moreRows"></div>
       </div>
-      <div class="sec">
+      <div class="sec" id="secNt">
         <div class="sec-hd"><h2>신도시</h2><span class="sd">부천대장 · 인천계양</span></div>
         <div class="regions" id="ntRows"></div>
       </div>
-      <div class="sec">
-        <div class="sec-hd"><h2>신도시 블록 목록</h2><span class="sd">부천대장 · 인천계양</span></div>
+      <div class="sec" id="secNtBlocks">
+        <div class="sec-hd"><h2 id="listNtTitle">신도시 블록 목록</h2><span class="sd" id="listNtSub">부천대장 · 인천계양</span></div>
         <div class="ntpick" id="ntPick">
           <button class="ntpick-btn on" type="button" data-key="daejang">부천대장지구 <b>42</b></button>
           <button class="ntpick-btn" type="button" data-key="gyeyang">인천계양지구 <b>29</b></button>
@@ -1410,7 +1415,11 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
           <div id="listNtBody"></div>
         </div>
       </div>
-      <div class="sec">
+      <div class="sec" id="secTier1" hidden>
+        <div class="sec-hd"><h2>1군사 목록</h2><span class="sd">건설사 · 현장별 목록</span></div>
+        <div id="tier1List"></div>
+      </div>
+      <div class="sec" id="secBox">
         <div class="sec-hd"><h2>모아보기 · 보관함</h2><span class="sd">당사계약 · 관리제외 · 스코어</span></div>
         <div class="regions" id="boxRows"></div>
       </div>
@@ -1838,10 +1847,11 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.6.6';
+var APP_VER='V2.6.7';
 /* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.6.7',date:'2026-12-24',note:'🗺️→📋 지도에서 보던 모드 그대로 「목록」 탭으로 이어짐 — ① 지도 부천대장 → 목록: 부천대장지구 블록 목록 바로 표시(부천대장 칩 자동 활성) ② 지도 인천계양 → 목록: 인천계양지구 블록 목록 바로 표시(인천계양 칩 자동 활성) ③ 개인·단종 → 목록: 착공임박·관심 / 검색 / 권역별 현장 / 모아보기(사업계획승인·관리처분인가·해체·철거)까지만 — 하단 신도시 카드·신도시 블록 목록·모아보기·보관함 숨김 ④ 1군사 → 목록: 1군사 전용 목록 자리(아직 자료 없음 → 「1군사 목록은 자료 등록 후 표시됩니다」 안내만, 추후 카드만 꽂으면 됨) ⑤ 블록 목록의 부천대장·인천계양 칩을 누르면 지도 모드도 함께 바뀜 · 지도·범례(V2.6.6)·시황(V2.6.5)·권한·시트 데이터 변경 없음'},
   {ver:'V2.6.6',date:'2026-12-23',note:'🏗️ 지도 범례 정리 — ① 해체·철거 범례 아이콘을 회색 공장(legendFacSvg)에서 지도 핀과 같은 갈색 포크레인(#b45309 원·흰 굴삭기, legendDemSvg)으로 복원 ② 개인·단종·1군사 범례 맨 뒤에 레미콘 공장 아이콘(legendFacSvg) 추가 ③ 회색 점 라벨 「21일 경과」 → 「기간 경과」'},
   {ver:'V2.6.5',date:'2026-12-23',note:'🧹 1군사 「삭제대상」 제외 + 시황 가독성 개선 — ① 현장상태·제외사유·비고 등 어느 칸에든 「삭제대상」·「삭제 대상」·낱말 「삭제」가 있는 1군사 현장은 1군사 지도 핀·건수(범례·헤더)·관리제외 목록·홈 건수·지도 열기에서 제외(시트 원본 그대로 — 화면 필터만) · ② 비교권 표기를 「권역 경쟁사 15곳(당사 포함)」·「권역 경쟁사 15곳」으로 통일 · ③ 요약 탭 — 제목 「출하 4년 연속 감소 · 2027년 보합 예상」 + 2025년 YoY -11.4% → 2026년 추정 402 → 2027년 기준 402 1줄 + 「· 허가 YoY +46.4% — 기저효과, 서부트럭 제외 / · 착공 YoY +6.5% — 바닥 다짐, CJ·목동 제외 / · 총계는 10년 평균의 절반(착공 52%·허가 66%)」 3줄 · ④ 전망·근거 탭 — 신도시 카드·2027 전망 주석·외부 전망을 짧은 불릿으로 압축, 「인천계양은 인천권 우선 발주이나 부천권 근접성으로 납품 여지 있음」, 「하방 리스크: 고금리·PF 경색·공사비 부담으로 허가 이후 착공 지연 위험 큼」 1줄 · ⑤ 전망·근거 탭에 기본 접힘 「🏭 권역 경쟁사 15곳 보기 ▾」 — 2025년 협회 통계연보 공장 소재지 기준 15곳(부천 6·광명 1·김포 8) 회사명·공장명·2025년 출하량 ㎥ 합계 4,268,832㎥(426.9만㎥) · ⑥ 추이 탭 「막대 = 우리 권역 면적 ⓘ」 버튼 — 누르면 부천시·강서구·양천구·구로구·영등포구(84개 법정동, 신축 전체)·김포·시흥 제외 안내 2줄 · 탭1·2 스크롤 0 · 지도·권한·V2.6.4 수치·다른 모드 변경 없음'},
   {ver:'V2.6.4',date:'2026-12-23',note:'📊 V2.6.4 — V264_최종 시장 시황 전면 반영(외부 공유용 · 자사 개별 실적·업체명 0) — ① 비교권을 부천·광명·김포 15곳(인천 서구·서울 동쪽 제외)으로 전환: 2021~2025 679.4 / 570.2 / 541.7 / 482.0 / 426.9만㎥, 지수 100/84/80/71/63, 2026* 추정 하 378 / 중 402 / 상 432만㎥(지수 56/59/64) · ② 현재 국면 헤드라인 「내년 상반기까지 감소 압력 우세, 하반기 회복은 착공 전환에 달림」, 착공 해석 정정 「바닥 다지는 조짐(대형 제외 시 +6.5%) · 총계는 평년 절반 수준」, 대형 제외 명시(허가 서부트럭 복합시설 56.6만㎡ 제외 시 83.0만㎡(+46.4%) · 착공 가양동 CJ 3블록 75.8만㎡·목동 924 23.1만㎡ 제외 시 68.9 → 73.4만㎡(+6.5%)), 2026 건축허가 각주(신축 기준 · 주택법 사업계획승인 30세대 이상 별도, 서부트럭 지원시설 22.7만㎡ · 그 외 14.6만㎡) · ③ 신도시 카드: 인천계양 제외 → 부천대장 단독(42블록 · 23,222세대 · 공공(관급) 74.0% / 민간·혼합 26.0% · 착공 7블록 대부분 공공(관급) · 시공사 미정 30블록 60.0%) · ④ 2027년 시장 전망 표(부천·광명·김포 15곳 합계 · 경쟁사 포함 시장 전체): 하방 356(-11.4% · 25년 대비 -16.5%) / 기준 402(0.0% · -5.7%) / 상방 442(+10.0% · +3.6%) · ⑤ 상관계수 r 15곳 기준(n=5): 건축허가면적 +0.99/+0.47/+0.17/-0.14 · 건축착공면적 +0.80/+0.59/+0.39/+0.04 · 탭2 지역 칩 15곳 합계·부천·김포·광명 · MKT3D 데이터 교체 · 3탭·큰 숫자 강조 0·2버튼 접힘·탭1·2 390×844 스크롤 0·바깥 큰 테두리 1개 유지'},
@@ -2607,7 +2617,7 @@ function viewSave(){
   var lk=$('lock');if(lk&&!lk.hidden)return;     /* 잠금 화면이 떠 있으면 저장하지 않는다 */
   if(FORBIDDEN)return;                           /* 열람 권한 안내 화면에서는 저장하지 않는다(V2.37) */
   var nv={v:NAV.v||'home',mode:NAV.mode||'',arg:NAV.arg||'',layer:'',pk:''};
-  if(view==='home'){nv.v='home';nv.tab=HOME_TAB;nv.hmode=HMODE;}
+  if(view==='home'){nv.v='home';nv.tab=HOME_TAB;nv.hmode=HMODE;nv.lmode=LISTMODE;}
   /* 전체 검색은 NAV를 거치지 않으므로 화면에 열려 있는 것으로 다시 만든다(편집창 레이어는 저장하지 않는다) */
   if(view==='region'&&cur){
     nv=(cur.mode?{v:'region',mode:cur.mode,arg:(cur.mode==='tab'?(cur.tab||''):(cur.arg||'')),layer:'',pk:''}
@@ -2645,6 +2655,8 @@ function restoreLastView(){
       HOME_TAB=(nv.tab==='list')?'list':'map';
       if(nv.hmode)HMODE=normHomeMode(nv.hmode);
       MAPMODE=HMODE;
+      if(nv.lmode)LISTMODE=normHomeMode(nv.lmode);else if(HOME_TAB==='list')LISTMODE=HMODE;
+      if(HOME_TAB==='list'&&(LISTMODE==='daejang'||LISTMODE==='gyeyang'))NT_PICK=LISTMODE;
       if(HOME_TAB==='map'&&s.mapView)PENDING_MAPVIEW=s.mapView;   /* 지도는 마커를 그린 뒤 옮긴다 */
     }
     if(nv.v==='map'){HOME_TAB='map';if(s.mapView)PENDING_MAPVIEW=s.mapView}
@@ -2865,6 +2877,7 @@ function renderHome(){
   },openExcl);
   syncNewTop();   /* 「NEW N」 배지도 같은 자료로 맞춘다(V2.14: 「권역별 현장」 제목 옆) */
   renderListNt();
+  syncListMode();   /* V2.6.7 — 지도 모드에 맞는 목록 영역만 보이게 */
   $('note').textContent='데이터: 구글 시트(매일 공공데이터포털 건축인허가정보 + 5개 권역 사업계획승인·관리처분인가 고시로 자동 갱신, 기타 지역은 수기 입력) · 신축·사업계획승인 표시 · '+(DATA.info[0]||'')+' · 입력값은 시트에 바로 저장되어 전 직원이 함께 봅니다.';
 }
 /* 첫 화면 맨 아래 1줄 카드 — 부천대장/인천계양 카드와 같은 모양 */
@@ -2934,7 +2947,7 @@ function syncHomeLayout(){
   var mapTab=(view==='home'&&HOME_TAB==='map');
   document.documentElement.classList.toggle('home-map',mapTab);
   document.body.classList.toggle('home-map',mapTab);
-  if(view==='home'){$('paneMap').hidden=!mapTab;$('paneList').hidden=mapTab;syncTabs()}
+  if(view==='home'){$('paneMap').hidden=!mapTab;$('paneList').hidden=mapTab;syncTabs();if(!mapTab)syncListMode()}
   return mapTab;
 }
 function show(v){
@@ -3017,6 +3030,7 @@ function applyNav(st){
     if(NAV.hmode)HMODE=normHomeMode(NAV.hmode);
     else if(NAV.v==='map')HMODE=normHomeMode(NAV.mode);
     MAPMODE=HMODE;
+    if(HOME_TAB==='list'){LISTMODE=normHomeMode(NAV.lmode||HMODE);if(LISTMODE==='daejang'||LISTMODE==='gyeyang')NT_PICK=LISTMODE;}   /* V2.6.7 — 뒤로가기로 돌아온 목록도 같은 모드 */
     if(HOME_TAB==='map')MAP_AUTOFIT=true;
     show('home');
     return;
@@ -4454,11 +4468,14 @@ var BND_ON=true,BND_POLYS=[];
 
 /* ---------- 🗺️ V2.5 지도 중심 홈 ---------- */
 var HOME_TAB='map',HMODE='personal',MAP_SHOWN_N=0,MAP_AUTOFIT=true,NT_PICK='daejang';
+/* V2.6.7 — 「목록」 탭이 지도에서 보던 모드 그대로 이어지게 하는 현재 목록 모드
+   (personal · tier1 · daejang · gyeyang). 지도 → 목록으로 넘어갈 때 HMODE 에서 정해진다. */
+var LISTMODE='personal';
 var MODE_TITLE={tier1:'1군사',personal:'개인·단종 현장',daejang:'부천대장',gyeyang:'인천계양'};
 function isNtMode(m){return m==='daejang'||m==='gyeyang'}
 function isSiteMode(m){return m==='personal'||m==='tier1'}
 function normHomeMode(m){if(m==='sites'||!m)return HMODE||'personal';if(m==='personal'||m==='tier1'||NEWTOWN[m])return m;return 'personal'}
-function homeNavState(){return {v:'home',mode:'',arg:'',layer:'',pk:'',tab:HOME_TAB,hmode:HMODE}}
+function homeNavState(){return {v:'home',mode:'',arg:'',layer:'',pk:'',tab:HOME_TAB,hmode:HMODE,lmode:LISTMODE}}
 function sitePoolFor(mode){
   if(!DATA)return [];
   var all=allSites().filter(function(s){return !isExpiredExclude(s)});
@@ -4630,6 +4647,11 @@ function syncTabs(){
 function setHomeTab(tab){
   tab=(tab==='list')?'list':'map';
   if(HOME_TAB===tab&&view==='home')return;
+  if(tab==='list'){
+    /* V2.6.7 — 지도 탭에서 보던 모드 그대로 「목록」 탭으로 이어 간다 */
+    LISTMODE=normHomeMode(HMODE||MAPMODE);
+    if(LISTMODE==='daejang'||LISTMODE==='gyeyang')NT_PICK=LISTMODE;
+  }
   HOME_TAB=tab;
   if(tab==='map'){MAP_REGS={};MAP_AUTOFIT=true}
   show('home');
@@ -4832,6 +4854,7 @@ function renderListNt(){
     var nb=b.querySelector('b');if(nb)nb.textContent=nf(ntBlocks(k).length);
   });
   if(!NEWTOWN[NT_PICK])return;
+  var ttl=$('listNtTitle');if(ttl)ttl.textContent=NTKEY[NT_PICK].name+' 블록 목록';
   var blocks=ntListBlocks(NT_PICK);
   var units=blocks.reduce(function(a,b){return a+(b.units||0)},0);
   var govN=ntBlocks(NT_PICK).filter(function(b){return isGovNt(b)}).length;
@@ -4839,11 +4862,47 @@ function renderListNt(){
   if(hd)hd.innerHTML='<span>블록 <b>'+nf(blocks.length)+'</b>곳</span><span>'+nf(units)+'세대 · 관급 '+govN+' · '+esc(NTKEY[NT_PICK].name)+'</span>';
   var bd=$('listNtBody');if(bd)bd.innerHTML=ntRowsHtml(NT_PICK);
 }
+/* ---------- V2.6.7 — 지도 모드와 이어지는 「목록」 탭 분기 ----------
+   지도 탭에서 보던 모드(HMODE) 그대로 목록을 연다.
+   · personal(개인·단종) : 착공임박·관심 / 검색 / 권역별 현장 / 모아보기(사업계획승인·관리처분인가·해체·철거)까지만 —
+                           하단 신도시 카드·신도시 블록 목록·모아보기·보관함은 숨김
+   · daejang / gyeyang   : 해당 신도시(부천대장지구 / 인천계양지구) 블록 목록만 (전환 칩 자동 활성)
+   · tier1(1군사)        : 1군사 전용 목록 자리 — 아직 자료가 없어 안내만 (나중에 카드만 꽂으면 된다) */
+function syncListMode(){
+  var m=LISTMODE||'personal';
+  var nt=(m==='daejang'||m==='gyeyang'), t1=(m==='tier1'), personal=!nt&&!t1;
+  function vis(id,on){var n=$(id);if(n)n.hidden=!on}
+  vis('prioTop',personal);vis('listSearch',personal);vis('secRegions',personal);vis('secMore',personal);
+  vis('secBox',false);                       /* 「모아보기 · 보관함」(당사계약·관리제외)은 「해체·철거 모아보기까지만」에 맞춰 숨김 */
+  vis('secNt',false);                       /* 신도시 카드(부천대장·인천계양)는 목록 탭에서 늘 숨김 */
+  vis('secNtBlocks',nt);vis('secTier1',t1);
+  var pl=$('paneList');if(pl)pl.setAttribute('data-lmode',m);
+  if(nt){if(NT_PICK!==m)NT_PICK=m;renderListNt()}
+  if(t1)renderListTier1();
+}
+/* 1군사 전용 목록 — 아직 자료가 없다.
+   나중에 1군사 리스트(현장 카드)가 들어오면 TIER1_LIST_CARDS() 가 카드 DOM(또는 HTML)을 돌려주게 하면
+   「🗺️ 지도 → 1군사 → 📋 목록」 분기에 그 카드가 바로 꽂힌다. */
+var TIER1_LIST_CARDS=null;
+function renderListTier1(){
+  var box=$('tier1List');if(!box)return;
+  box.textContent='';
+  if(typeof TIER1_LIST_CARDS==='function'){
+    var out=TIER1_LIST_CARDS();
+    if(out){if(out.nodeType)box.appendChild(out);else box.innerHTML=out;return}
+  }
+  var d=el('div','t1empty');
+  d.appendChild(el('b',null,'1군사 목록은 자료 등록 후 표시됩니다'));
+  d.appendChild(el('span',null,'지금은 🗺️ 지도 탭의 「1군사」에서 현장을 확인할 수 있습니다.'));
+  box.appendChild(d);
+}
 if($('ntPick'))$('ntPick').addEventListener('click',function(ev){
   var t=ev.target.closest?ev.target.closest('.ntpick-btn'):null;
   if(!t)return;
   NT_PICK=t.getAttribute('data-key')||'daejang';
-  renderListNt();
+  /* 신도시 목록 모드에서 칩을 바꾸면 지도 모드도 함께 바꿔 둔다 — 지도 탭으로 돌아가면 같은 지구가 열린다 */
+  if(LISTMODE==='daejang'||LISTMODE==='gyeyang'){LISTMODE=NT_PICK;HMODE=NT_PICK;MAPMODE=NT_PICK}
+  syncListMode();
 });
 if($('listNtBody'))$('listNtBody').addEventListener('click',function(ev){
   var t=ev.target.closest?ev.target.closest('.ntrow'):null;
