@@ -715,15 +715,16 @@ html.home-map #map .nv-pin-wrap.nt-moving .ntlbl{display:block;visibility:visibl
 .nv-iw{background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.22);padding:10px 12px;border:1px solid #e2e8f0;max-width:265px;min-width:190px;position:relative}
 .nv-iw-x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:15px;line-height:1;color:#64748b;cursor:pointer;padding:2px 4px}
 
-.facpop{font-size:12px;line-height:1.5;width:180px}
-.facpop b{font-size:12.5px;margin-bottom:1px;display:block;line-height:1.25}
-.facpop .facco{display:block;color:#475569;font-size:11.5px}
-.facpop .facad{display:block}
+.facpop{font-size:12px;line-height:1.5;width:-webkit-max-content;width:max-content;min-width:180px;max-width:min(236px,calc(100vw - 60px));white-space:normal;word-break:keep-all;overflow-wrap:anywhere;box-sizing:border-box}
+.facpop b{font-size:12.5px;margin-bottom:1px;display:block;line-height:1.25;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.facpop .facco{display:block;color:#475569;font-size:11.5px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.facpop .facad{display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .facpop .factel{display:inline-block;margin-top:1px}
 .facpop .facstat{margin-top:5px;padding-top:5px;border-top:1px solid #e2e8f0}
-.facpop .fline{font-size:11.5px;line-height:1.5;color:#334155;white-space:nowrap;letter-spacing:-.2px}
+/* V2.7.3 — 공장 팝업 통계 줄: 부천·서인천 공통. nowrap 을 풀고 keep-all 로 감싸 흰색 말풍선 밖으로 절대 넘치지 않게 한다 */
+.facpop .fline{font-size:11.5px;line-height:1.5;color:#334155;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.2px}
 .facpop .fline strong{font-weight:700;color:#0f172a}
-.facpop .facsrc{font-size:9.5px;color:#8a97a6;letter-spacing:-.2px}
+.facpop .facsrc{font-size:9.5px;color:#8a97a6;letter-spacing:-.2px;white-space:normal;word-break:keep-all}
 .leaflet-tooltip.pin-new-tip{visibility:hidden;background:var(--danger);color:#fff;font-size:9px;font-weight:900;padding:1px 4px;border-radius:999px;border:1px solid #fff;line-height:1.2;box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none}
 .leaflet-tooltip.pin-new-tip:before{display:none!important}
 #map.zoom-new .leaflet-tooltip.pin-new-tip{visibility:visible}
@@ -882,6 +883,12 @@ html.home-map #vHome{flex:1 1 auto;min-height:0;display:flex;flex-direction:colu
 .plantslide .ps-seg.on{color:#fff}
 .plantslide .ps-seg:active{opacity:.86}
 @media (max-width:430px){.plantslide .ps-seg{min-height:26px;font-size:11.5px}}
+
+/* ---------- V2.7.3 — 읽기 전용 배지(다른 공장 열람) · 편집 잠금 ---------- */
+.robadge{display:flex;align-items:center;justify-content:center;gap:5px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:-.01em;line-height:1.5;color:#e2e8f0;background:rgba(15,23,42,.55);border-top:1px solid rgba(255,255,255,.12)}
+.robadge[hidden]{display:none!important}
+#vRegion .sact[hidden],#vNt .sact[hidden],#vRegion #addBtn[hidden]{display:none!important}
+.mgr-badge:disabled,.mgr-input:disabled{opacity:.55;cursor:default}
 
 /* ---------- 메인 2탭: 지도 | 목록 ---------- */
 .tabs{flex:none;display:flex;gap:4px;margin:6px 0 0;padding:3px;background:var(--seg-track);border-radius:11px}
@@ -1389,6 +1396,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
       </div>
     </div>
   </div>
+  <div class="robadge" id="roBadge" hidden>🔒 읽기 전용 · 열람만 가능</div>
   <div class="hazard"></div>
 </header>
 <main>
@@ -1915,6 +1923,52 @@ var PLANT_INFO={
   seoincheon:{key:'seoincheon',label:'한일시멘트 서인천공장',short:'서인천',addr:'인천광역시 서해구 봉수대로 501번길 37 (원창동)',tel:'032-578-7255',lat:37.519652,lng:126.657224}
 };
 function plantInfo(){return PLANT_INFO[PLANT]||PLANT_INFO.bucheon}
+/* ---------- V2.7.3 — 공장별 편집 잠금 ----------
+   서버(checkSession·loginVerify·getAll)가 내려주는 canEditBucheon·canEditSeoincheon·defaultPlant 를 따른다.
+   열람은 SALESMAP_USERS 13명 전원 양쪽 공장 가능. 편집은 이준규·성하윤(양쪽) / 부천 영업팀(부천만) /
+   서인천 영업팀(서인천만), 인천계양지구(신도시_블록 공용)는 양쪽 모두 편집 가능, 부천대장지구는 부천 편집 권한자만. */
+var CAN_EDIT={bucheon:true,seoincheon:true};
+var DEFAULT_PLANT='';
+function applyPerms(r){
+  if(!r)return;
+  if(typeof r.canEditBucheon==='boolean')CAN_EDIT.bucheon=r.canEditBucheon;
+  if(typeof r.canEditSeoincheon==='boolean')CAN_EDIT.seoincheon=r.canEditSeoincheon;
+  if(r.defaultPlant==='bucheon'||r.defaultPlant==='seoincheon')DEFAULT_PLANT=r.defaultPlant;
+}
+function savedPlant(){try{var v=localStorage.getItem('hanil_plant_v1');return (v==='bucheon'||v==='seoincheon')?v:''}catch(e){return ''}}
+function canEditPlant(p){p=(p==='seoincheon')?'seoincheon':'bucheon';return CAN_EDIT[p]!==false}
+/* 지금 보고 있는 화면의 편집 가능 여부 — 인천계양(신도시 공용)은 공장이 읽기 전용이어도 편집 가능 */
+function roNow(){
+  if(view==='nt')return NT.key==='gyeyang'?false:!canEditPlant('bucheon');
+  if(view==='home'&&HOME_TAB==='map'){
+    if(MAPMODE==='gyeyang')return false;
+    if(MAPMODE==='daejang')return !canEditPlant('bucheon');
+    return !canEditPlant(PLANT);
+  }
+  if(view==='home'&&HOME_TAB==='list'){
+    if(LISTMODE==='gyeyang')return false;
+    if(LISTMODE==='daejang')return !canEditPlant('bucheon');
+    return !canEditPlant(PLANT);
+  }
+  return !canEditPlant(PLANT);
+}
+function roTip(){toast('읽기 전용 · 열람만 가능');return false}
+var _RO_TOGGLED=false;
+function syncReadOnlyUI(){
+  var ro=roNow();
+  var b=$('roBadge');if(b)b.hidden=!ro;
+  _RO_TOGGLED=ro;
+  try{if(ro)document.documentElement.classList.add('ro-on');else document.documentElement.classList.remove('ro-on')}catch(e){}
+  var rmg=$('rMgr');if(rmg)rmg.disabled=ro;
+  if(view==='region'&&cur&&cur.tab){var ab=$('addBtn');if(ab)ab.hidden=ro;}
+  return ro;
+}
+/* 첫 로그인·저장된 공장 선택이 없을 때 서버가 알려 준 기본 공장으로 연다(서인천 4명=서인천, 부천 9명=부천) */
+function applyDefaultPlant(){
+  if(savedPlant())return false;
+  if(!DEFAULT_PLANT||PLANT===DEFAULT_PLANT)return false;
+  PLANT=DEFAULT_PLANT;applyReps(null);syncPlantUI();return true;
+}
 /* V2.7.1 — 공장별 담당자(영업사원) 명단 분리.
    부천공장은 서버가 내려준 REPS(SALES_REPS) 그대로, 서인천공장은 영업팀 4명(SEO_REPS) 고정.
    관리 스코어(scoreRows)·담당자 선택(repPick·ntEditor)·자동완성(repList)·관리자 전출전입(trFrom)이 모두 이 REPS 를 쓴다. */
@@ -1958,12 +2012,14 @@ function syncPlantUI(){
   if(pk){pk.hidden=(PLANT==='seoincheon');pk.style.display=(PLANT==='seoincheon')?'none':''}
   var sub=$('listNtSub');if(sub)sub.textContent=(PLANT==='seoincheon')?'인천계양지구 (부천공장 공유)':'부천대장 · 인천계양';
   if(typeof renderSegChips==='function'&&DATA)renderSegChips();
+  syncReadOnlyUI();
   movePlantPill();
 }
-var APP_VER='V2.7.2';
+var APP_VER='V2.7.3';
 /* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.3',date:'2026-12-24',note:'🔒 공장별 편집 잠금 + 첫 로그인 시 자기 공장 기본 표시 — ① 열람은 13명 전원 부천·서인천 양쪽 자유, 편집(추가·수정·삭제·사진·상태·관리제외·담당자 명단·전출전입·신도시 블록/핀)은 이준규·성하윤 2명만 양쪽 공장 가능 ② 부천 영업팀은 부천 권역·부천대장·인천계양 편집 / 서인천 6개 구는 읽기 전용 ③ 서인천 영업팀 4명은 서인천 6개 구·인천계양 편집 / 부천 권역·부천대장은 읽기 전용 ④ 인천계양지구(신도시_블록 공용)는 부천·서인천 양쪽 모두 편집 가능 ⑤ 서버 Code.gs 가 쓰기 API마다 로그인 사용자와 공장을 검증해 권한이 없으면 READ_ONLY_OTHER_PLANT("다른 공장의 데이터는 열람만 가능합니다.")로 즉시 거부 ⑥ 프론트는 읽기 전용 공장·화면에서 상단에 얇은 「읽기 전용 · 열람만 가능」 배지를 띄우고 편집·사진·추가·확인·삭제·담당자 입력·신도시 편집을 숨기거나 잠그며 인천계양 탭은 편집 가능 유지 ⑦ localStorage 에 고른 공장이 없거나 새 로그인 직후에는 서인천 4명=서인천, 부천 9명=부천이 기본으로 열림 ⑧ 인근사(레미콘 공장) 팝업을 부천·서인천 공통 양식(B/P · ㎥/h · 트럭 / 사일로 / 2025출하)으로 통일하고 white-space:normal·word-break:keep-all·max-width 로 흰색 말풍선 밖 넘침을 막음'},
   {ver:'V2.7.2',date:'2026-12-24',note:'🔧 핀 → 목록 가림 수정 · 서인천 공장 35곳 핀 · 정밀 좌표 · 인천계양 담당자 2칸 — ① 지도 핀 팝업 「현장 상세/편집」으로 목록에 갈 때 상단 고정 바(.top + 목록의 sticky 「← 뒤로」 pagebar) 높이를 모두 비켜 스크롤해 현장명이 가리지 않는다(부천·서인천 공통) ② 서인천 지도에 권역사 레미콘 공장 35곳 핀을 그린다(인천 내륙 22·영종 2·부천 6·김포 대곶·양촌 5 · 시트 「레미콘_공장」 탭 검증 데이터) — 한일시멘트(주) 서인천은 자사 메인 핀(남색), 부천 25곳 핀은 그대로 ③ 서인천 6개 구 112건의 정밀 좌표(네이버 Geocoding + Google Maps 검증 pre_geo 388 · dong_geo 12)를 PRE_GEO·DONG_GEO에 병합 ④ 인천계양 공용 블록 편집창 담당자를 「부천 담당」(부천 7명) · 「서인천 담당」(서인천 4명) 두 칸으로 분리 — 둘 다 「부천담당, 서인천담당」·하나만 그 이름·없으면 빈칸으로 기존 담당자 셀 1개에 저장, 기존 단일 값 호환, 부천대장은 기존 단일 select 그대로 ⑤ 서인천 권역 외곽선을 남동·연수·영종을 뺀 6개 구(검단·서해·계양·부평·미추홀·제물포) 합집합으로 재생성(공식 SGIS 2026-10-01 경계)'},
   {ver:'V2.7.1',date:'2026-12-24',note:'👥 서인천공장 영업팀 4명 분리 + 로그인 허용 — ① 담당자(영업사원) 명단(REPS)을 공장별로 분리: 부천공장은 기존 명단(SALES_REPS) 그대로, 서인천공장은 정성진·곽명환·명지호·천도건 4명(그룹웨어 조직도 실측) ② 🏆 관리 스코어·담당자 선택(현장 편집·신도시 블록)·담당자 목록(자동완성)·관리자 전출전입·로그인 이름 표시가 모두 현재 공장의 명단을 쓰고, 공장 전환(부천 ↔ 서인천) 시 즉시 바뀐다 ③ 서버 Code.gs: SALESMAP_USERS 9명 → 13명(서인천 영업팀 4명 추가 · 일반 영업 권한, 관리자 권한은 기존 그대로), ALLOWED_USERS(LOGIN_USERS) 21명 → 25명 ④ 관리자 모드 영업사원 명단 저장·인수인계도 공장별 분리(SALES_REPS / SALES_REPS_SEO) ⑤ 지도·목록·시황·V2.7.0 전환·시트 데이터 변경 없음'},
   {ver:'V2.7.0',date:'2026-12-24',note:'🏭 공장 전환(부천 | 서인천) 슬라이드 + 서인천공장 영업지도 분리 — ① 지도|목록 탭 바로 위 「부천 | 서인천」 슬라이드 세그먼트(transition .22s)로 공장 전환, 상단 제목도 「한일시멘트 부천공장 ↔ 한일시멘트 서인천공장」 연동, 고른 공장은 기기에 기억 ② 서인천공장(인천광역시 서해구 봉수대로 501번길 37 원창동 · 032-578-7255) 핀 배치, 거리 재기 출발지도 서인천공장으로 ③ 서인천은 완전 분리 새 구글 시트 「서인천공장 영업지도」의 인천 전권역 9개 구(검단·서해·계양·부평·미추홀·제물포·영종·연수·남동)를 담당자 「미지정」 빈 상태로 시작 — 1군사·개인·단종·사업계획승인·관리처분인가·해체·철거 모두 부천과 분리(부천 데이터 섞임 0) ④ 신도시: 부천대장은 부천 전용(서인천에서 숨김), 인천계양은 부천 시트 신도시_블록을 공유(V2.6.8 핀 이동 저장 그대로) ⑤ 서인천 권역 외곽선(인천 9개 구 바깥 테두리) 추가, 서인천에서는 레미콘 공장 핀은 서인천공장 1곳만 ⑥ 열람 권한은 기존 SALESMAP_USERS 9명 그대로 — 부천↔서인천 양쪽 열람·입력 가능 ⑦ 서버 Code.gs: SEOINCHEON_SHEET_ID·plant 파라미터·공장별 캐시(getAll_seo_v1)·공용 신도시_블록 읽기/저장, 기존 부천 동작 100% 유지'},
@@ -2646,6 +2702,7 @@ function gsRun(fn,args,ok,fail){
     else{
       var msg=(d&&d.error)||'SERVER_ERROR';
       if(String(msg).indexOf('SALESMAP_FORBIDDEN')>=0){showForbidden();return}
+      if(String(msg).indexOf('READ_ONLY_OTHER_PLANT')>=0){var rmsg=(d&&(d.msg||d.message))||'다른 공장의 데이터는 열람만 가능합니다.';if(fail)fail(new Error(rmsg));return}
       if(fail)fail(new Error(msg))
     }
   }).catch(function(e){if(fail)fail(e)});
@@ -2655,6 +2712,7 @@ function call(fn,args,ok,fail){
   gsRun(fn,[PW].concat(args||[]),function(res){
     if(res&&res.error==='AUTH_REQUIRED'){lock('로그인이 만료되었습니다. 다시 로그인해 주세요.');return}
     if(res&&res.error==='SALESMAP_FORBIDDEN'){showForbidden();return}
+    if(res&&res.error==='READ_ONLY_OTHER_PLANT'){toast(res.msg||res.message||'다른 공장의 데이터는 열람만 가능합니다.');return}
     if(ok)ok(res)
   },function(e){
     var m=(e&&e.message)||String(e);
@@ -2829,9 +2887,10 @@ function flushPendingData(){
 /* 서버에서 받은 최신 데이터 반영 — 편집 중이면 DATA 를 갈아끼우지 않고 보류한다 */
 function applyData(d){
   if(!d||!d.regions){lockClose();return}
+  applyPerms(d);   /* V2.7.3 — 사용자별 공장 편집 권한·기본 공장 */
   if(editingNow()){PENDING_DATA=d;return}   /* 편집 중 — 화면·DATA·캐시 그대로 두고 나중에 반영 */
   d=mergeDirtySites(d);
-  DATA=d;applyReps(d.reps);ntIndex();cacheSave(d);lockClose();
+  DATA=d;applyReps(d.reps);ntIndex();cacheSave(d);lockClose();syncReadOnlyUI();
   syncNewTop();   /* 화면을 다시 그리기 전에 NEW 총계부터 맞춘다(V2.14: 「권역별 현장」 제목 옆) */
   if(view==='home'){
     renderHome();syncHomeLayout();
@@ -3035,6 +3094,7 @@ function renderHome(){
   syncNewTop();   /* 「NEW N」 배지도 같은 자료로 맞춘다(V2.14: 「권역별 현장」 제목 옆) */
   renderListNt();
   syncListMode();   /* V2.6.7 — 지도 모드에 맞는 목록 영역만 보이게 */
+  syncReadOnlyUI();   /* V2.7.3 — 지금 모드(부천대장/인천계양 포함)의 편집 가능 여부 */
   $('note').textContent=(PLANT==='seoincheon'
     ? '데이터: 구글 시트 서인천공장 영업지도(서인천공장 영업팀 직접 입력) · 인천계양지구는 부천공장 신도시_블록 공유 · '
     : '데이터: 구글 시트(매일 공공데이터포털 건축인허가정보 + 5개 권역 사업계획승인·관리처분인가 고시로 자동 갱신, 기타 지역은 수기 입력) · 신축·사업계획승인 표시 · ')
@@ -3053,7 +3113,9 @@ function homeLine(root,icon,name,count,extra,fn,cls){
 }
 function mgrBadge(r){
   var b=el('button','mgr-badge'+(r.mgr?' on':''));b.appendChild(el('small',null,'담당'));b.appendChild(document.createTextNode(r.mgr||'지정'));
+  b.disabled=roNow();if(roNow())b.title='읽기 전용 · 열람만 가능';
   b.onclick=function(){
+    if(roNow())return roTip();
     var inp=el('input','mgr-input');inp.value=r.mgr||'';inp.placeholder='이름';b.replaceWith(inp);inp.focus();var done=false;
     function save(){if(done)return;done=true;var v=inp.value.trim();
       if(v!==(r.mgr||'')){call('saveManager',[r.tab,v,PLANT],function(){r.mgr=v;cacheSave(DATA);toast(r.name+' 담당자 저장')});r.mgr=v}
@@ -3117,7 +3179,7 @@ function show(v){
   if(!mapTab)closeDist();
   syncTopH();
   $('vHome').hidden=v!=='home';$('vRegion').hidden=v!=='region';$('vNt').hidden=v!=='nt';$('vScore').hidden=v!=='score';
-  syncHomeLayout();
+  syncHomeLayout();syncReadOnlyUI();
   if(!mapTab)window.scrollTo(0,0);
   topAfterPaint();syncNewTop();
   if(mapTab&&DATA){renderSegChips();refreshHomeMap(false)}
@@ -3309,8 +3371,11 @@ function renderRegion(){
   $('rSub').textContent=subText();
   /* 🚫 관리제외 보관함에서만 제외 기준 안내 줄을 보여 준다(권역 리스트·다른 모아보기에서는 숨김) */
   var exclInfo=$('exclNote');if(exclInfo)exclInfo.hidden=!(cur&&cur.mode==='excl');
-  $('rMgr').parentNode.hidden=isAll;$('rMgr').value=cur.mgr||'';
-  $('addBtn').hidden=isAll;$('rReload').hidden=isAll;
+  var _ro=roNow();   /* V2.7.3 — 읽기 전용 공장이면 담당자 입력·현장 추가 잠금 */
+  $('rMgr').parentNode.hidden=isAll;$('rMgr').value=cur.mgr||'';$('rMgr').disabled=_ro;
+  $('rMgrState').textContent=_ro?'읽기 전용':'전 직원 공유';
+  $('addBtn').hidden=isAll||_ro;$('rReload').hidden=isAll;
+  syncReadOnlyUI();
   var fb=$('filters');fb.textContent='';
   var sgs=[['','구·시 전체']];(isAll?[]:sgOptions()).forEach(function(s){sgs.push([s,s])});
   if(!isAll)fb.appendChild(mkSel(sgs,F.sg,function(v){F.sg=v;renderList()}));
@@ -3496,7 +3561,7 @@ function runRegionSearch(){F.q=$('q2').value.trim();if(!cur.tab&&!F.q){show('hom
 bindSearch('q2',runRegionSearch);
 $('back').onclick=function(){$('q').value='';goBack()};
 $('rReload').onclick=function(){var t=cur.tab;call('getRegion',[t,PLANT],function(r){var i=DATA.regions.findIndex(function(x){return x.tab===t});DATA.regions[i]=r;cur=r;cur.mode='tab';renderRegion();toast('시트에서 다시 읽었습니다')})};
-var mgt;$('rMgr').oninput=function(){clearTimeout(mgt);var v=$('rMgr').value.trim(),r=cur;mgt=setTimeout(function(){$('rMgrState').textContent='저장 중…';call('saveManager',[r.tab,v,PLANT],function(){r.mgr=v;cacheSave(DATA);$('rMgrState').textContent='저장됨'},function(){$('rMgrState').textContent='저장 실패'})},600)};
+var mgt;$('rMgr').oninput=function(){if(roNow())return;clearTimeout(mgt);var v=$('rMgr').value.trim(),r=cur;mgt=setTimeout(function(){$('rMgrState').textContent='저장 중…';call('saveManager',[r.tab,v,PLANT],function(){r.mgr=v;cacheSave(DATA);$('rMgrState').textContent='저장됨'},function(){$('rMgrState').textContent='저장 실패'})},600)};
 
 /* ---------- 현장 카드 ---------- */
 function tabOf(s){return s._tab||cur.tab}
@@ -3599,9 +3664,10 @@ function card(s){
   var mb=el('button','sact pri','⋯');mb.type='button';mb.setAttribute('aria-label','더보기 메뉴');
   acts.appendChild(camIn);acts.appendChild(cb);acts.appendChild(eb);acts.appendChild(ok2);acts.appendChild(mb);
   ft.appendChild(acts);c.appendChild(ft);
-  cb.onclick=function(e){e.stopPropagation();e.preventDefault();if(cb.className.indexOf('busy')>=0)return;camIn.click()};
+  cb.onclick=function(e){e.stopPropagation();e.preventDefault();if(roNow())return roTip();if(cb.className.indexOf('busy')>=0)return;camIn.click()};
   camIn.onchange=function(e){
     e.stopPropagation();
+    if(roNow())return;
     var fs=camIn.files?[].slice.call(camIn.files):[];
     camIn.value='';
     if(!fs.length)return;
@@ -3626,10 +3692,10 @@ function card(s){
   /* ⋯ 더보기 — ⭐관심 · 🔥착공임박 · 지도 */
   var menu=el('div','site-menu');menu.hidden=true;c.appendChild(menu);
   function mi(txt,fn){var b=el('button','mitem',txt);b.type='button';b.onclick=function(e){e.stopPropagation();fn()};menu.appendChild(b);return b}
-  var mP2=mi('🔥 착공임박',function(){setPrio(s,togglePrio(s,'착공임박'),paint)});
-  var mP1=mi('⭐ 관심',function(){setPrio(s,togglePrio(s,'관심'),paint)});
+  var mP2=mi('🔥 착공임박',function(){if(roNow())return roTip();setPrio(s,togglePrio(s,'착공임박'),paint)});
+  var mP1=mi('⭐ 관심',function(){if(roNow())return roTip();setPrio(s,togglePrio(s,'관심'),paint)});
   mi('📍 네이버 지도',function(){openNaverMap(s)});
-  function paintMenu(){mP1.className='mitem'+(hasPrio(s,'관심')?' on':'');mP2.className='mitem'+(hasPrio(s,'착공임박')?' on':'');mb.className='sact pri'+(menu.hidden?'':' on')}
+  function paintMenu(){var _ro=roNow();mP1.hidden=_ro;mP2.hidden=_ro;mP1.className='mitem'+(hasPrio(s,'관심')?' on':'');mP2.className='mitem'+(hasPrio(s,'착공임박')?' on':'');mb.className='sact pri'+(menu.hidden?'':' on')}
   function paint(){
     c.className=cardClass(s,!!c.querySelector('.editor'));
     c.style.setProperty('--bd',dotFor(s.st));
@@ -3637,7 +3703,8 @@ function card(s){
     if(mvb){var mv=isVisited(s);mvb.textContent=mv?'!':'?';mvb.className='mgmtvb '+(mv?'cfm':'un');mvb.title=mv?'관리처분인가 · 방문 확인':'관리처분인가 · 미방문';mvb.setAttribute('aria-label',mv?'관리처분인가 방문 확인':'관리처분인가 미방문')}
     paintReasons(c,s);
     xb.hidden=!isPendingExclude(s);if(!xb.hidden)xb.textContent=pendLabel(s);
-    var isN=isNew(s);nb.hidden=!isN;ok2.hidden=!isN;
+    var isN=isNew(s);nb.hidden=!isN;
+    var _ro=roNow();eb.hidden=_ro;cb.hidden=_ro;ok2.hidden=!isN||_ro;   /* V2.7.3 — 읽기 전용이면 편집·사진·확인 숨김 */
     wb.hidden=!isWeekAlert(s);
     var pn=(s.photos||[]).length;phb.hidden=!pn;if(pn)phb.textContent='📷'+(pn>1?' '+pn:'');
     pbg.hidden=!hasPrio(s,'관심');pbk.hidden=!hasPrio(s,'착공임박');pwrap.hidden=pbg.hidden&&pbk.hidden;
@@ -3651,11 +3718,12 @@ function card(s){
     paintMenu();
   }
   function openEd(){var ed=c.querySelector('.editor');if(ed){var chg=ed._prioChanged&&ed._prioChanged();ed.remove();c.classList.remove('editing');paint();flushPendingData();if(chg&&view==='region'&&cur){renderList();scrollToCard(s.id)}return}c.classList.add('editing');c.appendChild(editor(s,paint));pushNav({layer:'editor',pk:s.id});paint()}
-  top.onclick=openEd;eb.onclick=function(e){e.stopPropagation();openEd()};
+  top.onclick=function(){if(roNow())return roTip();openEd()};eb.onclick=function(e){e.stopPropagation();if(roNow())return roTip();openEd()};
   mb.onclick=function(e){e.stopPropagation();menu.hidden=!menu.hidden;paintMenu()};
   /* NEW ✕ — 편집창 없이 배지만 지운다(현장상태·비고·담당자 등 다른 값은 건드리지 않는다) */
   ok2.onclick=function(e){
     e.stopPropagation();e.preventDefault();
+    if(roNow())return roTip();
     if(!isNew(s)||ok2.className.indexOf('busy')>=0)return;
     if(!PW){toast('접속 비밀번호를 입력해야 저장됩니다.');return}
     ok2.className='sact new busy';
@@ -3673,6 +3741,7 @@ function card(s){
   return c;
 }
 function openEditorByPk(pk){
+  if(roNow()){scrollToCard(pk);return}   /* V2.7.3 — 읽기 전용이면 편집창 없이 카드만 보여 준다 */
   var i=-1,j;for(j=0;j<rows.length;j++){if(rows[j].id===pk){i=j;break}}
   if(i<0)return;
   /* '더 보기'로 접혀 있던 현장이면 그 카드가 나올 때까지 펼친다(지도 핀 → 상세/편집 이동 보장) */
@@ -3713,6 +3782,7 @@ function editor(s,paint){
   var memoTimer=null,mtxt=null,memoChipsBox=null;
   function save(field,val,opts){
     opts=opts||{};
+    if(roNow())return roTip();
     if(s[field]===val){if(opts.after)opts.after(null);return}
     var old=s[field];
     s[field]=val;markDirty(s);syncChips();if(field==='memo')syncMemoChips();paint();
@@ -3756,6 +3826,7 @@ function editor(s,paint){
      O열을 '관리제외 > 타사계약' 체크와 함께 쓰므로, '타사'로 저장돼 있던 현장은 여기서 다른 값을 고르면
      타사계약이 풀리며 원래 리스트로 돌아온다(서버도 같은 규칙). '한일+타사'는 제외 대상이 아니다. */
   function saveCt(val){
+    if(roNow())return roTip();
     var oldCt=s.ct,oldSt=s.st;s.ct=val;markDirty(s);
     if(oldCt==='타사'&&oldSt==='관리제외')s.st='미착공(허가)';
     syncChips();syncCtChips();showRivalRow();syncExcl();paint();stt.className='state';stt.textContent='저장 중…';
@@ -3819,6 +3890,7 @@ function editor(s,paint){
     phBox.hidden=!(s.photos&&s.photos.length);
   }
   function delPhoto(u,btn){
+    if(roNow())return roTip();
     if(!confirm('이 사진을 현장 사진 목록에서 지울까요?\n(드라이브에 있는 사진 파일은 그대로 남습니다)'))return;
     btn.disabled=true;stt.className='state';stt.textContent='사진 삭제 중…';
     call('deleteSitePhoto',[tabOf(s),s.id,u,PLANT],function(res){
@@ -3828,6 +3900,7 @@ function editor(s,paint){
   /* 고른 사진은 바로 올리지 않고 🔒 가리기 화면을 먼저 연다 — 가려진 JPEG만 업로드된다(V2.15)
      여러 장이면 한 장씩 가리기 → 업로드로 이어 가고, 끝나면 확인일·확인자를 자동으로 채운다(V2.20). */
   phFile.onchange=function(){
+    if(roNow())return roTip();
     var files=phFile.files?[].slice.call(phFile.files):[];
     phFile.value='';   /* 같은 사진을 다시 고를 수 있게 미리 비운다 */
     if(!files.length)return;
@@ -3965,6 +4038,7 @@ function editor(s,paint){
      o = {tier1, rival, done, gov, etc, etcText, prevSt} (기존 saveExclusion 인자 그대로 — Code.gs 는 수정하지 않는다).
      과거 체크박스와 달리 타사계약도 같은 버튼 줄에 있어 단일 선택이며, 끄거나 다른 버튼을 고르면 O열 '타사' → '미정'으로 돌아온다. */
   function saveExcl(state){
+    if(roNow())return roTip();
     if(!state)state=exStateFrom(exActive());
     var o={tier1:!!state.tier1,rival:!!state.rival,done:!!state.done,gov:!!state.gov,
            etc:!!state.etc,etcText:etcInp.value.trim(),prevSt:preSt};
@@ -4101,8 +4175,9 @@ function editor(s,paint){
 }
 
 /* ---------- 현장 추가 ---------- */
-$('addBtn').onclick=function(){openAddForm();pushNav({layer:'add'})};
+$('addBtn').onclick=function(){if(roNow())return roTip();openAddForm();pushNav({layer:'add'})};
 function openAddForm(){
+  if(roNow())return roTip();
   var area=$('addArea');area.textContent='';
   var f=el('form','addbox'),g=el('div','addgrid');
   function fld(lbl,inp,w){var l=el('label',w?'w':null,lbl);l.appendChild(inp);g.appendChild(l);return inp}
@@ -4329,6 +4404,9 @@ function loginVerifyDo(){
     if(res&&res.ok&&res.token){
       tokSave(res.token);setLoginName(res.name);$('codeInput').value='';
       pendClear();stopResendTick();
+      /* V2.7.3 — 새 로그인 직후에는 자기 공장(서인천 4명=서인천 · 부천 9명=부천)을 기본으로 연다 */
+      applyPerms(res);
+      if(res.defaultPlant){try{localStorage.removeItem('hanil_plant_v1')}catch(e){};if(PLANT!==res.defaultPlant){PLANT=res.defaultPlant;applyReps(null);syncPlantUI();}}
       if(res.mustChange){
         RESET_MODE=!!res.reset;
         setupPwSave(res.email||'');
@@ -4412,8 +4490,9 @@ function boot(){
   $('lock').hidden=false;lockSay('확인 중…');   /* 저장해 둔 자료가 없을 때(최초 1회 등)만 로딩 안내 */
   gsRun('checkSession',[PW,deviceName()],function(res){
     if(res&&res.ok&&res.salesmapAllowed===false){showForbidden();return}
+    if(res&&res.ok)applyPerms(res);   /* V2.7.3 — 공장별 편집 권한·기본 공장 */
     if(res&&res.ok&&res.mustChange){RESET_MODE=false;$('pwIntro').textContent='처음 로그인입니다. 본인만의 새 비밀번호를 정해 주세요.';setupPwSave(res.email||'');$('lock').hidden=false;lockStep(3);lockSay('인증은 끝났습니다. 새 비밀번호를 정하면 이 기기에서 30일 동안 유지됩니다.');try{$('newPw1').focus()}catch(e){}}
-    else if(res&&res.ok){if(res.name)setLoginName(res.name);$('lock').hidden=true;lockSay('');syncTopH();load()}
+    else if(res&&res.ok){if(res.name)setLoginName(res.name);$('lock').hidden=true;lockSay('');applyDefaultPlant();syncTopH();load()}
     else if(res&&res.error==='AUTH_REQUIRED'){
       /* 서버가 실제 만료(AUTH_REQUIRED)를 확인했을 때만 토큰을 지운다.
          주소 ?k= 로 방금 시도한 토큰이 실패한 것이면 그 토큰만 지우고, 다른 로컬 토큰은 건드리지 않는다(V2.23) */
@@ -4433,6 +4512,9 @@ function checkSessionQuiet(){
     if(res&&res.ok){
       if(res.salesmapAllowed===false){showForbidden();return}
       if(res.name)setLoginName(res.name);
+      applyPerms(res);   /* V2.7.3 — 공장별 편집 권한·기본 공장 */
+      if(applyDefaultPlant()){load();return}
+      syncReadOnlyUI();
       if(res.mustChange){
         cacheClear();viewClear();DATA=null;cur=null;show('home');$('regions').textContent='';
         RESET_MODE=false;$('pwIntro').textContent='처음 로그인입니다. 본인만의 새 비밀번호를 정해 주세요.';setupPwSave(res.email||'');
@@ -4455,6 +4537,8 @@ $('adminBtn').onclick=function(){
   fillTrFrom();
   $('adCur').value='';$('adAdm').value='';$('myCur').value='';$('myNew').value='';$('myMsg').textContent='';
   $('adReps').value=REPS.join(', ');$('adRepsMsg').textContent='';
+  if($('adRepsSave'))$('adRepsSave').disabled=roNow();
+  if($('trGo'))$('trGo').disabled=roNow();
   loadAdUsers();
   try{$('adCur').focus()}catch(e){}
 };
@@ -4585,6 +4669,7 @@ function resetUser(u){
 }
 /* 영업사원 명단 관리 (관리자 비밀번호 확인 후 저장) */
 $('adRepsSave').onclick=function(){
+  if(roNow())return roTip();
   var adm=$('adCur').value;
   if(!adm){$('adRepsMsg').textContent='위의 현재 관리자 비밀번호를 먼저 입력하세요.';return}
   $('adRepsSave').disabled=true;$('adRepsMsg').textContent='저장 중…';
@@ -4619,6 +4704,7 @@ function fillTrFrom(){
   REPS.forEach(function(n){var o=el('option',null,n);o.value=n;sel.appendChild(o)});
 }
 $('trGo').onclick=function(){
+  if(roNow())return roTip();
   var adm=$('adCur').value,from=$('trFrom').value,to=$('trTo').value.trim();
   if(!adm){$('trMsg').textContent='위의 현재 관리자 비밀번호를 먼저 입력하세요.';return}
   if(!from||!to){$('trMsg').textContent='전출자와 전입자를 모두 정해 주세요.';return}
@@ -5066,6 +5152,7 @@ function syncListMode(){
   var pl=$('paneList');if(pl)pl.setAttribute('data-lmode',m);
   if(nt){if(NT_PICK!==m)NT_PICK=m;renderListNt()}
   if(t1)renderListTier1();
+  syncReadOnlyUI();
 }
 /* 1군사 전용 목록 — 아직 자료가 없다.
    나중에 1군사 리스트(현장 카드)가 들어오면 TIER1_LIST_CARDS() 가 카드 DOM(또는 HTML)을 돌려주게 하면
@@ -5223,6 +5310,20 @@ function facHtml(f){
   var c=f.own?'#1e3a8a':'#64748b',d=f.own?'#12325c':'#475569';
   return '<span class="facmini">'+facSVG(c,d)+'<span class="faclbl'+(f.own?' facown':'')+'">'+esc(f.n)+'</span></span>';
 }
+/* V2.7.3 — 인근사(레미콘 공장) 팝업 통계 줄을 부천(FAC_PLANTS)·서인천(SEO_FAC_PLANTS) 공통 양식으로 통일.
+   B/P N기 · XXX㎥/h · 트럭 XX대 / 사일로 X,XXXt (협회 2025.12 기준) / 2025출하 XXX,XXX㎥ (협회 2025.12 기준)
+   — 없는 값은 그 항목만 생략한다. 부천 25곳(모두 bp·silo 있음)의 기존 2줄 문구는 바이트 그대로 같다. */
+function facStatHtml(f){
+  var l1=[];
+  if(f.bp)l1.push('B/P <strong>'+f.bp+'</strong>기');
+  if(f.capa)l1.push('<strong>'+nf(f.capa)+'</strong>㎥/h');
+  if(f.trucks)l1.push('트럭 <strong>'+nf(f.trucks)+'</strong>대');
+  var h='';
+  if(l1.length)h+='<div class="fline">'+l1.join(' · ')+'</div>';
+  if(f.silo)h+='<div class="fline">사일로 <strong>'+nf(f.silo)+'</strong>t <span class="facsrc">(협회 2025.12 기준)</span></div>';
+  if(f.vol)h+='<div class="fline">2025출하 <strong>'+nf(f.vol)+'</strong>㎥ <span class="facsrc">(협회 2025.12 기준)</span></div>';
+  return h?('<div class="facstat">'+h+'</div>'):'';
+}
 /* 공장 핀은 지도에 한 번만 만들어 두고, 지도를 다시 그려도(현장 핀·블록 핀 갱신) 건드리지 않는다 */
 function drawFacilities(){
   if(!LMAP||!window.naver||!naver.maps)return;
@@ -5236,10 +5337,7 @@ function drawFacilities(){
       title:f.n+' · '+f.c,
       zIndex:10
     });
-    var st='';
-    if(f.bp)st='<div class="facstat"><div class="fline">B/P <strong>'+f.bp+'</strong>기 · <strong>'+nf(f.capa)+'</strong>㎥/h · 트럭 <strong>'+nf(f.trucks)+'</strong>대</div>'+(f.silo?('<div class="fline">사일로 <strong>'+nf(f.silo)+'</strong>t <span class="facsrc">(협회 2025.12 기준)</span></div>'):'')+'</div>';
-    else{var _st=[f.capa?('생산능력 <strong>'+nf(f.capa)+'</strong>㎥/h'):'',f.trucks?('트럭 <strong>'+nf(f.trucks)+'</strong>대'):'',f.vol?('2025출하 <strong>'+nf(f.vol)+'</strong>㎥'):''].filter(Boolean).join(' · ');
-      if(_st)st='<div class="facstat"><div class="fline">'+_st+'</div></div>';}
+    var st=facStatHtml(f);
     var pop='<div class="mappop facpop"><b>'+esc(f.n)+'</b><span class="facco">'+esc(f.c)+'</span><span class="facad">'+esc(f.a)+'</span><a class="factel" href="tel:'+esc(String(f.t).replace(/[^0-9+]/g,''))+'">'+esc(f.t)+'</a>'+st+'</div>';
     naver.maps.Event.addListener(mk,'click',function(){openInfoWin(mk,pop)});
     FAC_MARKS.push(mk);
@@ -6316,7 +6414,7 @@ function ntOpenEditorByPk(id){
   var box=$('ntList');if(!box)return null;
   var t=[].filter.call(box.querySelectorAll('.ntcard'),function(x){return x.getAttribute('data-nt')===NT.key+'|'+id})[0];
   if(!t)return null;
-  if(!t.querySelector('.nt-editor')){
+  if(!t.querySelector('.nt-editor')&&!roNow()){
     var top=t.querySelector('.nt-top');
     if(top)top.click();
   }
@@ -6332,6 +6430,11 @@ function ntFocusBlock(key,id){
   /* 현장 지도와 같은 이유 — show('nt')의 맨 위 고정이 블록 카드 스크롤을 덮어쓰지 않게 비켜 둔다(V1.77) */
   SCROLL_KEEP=Date.now()+1200;SCROLL_GEN++;
   renderNt();show('nt');
+  if(roNow()){   /* V2.7.3 — 읽기 전용이면 편집창 없이 블록 카드로만 이동 */
+    pushNav({v:'nt',mode:key,arg:'',layer:'',pk:''});
+    var _t=[].filter.call($('ntList').querySelectorAll('.ntcard'),function(x){return x.getAttribute('data-nt')===key+'|'+id})[0];
+    scrollCardEl(_t);return;
+  }
   pushNav({v:'nt',mode:key,arg:'',layer:'editor',pk:id});
   scrollCardEl(ntOpenEditorByPk(id));
 }
@@ -6402,7 +6505,8 @@ function ntCard(b){
   acts.appendChild(eb);acts.appendChild(okb);line.appendChild(acts);c.appendChild(line);
   var note=el('div','nt-note2');note.hidden=true;c.appendChild(note);
   function paint(){
-    nb.hidden=!ntIsNew(b);okb.hidden=!ntIsNew(b);
+    var _ro=roNow();eb.hidden=_ro;   /* V2.7.3 — 읽기 전용이면 편집 숨김 */
+    nb.hidden=!ntIsNew(b);okb.hidden=!ntIsNew(b)||_ro;
     var fix=(ntStatus(b)==='시공사 확정');
     stg.className='nt-badge'+(fix?' fix':' und');stg.textContent=ntStatus(b);
     tyT.textContent=[(b.type||'용도 미정'),(b.units?nf(b.units)+'세대':'세대 미정'),(b.start?('착공 '+ntStartTxt(b)):'')].filter(Boolean).join(' · ');
@@ -6415,16 +6519,18 @@ function ntCard(b){
     inf.textContent=parts.join(' · ');
     note.textContent=b.note||'';note.hidden=!b.note;
   }
-  eb.onclick=function(e){e.stopPropagation();openEd()};
+  eb.onclick=function(e){e.stopPropagation();if(roNow())return roTip();openEd()};
   function openEd(){
+    if(roNow())return roTip();   /* V2.7.3 — 읽기 전용이면 편집창을 열지 않는다 */
     var ed=c.querySelector('.nt-editor');
     if(ed){ed.remove();c.classList.remove('editing');return}
     c.classList.add('editing');c.appendChild(ntEditor(b,c,paint));
   }
-  top.onclick=openEd;
+  top.onclick=function(){if(roNow())return roTip();openEd()};
   /* NEW ✕ — 편집창 없이 배지만 지운다(레미콘·담당자·비고 등 다른 값은 건드리지 않는다) */
   okb.onclick=function(e){
     e.stopPropagation();e.preventDefault();
+    if(roNow())return roTip();
     if(!ntIsNew(b)||okb.className.indexOf('busy')>=0)return;
     if(!PW){toast('접속 비밀번호를 입력해야 저장됩니다.');return}
     okb.className='sact new busy';savePending(+1);
@@ -6559,6 +6665,7 @@ function ntEditor(b,c,paint){
   var sv=el('button','btn acc','저장');sv.type='button';
   foot.appendChild(stt);foot.appendChild(mpb);foot.appendChild(sv);ed.appendChild(foot);
   function save(){
+    if(roNow())return roTip();
     var rawB=bi.value.trim(),builder=(rawB||'미정').slice(0,100);
     var vals={builder:builder,remicon:ri.value.trim(),rep:repVal(),note:ta.value.trim()};
     stt.className='state';stt.textContent='저장 중…';savePending(+1);
@@ -6584,6 +6691,7 @@ function ntEditor(b,c,paint){
   /* 체크하자마자(서버 응답 전에) 지도·리스트·부제·홈까지 반영 — 저장은 뒤에서 하고, 실패하면 ntPrivSave 가 되돌린다.
      저장 중에도 체크박스는 그대로 눌러 연달아 바꿀 수 있다(블록별 순번으로 순서를 지킨다). */
   pb.onchange=function(){
+    if(roNow()){pb.checked=!!b.privOn;roTip();return}
     ntPrivSave(b,!!pb.checked,{
       paint:function(){pb.checked=!!b.privOn;paint()},
       status:function(t,err){stt.className='state'+(err?' err':'');stt.textContent=t}
@@ -6663,10 +6771,13 @@ function drawDistrict(key,keepView){
         var db=root.querySelector('button[data-ntdist]');
         if(db)db.onclick=function(ev){ev.preventDefault();startDistBlock(b)};
         var cb=root.querySelector('input[data-ntpriv]');
-        if(cb)cb.onchange=function(){
-          if(!PW){toast('접속 비밀번호를 입력해야 저장됩니다.');cb.checked=!!b.privOn;return}
-          ntPrivSave(b,!!cb.checked);
-        };
+        if(cb){
+          if(roNow()){cb.disabled=true;cb.title='읽기 전용 · 열람만 가능';}
+          else cb.onchange=function(){
+            if(!PW){toast('접속 비밀번호를 입력해야 저장됩니다.');cb.checked=!!b.privOn;return}
+            ntPrivSave(b,!!cb.checked);
+          };
+        }
       });
     };
     naver.maps.Event.addListener(mk,'click',mk._openPop);
@@ -6746,6 +6857,7 @@ function ntMoveEnd(msg){
   scheduleLabels();
 }
 function ntMoveStart(key,id){
+  if(roNow())return roTip();   /* V2.7.3 — 읽기 전용이면 블록 핀 위치 이동 잠금 */
   var b=ntPinBlock(key,id);if(!b)return;
   var mk=NTMK[key+'|'+id];if(!mk){toast('핀을 찾지 못했습니다');return}
   if(NT_MOVE)ntMoveEnd('');
@@ -6824,6 +6936,7 @@ document.addEventListener('pointerdown',function(ev){
   NT_LP_T=setTimeout(function(){
     NT_LP_T=null;
     if(NT_MOVE||!ntIsNtModeNow())return;
+    if(roNow())return;   /* V2.7.3 — 읽기 전용이면 핀 이동 메뉴를 띄우지 않는다 */
     NT_CLICK_GUARD=Date.now()+900;
     ntPinMenu(MAPMODE,id,NT_LP_X,NT_LP_Y);
   },NT_LP_MS);
@@ -6852,7 +6965,7 @@ document.addEventListener('pointercancel',function(ev){
   if(NT_LP_T){clearTimeout(NT_LP_T);NT_LP_T=null}
 },true);
 document.addEventListener('contextmenu',function(ev){
-  if(NT_MOVE||!ntIsNtModeNow())return;
+  if(NT_MOVE||!ntIsNtModeNow()||roNow())return;
   var wrap=ntWrapOf(ev.target);if(!wrap)return;
   ev.preventDefault();
   clearTimeout(NT_LP_T);NT_LP_T=null;
@@ -7425,7 +7538,7 @@ function openSiteFromMap(s){
   F={q:'',sg:'',st:'',ct:'',size:'',pr:''};$('q2').value='';$('addArea').textContent='';
   /* 5분 유예가 지난 관리제외 현장(검은 점)은 권역 리스트에 없으니 「🚫 관리제외」 목록에서 연다 */
   var ex=isStruck(s)&&!isExpiredExclude(s);
-  NAV={v:'region',mode:ex?'excl':'tab',arg:ex?'':s._tab,layer:'editor',pk:s.id};
+  NAV={v:'region',mode:ex?'excl':'tab',arg:ex?'':s._tab,layer:roNow()?'':'editor',pk:s.id};
   try{history.pushState(NAV,'')}catch(e){}
   /* show()가 부르는 topAfterPaint(90ms·260ms 맨 위 고정)가 편집 카드로 가는 스크롤을 되돌려,
      지도에서 편집창으로 오면 늘 목록 맨 위에 남던 문제(V1.77) — 그 타이머들이 지나갈 때까지 비켜 둔다.
