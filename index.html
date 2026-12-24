@@ -659,6 +659,33 @@ section[hidden]{display:none!important}
 .ntpop .nt-cd{display:inline-block;font-size:11px;font-weight:800;color:#1e40af;background:#eff6ff;border-radius:5px;padding:1px 6px;margin-bottom:3px}
 .ntpop .nt-row{display:block;font-size:12px;color:#374151;margin-top:2px}
 .ntpop .nt-row i{font-style:normal;color:#6b7280;font-weight:700;margin-right:4px}
+/* ---------- V2.6.8 신도시 블록 핀 위치 이동 (꾹 누르기 · 우클릭 → 📍 위치 이동) ---------- */
+.nv-pin-wrap[data-nt]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.nv-pin-wrap.nt-moving .ntdot{box-shadow:0 0 0 2px #fff,0 0 0 4px #e23b2e;animation:ntmovepulse 1.15s ease-in-out infinite}
+.nv-pin-wrap.nt-moving .ntlbl{color:#b91c1c;font-size:12px}
+.nv-pin-wrap.nt-moving::after{content:'';position:absolute;left:50%;top:7px;width:32px;height:32px;margin:-16px 0 0 -16px;border:2px dashed #e23b2e;border-radius:50%;pointer-events:none;animation:ntmovespin 7s linear infinite}
+html.home-map #map .nv-pin-wrap.nt-moving .ntlbl{display:block;visibility:visible!important}
+@keyframes ntmovespin{to{transform:rotate(360deg)}}
+@keyframes ntmovepulse{0%,100%{box-shadow:0 0 0 2px #fff,0 0 0 4px #e23b2e,0 0 0 6px rgba(226,59,46,.28)}50%{box-shadow:0 0 0 2px #fff,0 0 0 4px #e23b2e,0 0 0 13px rgba(226,59,46,.06)}}
+@media (prefers-reduced-motion:reduce){.nv-pin-wrap.nt-moving .ntdot{animation:none}.nv-pin-wrap.nt-moving::after{animation:none}}
+/* 꾹 누르기/우클릭 메뉴 — 작은 「📍 위치 이동 · 취소」 */
+.nt-move-menu{position:absolute;z-index:570;display:flex;flex-direction:column;gap:2px;min-width:124px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.28);transform:translate(-50%,-100%);font-size:12.5px}
+.nt-move-menu.below{transform:translate(-50%,0)}
+.nt-move-menu[hidden]{display:none!important}
+.ntmm-hd{font-size:10.5px;font-weight:800;color:var(--muted);padding:2px 6px 3px;white-space:nowrap}
+.ntmm-item{display:flex;align-items:center;justify-content:center;min-height:34px;padding:0 10px;border:0;border-radius:8px;background:var(--navy);color:#fff;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer}
+.ntmm-item:active{transform:scale(.98)}
+.ntmm-item.cancel{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+/* 이동 모드 하단 플로팅 바 — 「A1 위치 이동 중 · 취소 | 저장」 (아래쪽 내 위치·관급 버튼 위에 띄운다) */
+.nt-move-bar{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);z-index:570;display:flex;align-items:center;gap:6px;max-width:calc(100% - 16px);padding:6px 8px 6px 12px;background:var(--panel);border:1px solid #fca5a5;border-radius:999px;box-shadow:0 8px 24px rgba(15,23,42,.3);font-size:12px;font-weight:800;color:var(--ink);white-space:nowrap}
+.nt-move-bar[hidden]{display:none!important}
+.ntmb-txt b{color:#b91c1c}
+.ntmb-sep,.ntmb-pipe{color:var(--dim);font-weight:800}
+.ntmb-btn{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.ntmb-btn.save{background:var(--navy);border-color:var(--navy);color:#fff}
+.ntmb-btn:active{transform:scale(.97)}
+.ntmb-btn[disabled]{opacity:.6;pointer-events:none}
+@media (min-width:640px){.nt-move-bar{bottom:60px}}
 .mgmtpin-wrap{background:none;border:0}
 .mgmtpin{position:relative;display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;background:#7c3aed;border:1.5px solid #fff;border-radius:1.5px;transform:rotate(45deg);box-shadow:0 1px 2px rgba(0,0,0,.45)}
 .mgmtpin>span{display:inline-flex;align-items:center;justify-content:center;transform:rotate(-45deg);color:#fff;font-size:9px;font-weight:900;line-height:1;user-select:none}
@@ -1384,6 +1411,19 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
             <button class="ovchip excl-chip" id="ntGovBtn" type="button" aria-pressed="false" hidden>관급 포함</button>
           </div>
           <div class="routecard" id="routeCard" role="region" aria-label="거리 재기 결과" hidden></div>
+          <!-- V2.6.8 — 신도시(부천대장·인천계양) 블록 핀 꾹 누르기/우클릭 메뉴 · 위치 이동 모드 하단 바 -->
+          <div class="nt-move-menu" id="ntMoveMenu" role="menu" aria-label="블록 핀 위치 이동 메뉴" hidden>
+            <span class="ntmm-hd" id="ntMoveMenuHd">블록</span>
+            <button type="button" class="ntmm-item" id="ntMoveGo" role="menuitem">📍 위치 이동</button>
+            <button type="button" class="ntmm-item cancel" id="ntMoveNo" role="menuitem">취소</button>
+          </div>
+          <div class="nt-move-bar" id="ntMoveBar" role="region" aria-live="polite" aria-label="블록 핀 위치 이동" hidden>
+            <span class="ntmb-txt"><b id="ntMoveName">A1</b> 위치 이동 중</span>
+            <span class="ntmb-sep">·</span>
+            <button type="button" class="ntmb-btn cancel" id="ntMoveCancel">취소</button>
+            <span class="ntmb-pipe">|</span>
+            <button type="button" class="ntmb-btn save" id="ntMoveSave">저장</button>
+          </div>
         </div>
       </div>
       <div class="legendbar" id="legendBar" role="region" aria-label="지도 요약과 범례"></div>
@@ -1847,10 +1887,11 @@ var PENDING_DATA=null,DIRTY_SITES={};
 /* ---------- 🥚 앱 버전 (첫 화면 맨 아래 버전 표시 → 6연타) ----------
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
-var APP_VER='V2.6.7';
+var APP_VER='V2.6.8';
 /* 레미콘 영업지도 열람·편집 허용 9명(서버 Code.gs SALESMAP_USERS 와 같은 명단) — 로그인 허용 21명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.6.8',date:'2026-12-24',note:'📍 신도시(부천대장·인천계양) 블록 핀 위치 이동 — ① 부천대장·인천계양 블록 핀을 꾹 누르기(약 500ms) 또는 PC 우클릭하면 작은 메뉴 「📍 위치 이동 · 취소」 (짧게 탭하면 기존처럼 블록 상세 팝업) ② 「📍 위치 이동」을 누르면 이동 모드 — 핀에 점선 링·펄스 강조, 핀을 드래그하거나 지도 원하는 곳을 탭하면 핀이 실시간 이동, 하단 플로팅 바 「A1 위치 이동 중 · 취소 | 저장」 ③ 저장 → 서버 saveNewtownPin 이 시트 「신도시_블록」 L열(위도)·M열(경도)에 소수점 6자리로 영구 저장 후 토스트 안내·즉시 반영(재접속·다른 기기 동일) ④ 취소 → 원래 좌표로 원복 ⑤ 개인·단종 / 1군사 / 레미콘 공장 핀에서는 메뉴 미노출 · V2.6.7 지도→목록 연동 · V2.6.6 범례 · V2.6.5 시황/삭제대상 필터 변경 없음'},
   {ver:'V2.6.7',date:'2026-12-24',note:'🗺️→📋 지도에서 보던 모드 그대로 「목록」 탭으로 이어짐 — ① 지도 부천대장 → 목록: 부천대장지구 블록 목록 바로 표시(부천대장 칩 자동 활성) ② 지도 인천계양 → 목록: 인천계양지구 블록 목록 바로 표시(인천계양 칩 자동 활성) ③ 개인·단종 → 목록: 착공임박·관심 / 검색 / 권역별 현장 / 모아보기(사업계획승인·관리처분인가·해체·철거)까지만 — 하단 신도시 카드·신도시 블록 목록·모아보기·보관함 숨김 ④ 1군사 → 목록: 1군사 전용 목록 자리(아직 자료 없음 → 「1군사 목록은 자료 등록 후 표시됩니다」 안내만, 추후 카드만 꽂으면 됨) ⑤ 블록 목록의 부천대장·인천계양 칩을 누르면 지도 모드도 함께 바뀜 · 지도·범례(V2.6.6)·시황(V2.6.5)·권한·시트 데이터 변경 없음'},
   {ver:'V2.6.6',date:'2026-12-23',note:'🏗️ 지도 범례 정리 — ① 해체·철거 범례 아이콘을 회색 공장(legendFacSvg)에서 지도 핀과 같은 갈색 포크레인(#b45309 원·흰 굴삭기, legendDemSvg)으로 복원 ② 개인·단종·1군사 범례 맨 뒤에 레미콘 공장 아이콘(legendFacSvg) 추가 ③ 회색 점 라벨 「21일 경과」 → 「기간 경과」'},
   {ver:'V2.6.5',date:'2026-12-23',note:'🧹 1군사 「삭제대상」 제외 + 시황 가독성 개선 — ① 현장상태·제외사유·비고 등 어느 칸에든 「삭제대상」·「삭제 대상」·낱말 「삭제」가 있는 1군사 현장은 1군사 지도 핀·건수(범례·헤더)·관리제외 목록·홈 건수·지도 열기에서 제외(시트 원본 그대로 — 화면 필터만) · ② 비교권 표기를 「권역 경쟁사 15곳(당사 포함)」·「권역 경쟁사 15곳」으로 통일 · ③ 요약 탭 — 제목 「출하 4년 연속 감소 · 2027년 보합 예상」 + 2025년 YoY -11.4% → 2026년 추정 402 → 2027년 기준 402 1줄 + 「· 허가 YoY +46.4% — 기저효과, 서부트럭 제외 / · 착공 YoY +6.5% — 바닥 다짐, CJ·목동 제외 / · 총계는 10년 평균의 절반(착공 52%·허가 66%)」 3줄 · ④ 전망·근거 탭 — 신도시 카드·2027 전망 주석·외부 전망을 짧은 불릿으로 압축, 「인천계양은 인천권 우선 발주이나 부천권 근접성으로 납품 여지 있음」, 「하방 리스크: 고금리·PF 경색·공사비 부담으로 허가 이후 착공 지연 위험 큼」 1줄 · ⑤ 전망·근거 탭에 기본 접힘 「🏭 권역 경쟁사 15곳 보기 ▾」 — 2025년 협회 통계연보 공장 소재지 기준 15곳(부천 6·광명 1·김포 8) 회사명·공장명·2025년 출하량 ㎥ 합계 4,268,832㎥(426.9만㎥) · ⑥ 추이 탭 「막대 = 우리 권역 면적 ⓘ」 버튼 — 누르면 부천시·강서구·양천구·구로구·영등포구(84개 법정동, 신축 전체)·김포·시흥 제외 안내 2줄 · 탭1·2 스크롤 0 · 지도·권한·V2.6.4 수치·다른 모드 변경 없음'},
@@ -2952,6 +2993,7 @@ function syncHomeLayout(){
 }
 function show(v){
   preRestoreOff();view=v;
+  if(v!=='home'){ntMoveAbort();ntMenuHide();}   /* V2.6.8 — 지도 밖 화면으로 나가면 위치 이동 모드·메뉴를 정리한다 */
   var mapTab=(v==='home'&&HOME_TAB==='map');
   if(!mapTab)closeDist();
   syncTopH();
@@ -4647,6 +4689,7 @@ function syncTabs(){
 function setHomeTab(tab){
   tab=(tab==='list')?'list':'map';
   if(HOME_TAB===tab&&view==='home')return;
+  ntMoveAbort();ntMenuHide();   /* V2.6.8 — 지도↔목록 전환 때 위치 이동 모드·메뉴를 정리한다 */
   if(tab==='list'){
     /* V2.6.7 — 지도 탭에서 보던 모드 그대로 「목록」 탭으로 이어 간다 */
     LISTMODE=normHomeMode(HMODE||MAPMODE);
@@ -4767,7 +4810,15 @@ function createHomeMap(){
   });
   naver.maps.Event.addListener(LMAP,'zoom_changed',function(){applyNewTips();scheduleLabels()});
   naver.maps.Event.addListener(LMAP,'idle',function(){viewSaveSoon();scheduleLabels()});
-  naver.maps.Event.addListener(LMAP,'click',closeInfoWin);
+  /* V2.6.8 — 꾹 누르기 메뉴가 열려 있으면 다른 곳을 누를 때 닫는다.
+     이동 모드의 「지도 탭으로 핀 옮기기」는 네이버 지도 click 이벤트가 마우스 클릭에서 오지 않을 때가 있어
+     아래 #map DOM click 리스너가 처리한다. */
+  naver.maps.Event.addListener(LMAP,'click',function(e){
+    if(Date.now()<NT_CLICK_GUARD)return;
+    if(NT_MOVE)return;
+    if(NT_MENU){ntMenuHide();return}
+    closeInfoWin();
+  });
   drawFacilities();drawMyLoc();
   if(window.ResizeObserver){
     var rt=null;
@@ -5647,6 +5698,8 @@ function ntBlocks(key){
       /* 시트 O열 사급 — 행이 있으면 시트값을 그대로 따르고(체크 해제 포함), 없으면 코드 기본값 */
       o.privOn=(sh.priv===true);
       o.remicon=sh.remicon||'';o.rep=sh.rep||'';o.note=sh.note||'';o.upd=sh.upd||'';
+      /* V2.6.8 — 지도에서 옮겨 저장한 핀 좌표(시트 L·M열)는 코드 기본값보다 우선한다 */
+      if(sh.lat>0&&sh.lng>0){o.lat=sh.lat;o.lng=sh.lng;}
     }else{o.remicon='';o.rep='';o.note='';o.upd='';o.privOn=!!b.privateOnly;}
     if(!sh&&b.privateOnly)o.privOn=true;
     return o;
@@ -5962,6 +6015,7 @@ function fitNaverBounds(pts,maxZ,pad){
   if(maxZ){setTimeout(function(){try{if(LMAP.getZoom()>maxZ)LMAP.setZoom(maxZ,false)}catch(e){}},60)}
 }
 function drawDistrict(key,keepView){
+  ntMoveAbort();ntMenuHide();   /* V2.6.8 — 핀을 다시 그리기 전에 위치 이동 모드·메뉴를 정리한다 */
   clearMarks();NTMK={};
   var d=NEWTOWN[key];if(!d||!LMAP)return;
   var allB=ntBlocks(key);
@@ -5984,6 +6038,7 @@ function drawDistrict(key,keepView){
       zIndex:100
     });
     mk._openPop=function(){
+      if(NT_MOVE||Date.now()<NT_CLICK_GUARD)return;   /* V2.6.8 — 위치 이동 중이거나 꾹 누르기/우클릭 직후에는 상세 팝업을 열지 않는다 */
       openInfoWin(mk,ntPopup(b),function(root){
         var bt=root.querySelector('button[data-ntid]');
         if(bt)bt.onclick=function(){ntFocusBlock(key,b.id)};
@@ -6008,6 +6063,218 @@ function drawDistrict(key,keepView){
   if(bounds.length&&!keepView){fitMapTo(districtBounds(bounds,key),{maxZ:18});MAP_AUTOFIT=true}
   applyNewTips();scheduleLabels();syncHomeMapChrome();
 }
+
+/* ---------- 📍 V2.6.8 — 신도시(부천대장·인천계양) 블록 핀 위치 이동 ----------
+   부천대장·인천계양 블록 핀(.nv-pin-wrap[data-nt])에만 적용한다(개인·단종 / 1군사 / 레미콘 공장 핀은 그대로).
+   · 핀을 꾹 누르기(약 500ms) 또는 PC 우클릭 → 작은 메뉴 「📍 위치 이동 · 취소」 (짧게 탭하면 기존처럼 블록 상세 팝업)
+   · 「📍 위치 이동」 → 이동 모드: 핀 강조(점선 링·펄스) · 핀을 끌거나 지도 원하는 곳을 탭하면 핀이 실시간으로 이동
+   · 하단 플로팅 바 「A1 위치 이동 중 · 취소 | 저장」 → 저장 시 시트 L열(위도)·M열(경도)에 6자리로 영구 저장
+   · 취소 → 처음 좌표로 원상 복구 */
+var NT_MOVE=null,NT_MENU=null,NT_DRAG=null,NT_LP_T=null,NT_LP_X=0,NT_LP_Y=0,NT_CLICK_GUARD=0;
+var NT_LP_MS=500;
+function ntRound6(v){return Math.round(v*1e6)/1e6}
+function ntPinWrap(id){
+  var ws=document.querySelectorAll('#map .nv-pin-wrap[data-nt]');
+  for(var i=0;i<ws.length;i++)if(ws[i].getAttribute('data-nt')===String(id))return ws[i];
+  return null;
+}
+function ntPinBlock(key,id){
+  var a=ntBlocks(key)||[];
+  for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];
+  return null;
+}
+function ntMenuHide(){var m=$('ntMoveMenu');if(m)m.hidden=true;NT_MENU=null}
+function ntPinMenu(key,id,cx,cy){
+  var m=$('ntMoveMenu'),box=$('mapBox');if(!m||!box)return;
+  if(!ntPinBlock(key,id))return;
+  NT_MENU={key:key,id:id};
+  var hd=$('ntMoveMenuHd');if(hd)hd.textContent=id+' 블록';
+  var r=box.getBoundingClientRect();
+  m.hidden=false;m.style.visibility='hidden';m.classList.remove('below');
+  var w=m.offsetWidth||132,h=m.offsetHeight||92;
+  var x=Math.max(w/2+6,Math.min(r.width-w/2-6,cx-r.left));
+  var y=cy-r.top;
+  if(y-8-h<6){m.classList.add('below');y=y+20}
+  else y=y-8;
+  m.style.left=Math.round(x)+'px';m.style.top=Math.round(y)+'px';
+  m.style.visibility='';
+  closeInfoWin();
+  clearTimeout(NT_LP_T);NT_LP_T=null;
+  NT_CLICK_GUARD=Date.now()+450;
+}
+function ntMapClientToCoord(cx,cy){
+  if(!LMAP)return null;
+  var el=$('map');if(!el)return null;
+  var r=el.getBoundingClientRect(),sz=mapSizeWH(),z=LMAP.getZoom(),c=LMAP.getCenter();
+  var clat=(typeof c.lat==='function')?c.lat():c.lat,clng=(typeof c.lng==='function')?c.lng():c.lng;
+  var w0=worldPx(clat,clng,z);
+  return pxToLatLng(w0[0]+(cx-r.left)-sz.w/2,w0[1]+(cy-r.top)-sz.h/2,z);
+}
+function ntMoveApply(lat,lng){
+  if(!NT_MOVE)return;
+  lat=ntRound6(Math.max(-90,Math.min(90,lat)));lng=ntRound6(Math.max(-180,Math.min(180,lng)));
+  NT_MOVE.lat=lat;NT_MOVE.lng=lng;
+  try{NT_MOVE.mk.setPosition(new naver.maps.LatLng(lat,lng))}catch(e){}
+  scheduleLabels();
+}
+function ntMoveEnd(msg){
+  var m=NT_MOVE;if(!m)return;
+  NT_MOVE=null;NT_DRAG=null;
+  try{LMAP.setOptions({draggable:true})}catch(e){}
+  var w=ntPinWrap(m.id);if(w)w.classList.remove('nt-moving');
+  var bar=$('ntMoveBar');if(bar)bar.hidden=true;
+  var sv=$('ntMoveSave');if(sv){sv.disabled=false;sv.textContent='저장'}
+  if(msg)toast(msg);
+  scheduleLabels();
+}
+function ntMoveStart(key,id){
+  var b=ntPinBlock(key,id);if(!b)return;
+  var mk=NTMK[key+'|'+id];if(!mk){toast('핀을 찾지 못했습니다');return}
+  if(NT_MOVE)ntMoveEnd('');
+  closeInfoWin();closeDist();
+  var lat=+b.lat,lng=+b.lng;
+  NT_MOVE={key:key,id:id,mk:mk,b:b,origLat:lat,origLng:lng,lat:lat,lng:lng,saving:false};
+  var w=ntPinWrap(id);if(w)w.classList.add('nt-moving');
+  var nm=$('ntMoveName');if(nm)nm.textContent=id;
+  var bar=$('ntMoveBar');if(bar)bar.hidden=false;
+  var sv=$('ntMoveSave');if(sv){sv.disabled=false;sv.textContent='저장'}
+  scheduleLabels();
+}
+function ntMoveRevert(){
+  var m=NT_MOVE;if(!m)return;
+  try{m.mk.setPosition(new naver.maps.LatLng(m.origLat,m.origLng))}catch(e){}
+  ntMoveEnd('위치 이동을 취소했습니다');
+}
+function ntMoveAbort(){   /* 모드 전환·화면 이동 때 조용히 정리(원래 좌표로) */
+  var m=NT_MOVE;if(!m)return;
+  try{m.mk.setPosition(new naver.maps.LatLng(m.origLat,m.origLng))}catch(e){}
+  ntMoveEnd('');
+}
+function ntMoveSave(){
+  var m=NT_MOVE;if(!m||m.saving)return;
+  if(!PW){toast('접속 비밀번호를 입력해야 저장됩니다.');return}
+  var b=m.b,lat=ntRound6(m.lat),lng=ntRound6(m.lng),k2=m.key+'|'+b.id;
+  m.saving=true;
+  var sv=$('ntMoveSave');if(sv){sv.disabled=true;sv.textContent='저장 중…'}
+  savePending(+1);
+  call('saveNewtownPin',[b.district,b.id,lat,lng],function(res){
+    savePending(-1);
+    if(NT_MOVE!==m)return;
+    m.saving=false;
+    var rl=(res&&typeof res.lat==='number')?res.lat:lat,rn=(res&&typeof res.lng==='number')?res.lng:lng;
+    b.lat=rl;b.lng=rn;
+    var sh=NTSHEET[k2]||{b:b.id,d:b.district};
+    sh.lat=rl;sh.lng=rn;NTSHEET[k2]=sh;
+    ntPatchRow(k2,{lat:rl,lng:rn});
+    ntMoveEnd('');
+    toast(b.id+' 블록 위치를 저장했습니다');
+  },function(){
+    savePending(-1);
+    if(NT_MOVE!==m)return;
+    m.saving=false;
+    if(sv){sv.disabled=false;sv.textContent='저장'}
+    toast('위치를 저장하지 못했습니다 — 다시 시도해 주세요');
+  });
+}
+/* 포인터 처리 — 문서 캡처 단계에서 받아 지도(네이버) 패닝과 겹치지 않게 한다 */
+function ntIsNtModeNow(){return isNtMode(MAPMODE)&&view==='home'&&HOME_TAB==='map'}
+function ntWrapOf(target){
+  if(!target||!target.closest)return null;
+  return target.closest('#map .nv-pin-wrap[data-nt]')||null;
+}
+document.addEventListener('pointerdown',function(ev){
+  if(NT_MENU&&!(ev.target&&ev.target.closest&&ev.target.closest('#ntMoveMenu')))ntMenuHide();
+  if(NT_MOVE){
+    if(ev.pointerType==='mouse'&&ev.button!==0)return;
+    var mw=ntPinWrap(NT_MOVE.id);
+    if(mw&&(ev.target===mw||(mw.contains&&mw.contains(ev.target)))){
+      /* 움직이는 핀을 누르면 드래그 시작 — 지도 패닝이 먼저 먹지 않게 막는다 */
+      ev.stopPropagation();ev.preventDefault();
+      NT_DRAG={pid:ev.pointerId,wrap:mw};
+      try{mw.setPointerCapture&&mw.setPointerCapture(ev.pointerId)}catch(e){}
+      try{LMAP.setOptions({draggable:false})}catch(e){}
+      closeInfoWin();
+    }
+    return;
+  }
+  if(!ntIsNtModeNow())return;
+  if(ev.pointerType==='mouse'&&ev.button!==0)return;   /* 우클릭은 contextmenu 에서 */
+  var wrap=ntWrapOf(ev.target);if(!wrap)return;
+  var id=wrap.getAttribute('data-nt');
+  NT_LP_X=ev.clientX;NT_LP_Y=ev.clientY;
+  clearTimeout(NT_LP_T);
+  NT_LP_T=setTimeout(function(){
+    NT_LP_T=null;
+    if(NT_MOVE||!ntIsNtModeNow())return;
+    NT_CLICK_GUARD=Date.now()+900;
+    ntPinMenu(MAPMODE,id,NT_LP_X,NT_LP_Y);
+  },NT_LP_MS);
+},true);
+document.addEventListener('pointermove',function(ev){
+  if(NT_DRAG){
+    ev.preventDefault();
+    var c=ntMapClientToCoord(ev.clientX,ev.clientY);
+    if(c)ntMoveApply(c[0],c[1]);
+    return;
+  }
+  if(NT_LP_T&&(Math.abs(ev.clientX-NT_LP_X)>8||Math.abs(ev.clientY-NT_LP_Y)>8)){clearTimeout(NT_LP_T);NT_LP_T=null}
+},true);
+document.addEventListener('pointerup',function(ev){
+  if(NT_DRAG){
+    try{NT_DRAG.wrap.releasePointerCapture&&NT_DRAG.wrap.releasePointerCapture(ev.pointerId)}catch(e){}
+    NT_DRAG=null;
+    try{LMAP.setOptions({draggable:true})}catch(e){}
+    NT_CLICK_GUARD=Date.now()+350;
+    return;
+  }
+  if(NT_LP_T){clearTimeout(NT_LP_T);NT_LP_T=null}
+},true);
+document.addEventListener('pointercancel',function(ev){
+  if(NT_DRAG){try{NT_DRAG.wrap.releasePointerCapture&&NT_DRAG.wrap.releasePointerCapture(ev.pointerId)}catch(e){};NT_DRAG=null;try{LMAP.setOptions({draggable:true})}catch(e){}}
+  if(NT_LP_T){clearTimeout(NT_LP_T);NT_LP_T=null}
+},true);
+document.addEventListener('contextmenu',function(ev){
+  if(NT_MOVE||!ntIsNtModeNow())return;
+  var wrap=ntWrapOf(ev.target);if(!wrap)return;
+  ev.preventDefault();
+  clearTimeout(NT_LP_T);NT_LP_T=null;
+  NT_CLICK_GUARD=Date.now()+900;
+  ntPinMenu(MAPMODE,wrap.getAttribute('data-nt'),ev.clientX,ev.clientY);
+},true);
+(function(){
+  /* 이동 모드에서 지도(빈 곳·다른 핀)를 탭하면 그 자리로 핀을 옮긴다 — 터치 탭·마우스 클릭 모두 DOM click 이 온다.
+     네이버 지도 컨트롤(줌 +/− 등)은 조상에 pointer-events:none 인 층이 있어 그것으로 걸러 낸다. */
+  var mp=$('map');
+  function ntInMapControl(t){
+    var n=t;
+    while(n&&n!==mp){try{if(getComputedStyle(n).pointerEvents==='none')return true}catch(e){};n=n.parentElement}
+    return false;
+  }
+  if(mp)mp.addEventListener('click',function(ev){
+    if(Date.now()<NT_CLICK_GUARD)return;
+    if(NT_MOVE){
+      var t=ev.target;
+      if(t&&t.closest){
+        if(t.closest('button,a,input,[role="button"]'))return;
+        if(t.closest('.nv-pin-wrap.nt-moving'))return;
+      }
+      if(ntInMapControl(t))return;
+      var c=ntMapClientToCoord(ev.clientX,ev.clientY);
+      if(c)ntMoveApply(c[0],c[1]);
+      return;
+    }
+    if(NT_MENU)ntMenuHide();
+  });
+  var go=$('ntMoveGo'),no=$('ntMoveNo'),cn=$('ntMoveCancel'),sv=$('ntMoveSave');
+  if(go)go.onclick=function(){var m=NT_MENU;ntMenuHide();if(m)ntMoveStart(m.key,m.id)};
+  if(no)no.onclick=function(){ntMenuHide()};
+  if(cn)cn.onclick=function(){ntMoveRevert()};
+  if(sv)sv.onclick=function(){ntMoveSave()};
+  var mm=$('ntMoveMenu');
+  if(mm)mm.addEventListener('pointerdown',function(ev){ev.stopPropagation()},true);
+  var bar=$('ntMoveBar');
+  if(bar)bar.addEventListener('pointerdown',function(ev){ev.stopPropagation()},true);
+})();
 var NM_CBS=[],NM_LOADING=false;
 function loadNaverMaps(cb){
   if(window.naver&&window.naver.maps)return cb();
