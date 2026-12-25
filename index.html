@@ -899,10 +899,6 @@ html.home-map #vHome{flex:1 1 auto;min-height:0;display:flex;flex-direction:colu
 .tab{flex:1 1 0;min-width:0;min-height:30px;border-radius:8px;font-size:12.5px;font-weight:800;color:var(--seg-ink);display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:-.01em;white-space:nowrap}
 .tab.on{background:var(--navy);color:#fff;box-shadow:0 1px 2px rgba(15,23,42,.18)}
 .tab:active{opacity:.85}
-.tab .newmini{font-size:10px;padding:1px 7px;line-height:1.4}
-.tab.on .newmini{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.38);color:#fff}
-.tab.on .newmini::before{background:#fca5a5}
-.tab .newmini[hidden]{display:none!important}
 
 .pane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 #paneList{padding:8px 0 26px}
@@ -1473,7 +1469,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
     </div>
     <nav class="tabs" role="tablist" aria-label="화면 전환">
       <button class="tab on" id="tabBtnMap" type="button" role="tab" aria-selected="true" data-tab="map">🗺️ 지도</button>
-      <button class="tab" id="tabBtnList" type="button" role="tab" aria-selected="false" data-tab="list">📋 목록 <span class="newmini" id="tabNewBadge">NEW 0</span></button>
+      <button class="tab" id="tabBtnList" type="button" role="tab" aria-selected="false" data-tab="list">📋 목록</button>
     </nav>
 
     <section class="pane" id="paneMap" data-mode="personal" aria-label="지도">
@@ -2141,10 +2137,11 @@ function syncPlantUI(){
   syncReadOnlyUI();
   movePlantPill();
 }
-var APP_VER='V2.7.12';
+var APP_VER='V2.7.13';
 /* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.13',date:'2026-12-25',note:'🧹 목록 탭 버튼의 「● NEW OO」 배지 제거 — 「🗺️ 지도 | 📋 목록」 탭 줄에서 「📋 목록」 버튼 안에 붙어 있던 NEW 총계 배지(tabNewBadge)와 전용 CSS(.tab .newmini)를 지웠습니다. 부천·서인천 모두 탭 버튼은 「📋 목록」 글자만 보이고, 목록 안 개별 현장 카드의 NEW 배지·착공임박 배지와 첫 화면 「권역별 현장」 제목 옆 NEW 배지는 그대로입니다. 지도 | 목록 2칸 전체 폭·매뉴얼 버튼 0건·제목 3연타 버전 창(#verModal) 유지.'},
   {ver:'V2.7.12',date:'2026-12-25',note:'🧹 📘 매뉴얼 버튼 제거 — 「지도 | 목록」 탭 줄 오른쪽 끝의 「📘 매뉴얼」 버튼과 전용 CSS(.tabs .manlink)를 지워 탭을 지도·목록 2칸 전체 폭 레이아웃으로 되돌렸습니다. 매뉴얼 PDF 링크는 앱 안에 0건입니다. 상단 왼쪽 제목 3연타 버전 창(#verModal)·최초 제작일 배지·시황·관리 스코어·관리자·부천 | 서인천 등 기존 기능은 그대로입니다.'},
   {ver:'V2.7.11',date:'2026-12-25',note:'📘 매뉴얼 버튼 + 제목 3연타 버전 창 + 최초 제작일 배지 — ① 「지도 | 목록」 탭 줄 오른쪽 끝에 「📘 매뉴얼」 버튼을 달았습니다. 누르면 사용자 매뉴얼 PDF(manual_salesmap.pdf · 2쪽 A4)가 새 창에서 바로 열립니다. 360px·390px·PC 모두 탭 줄 1줄 고정(줄바꿈·겹침·잘림 0), 지도·목록 어느 탭에서나 같은 자리에 표시됩니다. ② 상단 왼쪽 제목 영역(한일시멘트 부천공장 / 서인천공장 · 레미콘 영업지도)을 1.5초 안에 3번 탭하면 버전 이력·작업자 창(#verModal)이 열립니다(제목 글자 선택 방지 처리 · 기존 맨 아래 버전 표시 6연타 유지). ③ 버전 창 맨 위에 「📅 최초 제작일: 2026-12-08 · 제작자: 이준규」 한 줄 배지를 표시합니다.'},
   {ver:'V2.7.10',date:'2026-12-25',note:'📊 시황 「요약」 설명 팝업(#m3HnlPop)을 2022~2027년 6개년으로 확장하고 숫자 양식을 「만㎥ (전년 대비 ±증감만㎥ · ±%)」로 100% 통일 — ① 2022년 하락 전환 58.6만㎥ (-11.5만㎥ · -16.4%)·고점(2021년 70.1만㎥) 대비 감소·부천 6곳 2위 19.0%·15곳 시장 -16.1% ② 2023년 보합 58.3만㎥ (-0.3만㎥ · -0.4%)·전년 수준 유지·부천 6곳 1위 19.6% ③ 2024년 시황 대비 선방 52.8만㎥ (-5.5만㎥ · -9.5%)·전년(58.3만㎥) 대비 줄었으나 반사이익으로 시황 대비 선방·부천 6곳 1위 19.2% ④ 2025년 급락 39.6만㎥ (-13.2만㎥ · -24.9%)·15곳 -11.4% ⑤ 2026년 예상 44.5만㎥ (+4.9만㎥ · +12.3%)·2024년 대비 -8.3만㎥ · -15.7% ⑥ 2027년 목표 48.0만㎥ (+3.5만㎥ · +7.9%)·전망 402~414만㎥ · 0~+3.0% · 부천 6곳 점유율·순위와 15곳 시장 YoY는 nearby_competitors_2021_2025.json 원값으로 검증'}, 
@@ -3588,7 +3585,6 @@ function newCountTop(){
 }
 function syncNewTop(){
   var n=newCountTop(),s=$('newTopN');
-  var tb=$('tabNewBadge');if(tb){tb.textContent='NEW '+nf(n);tb.hidden=!n}
   var b=$('newTopBtn');if(!b)return;
   if(s)s.textContent=nf(n);
   b.hidden=!n;
