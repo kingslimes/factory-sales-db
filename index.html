@@ -1197,6 +1197,26 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 .m3-fci-lim{margin-top:5px;padding-top:5px;border-top:1px dashed var(--m3-brand-line)}
 .m3-fci-lim>b{font-weight:800;color:var(--m3-muted);margin-right:4px}
 .m3-fci-lim span{display:block;margin-top:1px;padding-left:8px;font-size:10px;font-weight:600;color:var(--m3-muted)}
+/* V2.7.9 — 요약 탭: 한일시멘트 부천공장 실적 추이(실적 5년 진남색 실막대 · 2026E 예상 회색 점선 · 2027 목표 주황 점선) */
+.m3-hn-bar{fill:var(--m3-c-permit)}
+.m3-hn-bar.est{fill:var(--m3-c-base);fill-opacity:.32;stroke:var(--m3-muted);stroke-width:1.2;stroke-dasharray:3 2}
+.m3-hn-bar.tgt{fill:var(--m3-c-start);fill-opacity:.14;stroke:var(--m3-c-start);stroke-width:1.5;stroke-dasharray:3.4 2.2}
+.m3-hn-val{font-size:9.4px;font-weight:800;fill:var(--m3-brand-ink);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--m3-panel2);stroke-width:2.6px;stroke-linejoin:round}
+.m3-hn-val.est{fill:var(--m3-muted)}
+.m3-hn-val.tgt{fill:var(--m3-c-start-lbl)}
+.m3-hn-mark{font-size:7.4px;font-weight:800;fill:var(--m3-c-start-lbl);letter-spacing:-.01em;paint-order:stroke;stroke:var(--m3-panel2);stroke-width:2.2px;stroke-linejoin:round}
+.m3-x-lbl.m3-hn-xt{font-size:8.4px}
+.m3-legend i{box-sizing:border-box}
+.m3-legend i.m3-lg-act{background:var(--m3-c-permit)}
+.m3-legend i.m3-lg-est{background:var(--m3-c-base);opacity:.45;border:1px dashed var(--m3-muted)}
+.m3-legend i.m3-lg-tgt{background:var(--m3-c-start);opacity:.4;border:1px dashed var(--m3-c-start)}
+#m3PaneSummary .m3-hnl-line{font-weight:700;color:var(--m3-brand-ink)}
+#m3PaneSummary .m3-ch-head .m3-ch-t{font-size:11.8px;letter-spacing:-.03em}
+#m3PaneSummary .m3-ch-head .m3-ch-u{font-size:9.4px}
+/* V2.7.9 — 전략 아래 한 줄 「2028 권역 기회」 보조 박스 */
+.m3-next{margin:6px 0 0;padding:6px 10px;border:1px dashed var(--m3-brand-line);border-radius:10px;background:var(--m3-brand-soft);font-size:10.2px;font-weight:600;line-height:1.42;color:var(--m3-body);letter-spacing:-.01em;word-break:keep-all}
+.m3-next b{font-weight:800;color:var(--m3-brand-ink);margin-right:5px}
+.m3-next span{color:var(--m3-muted)}
 .m3-v-lbl{font-size:9.4px;font-weight:700;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--m3-panel2);stroke-width:3px;stroke-linejoin:round}
 .m3-v-p{fill:var(--m3-c-permit-lbl)}
 .m3-v-s{fill:var(--m3-c-start-lbl)}
@@ -1745,10 +1765,30 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
       <!-- ===== 탭 1: 요약 ===== -->
       <section class="m3-pane on" id="m3PaneSummary" role="tabpanel" aria-labelledby="m3TabSummary">
         <div class="m3-diag">
-          <span class="m3-diag-k">한눈 요약</span>
-          <h3 class="m3-diag-t">출하 4년 연속 감소 · 2027년 회복 전망</h3>
-          <p class="m3-diag-d">2025년 426.9만㎥(YoY -11.4%) → 2026년 추정 402만㎥ · 2027년 402~414만㎥.</p>
-          <p class="m3-diag-d">· 허가 YoY +46.4% — 작년 최저점 기저효과, 서부트럭 제외<br>· 착공 YoY +6.5% — 바닥 다짐, CJ·목동 제외<button type="button" class="m3-cjbtn" id="m3CjBtn" aria-expanded="false" aria-controls="m3CjPop" aria-label="CJ·목동 제외 설명 보기" title="CJ·목동 제외 이유 보기"><span aria-hidden="true">ⓘ</span></button><br>· 총계는 10년 평균의 절반 수준 (착공 10년 평균 대비 52% · 허가 10년 평균 대비 66%)</p>
+          <span class="m3-diag-k">부천공장 요약</span>
+          <h3 class="m3-diag-t">부천공장 회복세 · 2027 목표 48만㎥</h3>
+          <p class="m3-diag-d m3-hnl-line">'24 52.8 → '25 39.6(-24.9%) → '26E 44.5(+12.3%) → '27목표 48.0만㎥(+7.9%)<button type="button" class="m3-cjbtn" id="m3HnlBtn" aria-expanded="false" aria-controls="m3HnlPop" aria-label="부천공장 2024~2027 실적 설명 보기" title="부천공장 실적 배경 보기"><span aria-hidden="true">ⓘ</span></button></p>
+          <p class="m3-diag-d">· 15곳 점유 '25 9.3% → '26E 11.1% · 2027년 시장 저점 다지기(0~+3.0%) 대비 목표 높음<br>· 허가 +46.4%(서부트럭 제외) · 착공 +6.5%(CJ·목동 제외)<button type="button" class="m3-cjbtn" id="m3CjBtn" aria-expanded="false" aria-controls="m3CjPop" aria-label="CJ·목동 제외 설명 보기" title="CJ·목동 제외 이유 보기"><span aria-hidden="true">ⓘ</span></button></p>
+        </div>
+
+        <!-- V2.7.9 — 부천공장 2024~2027 실적 배경 ⓘ 팝업 (기본 접힘) -->
+        <div class="m3-cjpop" id="m3HnlPop" hidden>
+          <div class="m3-cj-item">
+            <div class="m3-cj-h"><b>2024년 고실적(52.8만㎥)</b></div>
+            <p class="m3-cj-m">인근사 2곳 B/P 대보수로 일시적 반사이익 유입(부천 6곳 1위 · 19.2%).</p>
+          </div>
+          <div class="m3-cj-item">
+            <div class="m3-cj-h"><b>2025년 급락(-24.9%)</b></div>
+            <p class="m3-cj-m">대보수 종료·정상 복귀로 반사이익이 빠진 데다 시장 침체(15곳 -11.4%)가 겹친 기저효과.</p>
+          </div>
+          <div class="m3-cj-item">
+            <div class="m3-cj-h"><b>2026년 예상(44.5만㎥)</b></div>
+            <p class="m3-cj-m">12/24 마감 기준. 바닥에서 점유율 회복(9.3% → 11.1%) 중이나 2024년 대비 -15.7%.</p>
+          </div>
+          <div class="m3-cj-item">
+            <div class="m3-cj-h"><b>2027년 목표(48.0만㎥)</b></div>
+            <p class="m3-cj-m">시장은 2027년 저점 다지기(공식 전망 0~+3.0%, 402~414만㎥)에 그치는 가운데, 이를 크게 웃도는 목표(+7.9% · +3.5만㎥).</p>
+          </div>
         </div>
 
         <!-- V2.7.6 — CJ공장부지·목동 924 제외 설명 팝업 (기본 접힘) -->
@@ -1768,24 +1808,25 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
         </div>
 
         <div class="m3-card">
-          <div class="m3-ch-head"><span class="m3-ch-t">2021~2027E 흐름</span><span class="m3-ch-u">지수 · 2021년 = 100</span></div>
+          <div class="m3-ch-head"><span class="m3-ch-t">한일시멘트 부천공장 실적 추이 (2021~2027 목표)</span><span class="m3-ch-u">단위 만㎥</span></div>
           <div class="m3-legend">
-            <span><i class="lp"></i>건축허가면적</span>
-            <span><i class="ls"></i>건축착공면적</span>
-            <span><i class="lr"></i>레미콘 출하량(권역 경쟁사 15곳)</span>
+            <span><i class="m3-lg-act"></i>실적(협회 연보)</span>
+            <span><i class="m3-lg-est"></i>2026E 예상</span>
+            <span><i class="m3-lg-tgt"></i>2027 목표</span>
           </div>
           <div id="m3ChartSummary"></div>
-          <p class="m3-ch-cap">부천·광명·김포 권역 경쟁사 15곳(당사 포함, 인천 서구·서울 동쪽 제외).</p>
-          <p class="m3-ch-note" id="m3NoteSummary">2026* 추정 하 378 / 중 402 / 상 432만㎥(지수 56/59/64) · 2027E 전망(연한 점선): 하 402 / 중 412 / 상 414만㎥(지수 59/61/61) · 2025년 426.9만㎥(YoY -11.4%), 21년 대비 -37.2%.</p>
+          <p class="m3-ch-cap">부천공장 연간 출하량. 2024년 인근사 2곳 B/P 대보수* 반사이익 → 2025년 급락 → 2026E 반등 · 2027 목표.</p>
+          <p class="m3-ch-note" id="m3NoteSummary">* 2026E 12/24 마감 기준 · 2027 목표 상반기 23.1 + 하반기 24.9만㎥ · 2024년 반사이익 배경은 위 ⓘ 참고.</p>
         </div>
 
-        <div class="m3-sec-h"><span>영업팀 실행 방향</span><span class="m3-sec-u">3개 항목</span></div>
-        <ul class="m3-acts">
-          <li><span class="m3-ai">1</span><div><b>매출 방어</b><p>개인·단종 현장을 비롯한 착공 임박·관심 현장 시공사별·현장별 키맨 확인 후 영업 강화</p></div></li>
-          <li><span class="m3-ai">2</span><div><b>중기 대형 선점</b><p>1군사 미착공 4곳(BYC 복합빌딩·우리금융사옥·여의도동 35-8·당산동4가 91) · 서부트럭터미널 접점 확보</p></div></li>
-          <li><span class="m3-ai">3</span><div><b>대장신도시 준비</b><p>2028년 이후 선점 대상 · 시공사별 구매 확인</p></div></li>
+        <div class="m3-sec-h"><span>2027 목표(48만㎥) 달성 전략</span><span class="m3-sec-u">3가지</span></div>
+        <ul class="m3-acts m3-strat">
+          <li><span class="m3-ai">1</span><div><b>개인·단종·착공임박 현장 시공사·현장별 키맨 영업 강화</b></div></li>
+          <li><span class="m3-ai">2</span><div><b>부천대장·인천계양 신도시 민간·혼합 블록 선점</b></div></li>
+          <li><span class="m3-ai">3</span><div><b>회복 중인 점유율(11.1%) 방어 및 이탈 거래처 재공략</b></div></li>
         </ul>
-        <p class="m3-src">* 2026년은 1~11월 누계 · 지수 2021=100 · 출처: 국토교통부 건축HUB(신축) · 한국레미콘공업협회 통계연보</p>
+        <p class="m3-next"><b>2028 권역 기회</b>계양·대장 관급 물량 출하 시 인근사 쏠림 → 민수 낙수효과 기대 <span>(전국 시멘트협 2028 전망 3,968만t 보합 수준 · 우리 권역 한정 기회)</span></p>
+        <p class="m3-src">* 2026E 12/24 마감 기준 · 출처: 한국레미콘공업협회 통계연보 2021~2025(공장별 출하 실적) · 부천 6곳·경쟁사 15곳 점유율은 각 해 시장 합계 대비</p>
       </section>
 
       <!-- ===== 탭 2: 추이 ===== -->
@@ -2087,10 +2128,11 @@ function syncPlantUI(){
   syncReadOnlyUI();
   movePlantPill();
 }
-var APP_VER='V2.7.8';
+var APP_VER='V2.7.9';
 /* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.9',date:'2026-12-25',note:'📊 시황 「요약」 탭을 부천공장 실적·전략 중심으로 전면 개편 — ① 진단 카드: 라벨 「부천공장 요약」 · 제목 「부천공장 회복세 · 2027 목표 48만㎥」 · 핵심 1줄 「\'24 52.8 → \'25 39.6(-24.9%) → \'26E 44.5(+12.3%) → \'27목표 48.0만㎥(+7.9%)」 + ⓘ 버튼(#m3HnlBtn)·설명 팝업(#m3HnlPop, 기본 접힘: 2024년 고실적 52.8만㎥–인근사 2곳 B/P 대보수 반사이익·부천 6곳 1위 19.2% / 2025년 급락 -24.9%–대보수 종료·시장 침체 15곳 -11.4% 기저효과 / 2026년 예상 44.5만㎥–점유율 회복 9.3%→11.1%·2024 대비 -15.7% / 2027년 목표 48.0만㎥–시장 저점 다지기 0~+3.0%·402~414만㎥를 크게 웃도는 +7.9%·+3.5만㎥) ② 보조 2줄: 「15곳 점유 \'25 9.3% → \'26E 11.1% · 2027년 시장 저점 다지기(0~+3.0%) 대비 목표 높음」·「허가 +46.4%(서부트럭 제외) · 착공 +6.5%(CJ·목동 제외)」+ CJ·목동 제외 ⓘ 유지 ③ 요약 그래프를 15곳 지수 차트 대신 「한일시멘트 부천공장 실적 추이 (2021~2027 목표)」 막대그래프로 교체: 70.1 / 58.6 / 58.3 / 52.8(대보수*) / 39.6 / 44.5(2026E 회색 점선) / 48.0만㎥(2027 목표 주황 점선) · 범례 「실적(협회 연보) · 2026E 예상 · 2027 목표」 ④ 하단을 「2027 목표(48만㎥) 달성 전략」 3가지(① 개인·단종·착공임박 현장 시공사·현장별 키맨 영업 강화 ② 부천대장·인천계양 신도시 민간·혼합 블록 선점 ③ 회복 중인 점유율(11.1%) 방어 및 이탈 거래처 재공략) + 「2028 권역 기회」 1줄(계양·대장 관급 물량 출하 시 인근사 쏠림 → 민수 낙수효과 기대 · 전국 시멘트협 2028 전망 3,968만t 보합 수준, 우리 권역 한정 기회)로 교체 ⑤ 2027년 시장 표현을 「회복 전망」에서 「저점 다지기」로 통일 ⑥ 추이·전망·근거 탭·V2.7.8 2027E 402/412/414·산출 근거 ⓘ·CJ·목동 제외 ⓘ 유지 · m3Reset 시 #m3HnlPop 초기화'},
   {ver:'V2.7.8',date:'2026-12-25',note:'📊 시황 2027E를 공식 전망 범위만으로 전면 교체(임의 하락 가정 -5.7% 제외) — ① 2027E: 하방 402만㎥(402×1.000 · 0.0% · 삼표산업 보수 전망·보합 · 25년 대비 -5.8% · 지수 59) / 기준 412만㎥(402×1.024 · +2.4% · 한국시멘트협회 전망 3,965만t · 25년 대비 -3.5% · 지수 61) / 상방 414만㎥(402×1.030 · +3.0% · 삼표산업 상단 전망 1억 300만㎥ · 25년 대비 -3.0% · 지수 61) ② 요약·추이 그래프 2027E 범위 바·라벨·하단 안내문·aria와 전망 표 3행 전부 교체(지수 모드 상 61 / 중 61 / 하 59) ③ 요약 진단 제목·요약문을 「출하 4년 연속 감소 · 2027년 회복 전망」「2027년 402~414만㎥」로 정정 ④ 탭3 「산출 근거 ⓘ」 팝업 산출식 3행·외부 공식 전망 5곳(시멘트협회 +2.4% · 삼표산업 0~+3.0% · 산업연구원 +1.8% · 건산연 +2.1%(주거 +0.4%) · 건정연 +2.5%)·한계 문구 교체'},
   {ver:'V2.7.7',date:'2026-12-25',note:'📐 시황 2027E 전망 근거 정정 + 산출 근거 ⓘ — ① 2027E 전망을 전제·계산 100% 일치로 정정: 하방 379만㎥(402×0.943 · 2026* 중 대비 -5.7% · 25년 대비 -11.2% · 2021=100 지수 56) / 기준 402만㎥(보합 · 0.0% · -5.8% · 59) / 상방 412만㎥(402×1.024 · +2.4% · -3.5% · 61) ② 요약·추이 그래프 2027E 범위 바·하단 안내문·aria와 전망 표 3행 전부 정정(전제·증감률·지수) ③ 탭3 「2027년 시장 전망」 헤더에「산출 근거 ⓘ」버튼(#m3FcInfoBtn)·접힘 팝업(#m3FcInfoPop): 산출식 3행 · 외부 공식 전망(시멘트협회 +2.4% · 대한건설정책연구원 +2.5% · 한국건설산업연구원 +2.1%) · 한계 명시 ④ 모달 재열기 시 팝업 닫힘 초기화'},
   {ver:'V2.7.6',date:'2026-12-25',note:'📈 시황 2027E 전망·설명 정리 — ① 요약·추이 그래프에 2027E 전망 추가(연한 점선 + 반투명 범위 바 하 356 / 중 402 / 상 442만㎥ · 지수 52/59/65, 막대그래프는 2026*까지, 권역 경쟁사 15곳 칩일 때만) ② X축 2027E 라벨 · 2026* 상·중·하 라벨과 겹침 0 · 오른쪽 잘림 0 ③ 그래프 하단 안내에 「2027E 전망(연한 점선): 하 356 / 중 402 / 상 442만㎥」 추가 ④ 추이 그래프 오른쪽 Y축 레미콘 눈금(250·500 등) 제거 ⑤ 요약 「매출 방어」 문구를 「개인·단종 현장을 비롯한 착공 임박·관심 현장 시공사별·현장별 키맨 확인 후 영업 강화」로 교체 ⑥ 요약 「CJ·목동 제외 ⓘ」 버튼 — 가양동 CJ 3블록(마곡 더그리드·현대건설, 2025.4 착공 75.8만㎡) · 목동 924(목동윤슬자이·GS건설, 2026.7.16 착공 23.1만㎡) · 제외 이유(포함 시 144.7→96.5 -33.3% · 제외 시 68.9→73.4 +6.5%)를 기본 접힘 팝업으로'},
@@ -7774,7 +7816,7 @@ var SALES_BND_SEO={"meta":{"name":"한일시멘트 서인천공장 영업지도 
 
 
 /* ---------- 📈 시황 모달 데이터 (V2.5.8) — 국토교통부 건축HUB 신축 2017~2026(중복 17건 보정) · 한국레미콘공업협회 통계연보 2021~2025 · 지도 등록 현장 2026-12 스냅샷 ---------- */
-var MKT3D={"years":["2021","2022","2023","2024","2025"],"years10":["2017","2018","2019","2020","2021","2022","2023","2024","2025","2026"],"permit10":[319.0,248.3,229.2,220.1,392.5,205.5,194.6,116.3,56.7,139.6],"start10":[265.3,250.7,204.3,198.8,364.7,169.8,91.9,57.6,144.7,96.5],"permit":[392.5,205.5,194.6,116.3,56.7],"start":[364.7,169.8,91.9,57.6,144.7],"rmc":{"bfg":{"label":"부천·광명·김포 권역 경쟁사 15곳","m3":[6794000.0,5702000.0,5417000.0,4820000.0,4269000.0]},"bucheon":{"label":"부천","m3":[3591000.0,3086000.0,2978000.0,2754000.0,2379000.0]},"gimpo":{"label":"김포","m3":[2418000.0,1970000.0,1815000.0,1491000.0,1403000.0]},"gwangmyeong":{"label":"광명","m3":[785000.0,646000.0,624000.0,575000.0,487000.0]}},"pct":{"bfg":{"d21_25":-37.2,"d24_25":-11.4},"bucheon":{"d21_25":-33.8,"d24_25":-13.6},"gimpo":{"d21_25":-42.0,"d24_25":-6.0},"gwangmyeong":{"d21_25":-38.0,"d24_25":-15.3}},"buildHub":{"pct":{"permit":-85.6,"start":-60.3},"pct2026":{"permit":146.2,"start":-33.3}},"exLarge":{"permit":83.0,"permitPct":46.4,"permitAmt":139.6,"permitBig":56.6,"start":73.4,"startPct":6.5,"startAmt":96.5,"startBig1":75.8,"startBig2":23.1,"startPrev":68.9},"corr":{"permit":{"0":0.99,"1":0.47,"2":0.17,"3":-0.14},"start":{"0":0.8,"1":0.59,"2":0.39,"3":0.04}},"fc":{"conservative":{"mean":402,"pct":0.0,"pct25":-5.8},"baseline":{"mean":412,"pct":2.4,"pct25":-3.5},"optimistic":{"mean":414,"pct":3.0,"pct25":-3.0}},"newtown":{"blocks":42,"households":23222,"pubPct":74.0,"pubHouseholds":17190,"priPct":26.0,"priHouseholds":6032,"starting":{"blocks":7,"households":4850,"pct":20.9},"corePassed":{"blocks":4,"households":2505,"pct":10.8,"codes":"A5·A6·A7·A8"},"undecided":{"blocks":30,"pct":60.0}},"est2026":{"high":432,"mid":402,"low":378,"highExact":432.0,"midExact":402.0,"lowExact":378.0}};
+var MKT3D={"years":["2021","2022","2023","2024","2025"],"years10":["2017","2018","2019","2020","2021","2022","2023","2024","2025","2026"],"permit10":[319.0,248.3,229.2,220.1,392.5,205.5,194.6,116.3,56.7,139.6],"start10":[265.3,250.7,204.3,198.8,364.7,169.8,91.9,57.6,144.7,96.5],"permit":[392.5,205.5,194.6,116.3,56.7],"start":[364.7,169.8,91.9,57.6,144.7],"rmc":{"bfg":{"label":"부천·광명·김포 권역 경쟁사 15곳","m3":[6794000.0,5702000.0,5417000.0,4820000.0,4269000.0]},"bucheon":{"label":"부천","m3":[3591000.0,3086000.0,2978000.0,2754000.0,2379000.0]},"gimpo":{"label":"김포","m3":[2418000.0,1970000.0,1815000.0,1491000.0,1403000.0]},"gwangmyeong":{"label":"광명","m3":[785000.0,646000.0,624000.0,575000.0,487000.0]}},"pct":{"bfg":{"d21_25":-37.2,"d24_25":-11.4},"bucheon":{"d21_25":-33.8,"d24_25":-13.6},"gimpo":{"d21_25":-42.0,"d24_25":-6.0},"gwangmyeong":{"d21_25":-38.0,"d24_25":-15.3}},"buildHub":{"pct":{"permit":-85.6,"start":-60.3},"pct2026":{"permit":146.2,"start":-33.3}},"exLarge":{"permit":83.0,"permitPct":46.4,"permitAmt":139.6,"permitBig":56.6,"start":73.4,"startPct":6.5,"startAmt":96.5,"startBig1":75.8,"startBig2":23.1,"startPrev":68.9},"corr":{"permit":{"0":0.99,"1":0.47,"2":0.17,"3":-0.14},"start":{"0":0.8,"1":0.59,"2":0.39,"3":0.04}},"fc":{"conservative":{"mean":402,"pct":0.0,"pct25":-5.8},"baseline":{"mean":412,"pct":2.4,"pct25":-3.5},"optimistic":{"mean":414,"pct":3.0,"pct25":-3.0}},"hnl":{"label":"한일시멘트 부천공장","years":["2021","2022","2023","2024","2025","2026E","2027목표"],"manm3":[70.1,58.6,58.3,52.8,39.6,44.5,48.0],"m3":[700624,585710,583177,527767,396209,444803,480000],"pct":{"y24_25":-24.9,"y25_26e":12.3,"y24_26e":-15.7,"y26e_27t":7.9,"delta26e_27t":3.5},"share6":[19.5,19.0,19.6,19.2,16.7],"share15":{"2024":10.9,"2025":9.3,"2026E":11.1},"tgtSplit":{"h1":23.1,"h2":24.9}},"newtown":{"blocks":42,"households":23222,"pubPct":74.0,"pubHouseholds":17190,"priPct":26.0,"priHouseholds":6032,"starting":{"blocks":7,"households":4850,"pct":20.9},"corePassed":{"blocks":4,"households":2505,"pct":10.8,"codes":"A5·A6·A7·A8"},"undecided":{"blocks":30,"pct":60.0}},"est2026":{"high":432,"mid":402,"low":378,"highExact":432.0,"midExact":402.0,"lowExact":378.0}};
 /* ---------- 📈 시황 모달 (V2.5.8) — 3탭 「요약 | 추이 | 전망·근거」 · 보고서체 · 큰 숫자 강조 없음 ----------
    데이터: 국토교통부 건축HUB 신축 2017~2026(원자료 중복 17건 보정 B안) · 한국레미콘공업협회 통계연보 2021~2025.
    · 외부 라이브러리 없이 순수 SVG. 탭1 요약(진단·흐름·실행 방향) / 탭2 추이(지역 칩 4개·지수↔실제량) / 탭3 전망·근거(표·상관계수·기관). */
@@ -7921,6 +7963,34 @@ function m3DrawCompare(host, rmcM3, view, rmcLabel, est, fc){
   host.innerHTML='<svg class="m3-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+aria+'">'+s.join('')+'</svg>';
 }
 
+/* V2.7.9 — 탭1 요약: 한일시멘트 부천공장 실적 추이 (2021~2027 목표) — 실적 5개년(진남색 실막대) · 2026E 예상(회색 점선) · 2027 목표(주황 점선) */
+function m3DrawHanil(host){
+  if(!host)return;
+  var HN=D.hnl, v=HN.manm3, n=v.length;
+  var W=310,H=156,x0=24,x1=306,top=16,base=122;
+  var plotH=base-top, axMax=80;
+  var fw=function(x){return Math.round(x*10)/10;};
+  var s=[];
+  [0,20,40,60].forEach(function(t){
+    var y=base-t/axMax*plotH;
+    if(t===0) s.push(m3SvgEl('line',{x1:x0,y1:base,x2:x1,y2:base,'class':'m3-ax-base'}));
+    else s.push(m3SvgEl('line',{x1:x0,y1:fw(y),x2:x1,y2:fw(y),'class':'m3-ax-grid'}));
+    s.push(m3SvgEl('text',{x:x0-4,y:fw(y+3),'text-anchor':'end','class':'m3-ax-lbl'},String(t)));
+  });
+  var gw=(x1-x0)/n, bw=20;
+  for(var i=0;i<n;i++){
+    var cx=x0+gw*(i+0.5);
+    var c=(i<5?'':(i===5?' est':' tgt'));
+    var h=v[i]/axMax*plotH;
+    s.push(m3SvgEl('rect',{x:fw(cx-bw/2),y:fw(base-h),width:bw,height:fw(h),rx:2.6,'class':'m3-hn-bar'+c}));
+    s.push(m3SvgEl('text',{x:fw(cx),y:fw(base-h-4),'text-anchor':'middle','class':'m3-hn-val'+c},v[i].toFixed(1)));
+    s.push(m3SvgEl('text',{x:fw(cx),y:base+16,'text-anchor':'middle','class':'m3-x-lbl'+(i===6?' m3-hn-xt':'')},HN.years[i]));
+  }
+  s.push(m3SvgEl('text',{x:fw(x0+gw*3.5),y:base+27,'text-anchor':'middle','class':'m3-hn-mark'},'대보수*'));
+  var aria='한일시멘트 부천공장 연간 출하량 2021~2027 목표 · 2021년 70.1만㎥ · 2022년 58.6만㎥ · 2023년 58.3만㎥ · 2024년 52.8만㎥(인근사 2곳 B/P 대보수 반사이익) · 2025년 39.6만㎥(-24.9%) · 2026E 44.5만㎥(+12.3%, 12/24 마감 기준) · 2027 목표 48.0만㎥(+7.9%)';
+  host.innerHTML='<svg class="m3-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+aria+'">'+s.join('')+'</svg>';
+}
+
 /* 2017~2026 우리 권역 10년치 허가·착공면적 */
 function m3Draw10y(host){
   if(!host)return;
@@ -8035,6 +8105,10 @@ function m3Reset(){
   var fi=document.getElementById('m3FcInfoPop'), fib=document.getElementById('m3FcInfoBtn');
   if(fi) fi.hidden=true;
   if(fib){fib.classList.remove('on'); fib.setAttribute('aria-expanded','false');}
+  /* V2.7.9 — 부천공장 2024~2027 실적 ⓘ 팝업 초기화 */
+  var hp=document.getElementById('m3HnlPop'), hpb=document.getElementById('m3HnlBtn');
+  if(hp) hp.hidden=true;
+  if(hpb){hpb.classList.remove('on'); hpb.setAttribute('aria-expanded','false');}
   var p=document.getElementById('m3Panes'); if(p) p.scrollTop=0;
 }
 function openMarket(){
@@ -8088,6 +8162,14 @@ if(fiBtn && fiPop) fiBtn.addEventListener('click',function(){
   fiBtn.classList.toggle('on',open);
   fiBtn.setAttribute('aria-expanded',open?'true':'false');
 });
+/* V2.7.9 — 요약 '부천공장 2024~2027 실적 ⓘ' 설명 팝오버 (기본 닫힘) */
+var hnlBtn=document.getElementById('m3HnlBtn'), hnlPop=document.getElementById('m3HnlPop');
+if(hnlBtn && hnlPop) hnlBtn.addEventListener('click',function(){
+  var open=hnlPop.hidden;
+  hnlPop.hidden=!open;
+  hnlBtn.classList.toggle('on',open);
+  hnlBtn.setAttribute('aria-expanded',open?'true':'false');
+});
 var ntBtn=document.getElementById('m3NoteBtn'), ntWrap=document.getElementById('m3Note');
 if(ntBtn && ntWrap) ntBtn.addEventListener('click',function(){
   var open=!ntWrap.classList.contains('open');
@@ -8096,7 +8178,7 @@ if(ntBtn && ntWrap) ntBtn.addEventListener('click',function(){
 });
 
 /* ---------- 초기 렌더 ---------- */
-m3DrawCompare(document.getElementById('m3ChartSummary'), D.rmc.bfg.m3, 'index', '부천·광명·김포 권역 경쟁사 15곳', D.est2026, D.fc);
+m3DrawHanil(document.getElementById('m3ChartSummary'));
 m3Draw10y(document.getElementById('m3ChartTrend10y'));
 m3RefreshTrend();
 m3SetTab('summary');
