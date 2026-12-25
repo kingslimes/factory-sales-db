@@ -544,6 +544,8 @@ section[hidden]{display:none!important}
 .verlist li.cur b{color:var(--accent)}
 .verwho{display:inline-block;margin-top:7px;font-size:13px;font-weight:900;color:var(--ink);background:var(--accent-soft);border:1px solid var(--accent);border-radius:9px;padding:7px 10px;line-height:1.3}
 .verfoot{display:flex;justify-content:flex-end;gap:8px}
+/* V2.7.11 — 버전 창 맨 위 「최초 제작일 · 제작자」 한 줄 배지 */
+.verfirst{margin:0 0 10px;padding:6px 10px;border-radius:9px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-ink);font-size:12.5px;font-weight:800;line-height:1.35;text-align:center;white-space:nowrap;letter-spacing:-.01em}
 /* 관리제외 확인 경고 팝업(V2.33) */
 .btn.danger{border-color:var(--danger);background:var(--danger);color:var(--panel)}
 .exmbox{max-width:340px}
@@ -875,6 +877,8 @@ html.home-map #vHome{flex:1 1 auto;min-height:0;display:flex;flex-direction:colu
 .top-right .acts{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:4px;margin-top:0;min-width:0}
 .adm{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;line-height:1.5;margin-top:0}
 .adm.market{background:rgba(96,165,250,.26);border-color:rgba(147,197,253,.68);color:#f0f9ff}
+/* V2.7.11 — 상단 왼쪽 제목 영역 1.5초 안 3연타 → 버전 창(#verModal) · 3연타 때 글자 선택 방지 */
+#topTitle{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 
 /* ---------- V2.7.0 — 공장 전환(부천 | 서인천) 슬라이드 세그먼트 — 지도 | 목록 탭 바로 위 ---------- */
 .plantslide{flex:none;position:relative;display:flex;gap:3px;margin:5px 0 0;padding:3px;border-radius:11px;background:var(--seg-track);border:1px solid var(--line2)}
@@ -899,6 +903,12 @@ html.home-map #vHome{flex:1 1 auto;min-height:0;display:flex;flex-direction:colu
 .tab.on .newmini{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.38);color:#fff}
 .tab.on .newmini::before{background:#fca5a5}
 .tab .newmini[hidden]{display:none!important}
+
+/* ---------- V2.7.11 — 📘 매뉴얼 버튼 (「지도 | 목록」 탭 줄 오른쪽 끝 · 390/360px 1줄 고정 · 누르면 PDF 새 창) ---------- */
+.tabs .manlink{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-height:30px;padding:0 9px;border-radius:8px;background:var(--panel);border:1px solid var(--navy-line);color:var(--navy);font-size:11.5px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap;text-decoration:none;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.tabs .manlink:active{opacity:.85}
+@media (min-width:640px){.tabs .manlink{min-height:34px;padding:0 12px;font-size:13px}}
+@media (max-width:380px){.tabs .manlink{min-height:28px;padding:0 8px;font-size:11px}}
 
 .pane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 #paneList{padding:8px 0 26px}
@@ -1446,7 +1456,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 <body>
 <header class="top">
   <div class="top-in">
-    <div><div class="kicker" id="topKicker">한일시멘트 부천공장</div><h1>레미콘 영업지도</h1></div>
+    <div id="topTitle"><div class="kicker" id="topKicker">한일시멘트 부천공장</div><h1>레미콘 영업지도</h1></div>
     <div class="top-right">
       <div class="when"><span id="topAt">불러오는 중</span></div>
       <div class="acts">
@@ -1470,6 +1480,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
     <nav class="tabs" role="tablist" aria-label="화면 전환">
       <button class="tab on" id="tabBtnMap" type="button" role="tab" aria-selected="true" data-tab="map">🗺️ 지도</button>
       <button class="tab" id="tabBtnList" type="button" role="tab" aria-selected="false" data-tab="list">📋 목록 <span class="newmini" id="tabNewBadge">NEW 0</span></button>
+      <a class="manlink" id="manualLink" href="manual_salesmap.pdf" target="_blank" rel="noopener" title="레미콘 영업지도 사용자 매뉴얼 (PDF) 새 창으로 열기">📘 매뉴얼</a>
     </nav>
 
     <section class="pane" id="paneMap" data-mode="personal" aria-label="지도">
@@ -1713,6 +1724,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
 <div class="modal" id="verModal" hidden>
   <div class="mbox vermbox" id="verBox">
     <h2 id="verTitle">🥚 레미콘 영업지도 · V2.12</h2>
+    <div class="verfirst" id="verFirst">📅 최초 제작일: 2026-12-08 · 제작자: 이준규</div>
     <ul class="verlist" id="verList"></ul>
     <div class="verfoot"><button class="btn acc" id="verClose" type="button">닫기</button></div>
   </div>
@@ -2136,10 +2148,11 @@ function syncPlantUI(){
   syncReadOnlyUI();
   movePlantPill();
 }
-var APP_VER='V2.7.10';
+var APP_VER='V2.7.11';
 /* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.11',date:'2026-12-25',note:'📘 매뉴얼 버튼 + 제목 3연타 버전 창 + 최초 제작일 배지 — ① 「지도 | 목록」 탭 줄 오른쪽 끝에 「📘 매뉴얼」 버튼을 달았습니다. 누르면 사용자 매뉴얼 PDF(manual_salesmap.pdf · 2쪽 A4)가 새 창에서 바로 열립니다. 360px·390px·PC 모두 탭 줄 1줄 고정(줄바꿈·겹침·잘림 0), 지도·목록 어느 탭에서나 같은 자리에 표시됩니다. ② 상단 왼쪽 제목 영역(한일시멘트 부천공장 / 서인천공장 · 레미콘 영업지도)을 1.5초 안에 3번 탭하면 버전 이력·작업자 창(#verModal)이 열립니다(제목 글자 선택 방지 처리 · 기존 맨 아래 버전 표시 6연타 유지). ③ 버전 창 맨 위에 「📅 최초 제작일: 2026-12-08 · 제작자: 이준규」 한 줄 배지를 표시합니다.'},
   {ver:'V2.7.10',date:'2026-12-25',note:'📊 시황 「요약」 설명 팝업(#m3HnlPop)을 2022~2027년 6개년으로 확장하고 숫자 양식을 「만㎥ (전년 대비 ±증감만㎥ · ±%)」로 100% 통일 — ① 2022년 하락 전환 58.6만㎥ (-11.5만㎥ · -16.4%)·고점(2021년 70.1만㎥) 대비 감소·부천 6곳 2위 19.0%·15곳 시장 -16.1% ② 2023년 보합 58.3만㎥ (-0.3만㎥ · -0.4%)·전년 수준 유지·부천 6곳 1위 19.6% ③ 2024년 시황 대비 선방 52.8만㎥ (-5.5만㎥ · -9.5%)·전년(58.3만㎥) 대비 줄었으나 반사이익으로 시황 대비 선방·부천 6곳 1위 19.2% ④ 2025년 급락 39.6만㎥ (-13.2만㎥ · -24.9%)·15곳 -11.4% ⑤ 2026년 예상 44.5만㎥ (+4.9만㎥ · +12.3%)·2024년 대비 -8.3만㎥ · -15.7% ⑥ 2027년 목표 48.0만㎥ (+3.5만㎥ · +7.9%)·전망 402~414만㎥ · 0~+3.0% · 부천 6곳 점유율·순위와 15곳 시장 YoY는 nearby_competitors_2021_2025.json 원값으로 검증'}, 
   {ver:'V2.7.9',date:'2026-12-25',note:'📊 시황 「요약」 탭을 부천공장 실적·전략 중심으로 전면 개편 — ① 진단 카드: 라벨 「부천공장 요약」 · 제목 「부천공장 회복세 · 2027 목표 48만㎥」 · 핵심 1줄 「\'24 52.8 → \'25 39.6(-24.9%) → \'26E 44.5(+12.3%) → \'27목표 48.0만㎥(+7.9%)」 + ⓘ 버튼(#m3HnlBtn)·설명 팝업(#m3HnlPop, 기본 접힘: 2024년 고실적 52.8만㎥–인근사 2곳 B/P 대보수 반사이익·부천 6곳 1위 19.2% / 2025년 급락 -24.9%–대보수 종료·시장 침체 15곳 -11.4% 기저효과 / 2026년 예상 44.5만㎥–점유율 회복 9.3%→11.1%·2024 대비 -15.7% / 2027년 목표 48.0만㎥–시장 저점 다지기 0~+3.0%·402~414만㎥를 크게 웃도는 +7.9%·+3.5만㎥) ② 보조 2줄: 「15곳 점유 \'25 9.3% → \'26E 11.1% · 2027년 시장 저점 다지기(0~+3.0%) 대비 목표 높음」·「허가 +46.4%(서부트럭 제외) · 착공 +6.5%(CJ·목동 제외)」+ CJ·목동 제외 ⓘ 유지 ③ 요약 그래프를 15곳 지수 차트 대신 「한일시멘트 부천공장 실적 추이 (2021~2027 목표)」 막대그래프로 교체: 70.1 / 58.6 / 58.3 / 52.8(대보수*) / 39.6 / 44.5(2026E 회색 점선) / 48.0만㎥(2027 목표 주황 점선) · 범례 「실적(협회 연보) · 2026E 예상 · 2027 목표」 ④ 하단을 「2027 목표(48만㎥) 달성 전략」 3가지(① 개인·단종·착공임박 현장 시공사·현장별 키맨 영업 강화 ② 부천대장·인천계양 신도시 민간·혼합 블록 선점 ③ 회복 중인 점유율(11.1%) 방어 및 이탈 거래처 재공략) + 「2028 권역 기회」 1줄(계양·대장 관급 물량 출하 시 인근사 쏠림 → 민수 낙수효과 기대 · 전국 시멘트협 2028 전망 3,968만t 보합 수준, 우리 권역 한정 기회)로 교체 ⑤ 2027년 시장 표현을 「회복 전망」에서 「저점 다지기」로 통일 ⑥ 추이·전망·근거 탭·V2.7.8 2027E 402/412/414·산출 근거 ⓘ·CJ·목동 제외 ⓘ 유지 · m3Reset 시 #m3HnlPop 초기화'},
   {ver:'V2.7.8',date:'2026-12-25',note:'📊 시황 2027E를 공식 전망 범위만으로 전면 교체(임의 하락 가정 -5.7% 제외) — ① 2027E: 하방 402만㎥(402×1.000 · 0.0% · 삼표산업 보수 전망·보합 · 25년 대비 -5.8% · 지수 59) / 기준 412만㎥(402×1.024 · +2.4% · 한국시멘트협회 전망 3,965만t · 25년 대비 -3.5% · 지수 61) / 상방 414만㎥(402×1.030 · +3.0% · 삼표산업 상단 전망 1억 300만㎥ · 25년 대비 -3.0% · 지수 61) ② 요약·추이 그래프 2027E 범위 바·라벨·하단 안내문·aria와 전망 표 3행 전부 교체(지수 모드 상 61 / 중 61 / 하 59) ③ 요약 진단 제목·요약문을 「출하 4년 연속 감소 · 2027년 회복 전망」「2027년 402~414만㎥」로 정정 ④ 탭3 「산출 근거 ⓘ」 팝업 산출식 3행·외부 공식 전망 5곳(시멘트협회 +2.4% · 삼표산업 0~+3.0% · 산업연구원 +1.8% · 건산연 +2.1%(주거 +0.4%) · 건정연 +2.5%)·한계 문구 교체'},
@@ -7737,6 +7750,9 @@ function renderVer(){
 }
 function openVer(){
   $('verTitle').textContent='🥚 레미콘 영업지도 · '+APP_VER;
+  var last=VER_HISTORY[VER_HISTORY.length-1];
+  var vf=$('verFirst');
+  if(vf)vf.textContent='📅 최초 제작일: '+(last?last.date:'2026-12-08')+' · 제작자: 이준규';
   renderVer();$('verModal').hidden=false;
 }
 function closeVer(){$('verModal').hidden=true}
@@ -7749,6 +7765,16 @@ $('eggTap').addEventListener('click',function(ev){
   if(EGG_TAPS>=6){EGG_TAPS=0;openVer()}
 });
 $('verClose').addEventListener('click',closeVer);
+/* V2.7.11 — 상단 왼쪽 제목 영역(한일시멘트 부천공장 · 레미콘 영업지도)을 1.5초 안 3연타 → 버전 창(기존 6연타 eggTap 유지) */
+var TITLE_TAPS=0,TITLE_LAST=0;
+(function(){
+  var t=$('topTitle');if(!t)return;
+  t.addEventListener('click',function(){
+    var now=Date.now();
+    TITLE_TAPS=(now-TITLE_LAST<=1500)?TITLE_TAPS+1:1;TITLE_LAST=now;
+    if(TITLE_TAPS>=3){TITLE_TAPS=0;openVer()}
+  });
+})();
 $('verModal').addEventListener('click',function(ev){if(ev.target===this)closeVer()});
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!$('verModal').hidden)closeVer()});
 
