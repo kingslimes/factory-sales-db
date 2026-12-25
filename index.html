@@ -1495,8 +1495,8 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
           <button class="ovchip prio-chip" id="prioChip" type="button" aria-pressed="false" title="관심·착공임박 현장만 보기">🔥⭐ 관심·착공임박 <span class="cnt" id="prioCnt">0</span></button>
           <button class="ovchip loc-chip" id="locBtn" type="button" aria-label="현재 내 위치로 이동" title="현재 내 위치로 이동">📍 내 위치</button>
           <div class="ov-br" id="exclBox" role="group" aria-label="지도 현장 표시 필터">
-            <button class="ovchip excl-chip on" id="ctToggleBtn" type="button" aria-pressed="true" title="계약 현장 숨김 (누르면 계약현장 포함)">계약현장 제외</button>
-            <button class="ovchip excl-chip on" id="govToggleBtn" type="button" aria-pressed="true" title="관리제외 현장 숨김 (누르면 관리제외 포함)">관리제외 제외</button>
+            <button class="ovchip excl-chip on" id="ctToggleBtn" type="button" aria-pressed="true" title="계약 현장 숨김 (누르면 계약현장 포함)">계약현장 숨김</button>
+            <button class="ovchip excl-chip on" id="govToggleBtn" type="button" aria-pressed="true" title="관리제외 현장 숨김 (누르면 관리제외 포함)">관리제외 숨김</button>
             <button class="ovchip excl-chip" id="ntGovBtn" type="button" aria-pressed="false" hidden>관급 포함</button>
           </div>
           <div class="routecard" id="routeCard" role="region" aria-label="거리 재기 결과" hidden></div>
@@ -2141,10 +2141,11 @@ function syncPlantUI(){
   syncReadOnlyUI();
   movePlantPill();
 }
-var APP_VER='V2.7.14';
+var APP_VER='V2.7.15';
 /* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.15',date:'2026-12-25',note:'✏️ 이중부정 문구 개선 — 지도 아래 토글 버튼 「관리제외 제외」 → 「관리제외 숨김」, 「계약현장 제외」 → 「계약현장 숨김」. 반대 상태(「관리제외 포함」·「계약현장 포함」)와 버튼 동작·필터는 그대로이고, 버튼 안내 툴팁(누르면 … 숨김) 문구도 함께 맞췄습니다. 데이터 상태값·Code.gs 변경 없음.'},
   {ver:'V2.7.14',date:'2026-12-25',note:'📐 「부천 | 서인천」 버튼 크기를 「🗺️ 지도 | 📋 목록」 탭과 100% 동일하게 통일 — ① 버튼 높이·글자 크기: 기본(390px 등) 30px·12.5px, PC(640px 이상) 34px·13.5px, 좁은 화면(380px 이하) 28px·12px로 지도·목록 탭(.tab)과 같은 값 ② 430px 이하에서 버튼을 26px·11.5px로 줄이던 예외 규칙을 없애 390px에서도 탭과 같은 30px·12.5px 유지 ③ 슬라이드 바깥 틀(.plantslide)도 탭 줄(.tabs)과 같은 gap 4px·padding 3px·모서리 11px·마진(기본 6px·PC 8px·380px 이하 5px)로 맞추고, 탭에 없던 1px 테두리를 없애 높이까지 똑같이 맞춤 ④ 슬라이드 강조 알약(plantPill) 위치·높이도 새 치수에 맞춰 그대로 따라가게 확인. Code.gs 변경 없음.'},
   {ver:'V2.7.13',date:'2026-12-25',note:'🧹 목록 탭 버튼의 「● NEW OO」 배지 제거 — 「🗺️ 지도 | 📋 목록」 탭 줄에서 「📋 목록」 버튼 안에 붙어 있던 NEW 총계 배지(tabNewBadge)와 전용 CSS(.tab .newmini)를 지웠습니다. 부천·서인천 모두 탭 버튼은 「📋 목록」 글자만 보이고, 목록 안 개별 현장 카드의 NEW 배지·착공임박 배지와 첫 화면 「권역별 현장」 제목 옆 NEW 배지는 그대로입니다. 지도 | 목록 2칸 전체 폭·매뉴얼 버튼 0건·제목 3연타 버전 창(#verModal) 유지.'},
   {ver:'V2.7.12',date:'2026-12-25',note:'🧹 📘 매뉴얼 버튼 제거 — 「지도 | 목록」 탭 줄 오른쪽 끝의 「📘 매뉴얼」 버튼과 전용 CSS(.tabs .manlink)를 지워 탭을 지도·목록 2칸 전체 폭 레이아웃으로 되돌렸습니다. 매뉴얼 PDF 링크는 앱 안에 0건입니다. 상단 왼쪽 제목 3연타 버전 창(#verModal)·최초 제작일 배지·시황·관리 스코어·관리자·부천 | 서인천 등 기존 기능은 그대로입니다.'},
@@ -5006,13 +5007,13 @@ function renderMapControls(){
   }else{
     ct.hidden=false;gv.hidden=false;ng.hidden=true;
     ct.classList.toggle('on',!CT_ON);
-    ct.textContent=CT_ON?'계약현장 포함':'계약현장 제외';
+    ct.textContent=CT_ON?'계약현장 포함':'계약현장 숨김';
     ct.setAttribute('aria-pressed',CT_ON?'false':'true');
-    ct.title=CT_ON?'계약 현장까지 모두 표시 (누르면 계약현장 제외)':'계약 현장 숨김 (누르면 계약현장 포함)';
+    ct.title=CT_ON?'계약 현장까지 모두 표시 (누르면 계약현장 숨김)':'계약 현장 숨김 (누르면 계약현장 포함)';
     gv.classList.toggle('on',!EXCL_ON);
-    gv.textContent=EXCL_ON?'관리제외 포함':'관리제외 제외';
+    gv.textContent=EXCL_ON?'관리제외 포함':'관리제외 숨김';
     gv.setAttribute('aria-pressed',EXCL_ON?'false':'true');
-    gv.title=EXCL_ON?'관리제외 현장까지 모두 표시 (누르면 관리제외 제외)':'관리제외 현장 숨김 (누르면 관리제외 포함)';
+    gv.title=EXCL_ON?'관리제외 현장까지 모두 표시 (누르면 관리제외 숨김)':'관리제외 현장 숨김 (누르면 관리제외 포함)';
   }
 }
 function syncHomeMapChrome(){
