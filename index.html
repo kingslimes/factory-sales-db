@@ -35,6 +35,8 @@
   --mgmt:#5b21b6;--mgmt-soft:#f3ecff;--mgmt-line:#d8c9f5;
   --dem:#92400e;--dem-soft:#fdf3e3;--dem-line:#e6c9a4;
   --pri:#153f86;--pri-soft:#e8eef7;
+  --confirm:#16a34a;--confirm-ink:#15803d;--confirm-soft:#e7f6ec;--confirm-line:#a7dcb9;   /* V2.7.16 확인 = 차분한 초록 ✓ */
+  --hot:#dc2626;--hot-ink:#b91c1c;--hot-soft:#fdecec;--hot-line:#f3b4b0;                   /* V2.7.16 착공임박·관심 = 빨강 🔥·⭐ */
   --dot:#9aa3af;--bd:#9aa3af;
   --r-sm:8px;--r:16px;--r-lg:16px;
   --shadow:0 1px 2px rgba(15,23,42,.05),0 6px 18px rgba(15,23,42,.06);
@@ -60,6 +62,8 @@
     --mgmt:#c6b6ff;--mgmt-soft:#2e2350;--mgmt-line:#4c3a75;
     --dem:#e7b985;--dem-soft:#2c2115;--dem-line:#4b3722;
     --pri:#8fb6f5;--pri-soft:#1b2b45;
+    --confirm:#4ade80;--confirm-ink:#86efac;--confirm-soft:#13301f;--confirm-line:#1f6b45;
+    --hot:#f87171;--hot-ink:#fca5a5;--hot-soft:#3a1710;--hot-line:#7a3a2b;
     --shadow:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.35);
     --lock-bg:radial-gradient(1200px 500px at 50% -10%,#16263c 0%,rgba(22,38,60,0) 60%),#0b1320;
     --lock-bar:linear-gradient(90deg,#3b82f6,#60a5fa);
@@ -300,24 +304,29 @@ section[hidden]{display:none!important}
 .rbadges .badge{font-size:10.5px;padding:1px 6px}
 .phmin{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:var(--steel);background:var(--panel2);border-radius:999px;padding:1px 7px;vertical-align:2px}
 .phmin[hidden]{display:none!important}
-/* 우선표시(관심·착공임박): 카드 배경은 중립, 왼쪽 선 + 점·배지로만 */
+/* 우선표시(관심·착공임박): 카드 배경은 중립, 왼쪽 선 + 배지로만 — V2.7.16 관심·착공임박 둘 다 빨강 계열(🔥/⭐ 아이콘으로 구분) */
 .site.p-관심,.site.p-착공임박{background:var(--panel)}
-.site.p-관심{border-left-color:var(--pri)}
-.site.p-착공임박{border-left-color:var(--hanil)}
+.site.p-관심{border-left-color:var(--hot)}
+.site.p-착공임박{border-left-color:var(--hot)}
 .site.p-관심 .site-nm,.site.p-착공임박 .site-nm{color:var(--ink);font-weight:800}
+/* V2.7.16 — 관심·착공임박 + 기간 경과: 회색으로 흐리지 않고 왼쪽 선을 더 굵은 빨강으로 강조 */
+.site.p-aged{border-left-width:4px;border-left-color:#dc2626}
 .pbadge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;background:var(--panel2);border:1px solid var(--line2);color:var(--muted);padding:1px 6px;border-radius:5px;white-space:nowrap}
 /* hidden 배지는 확실히 숨긴다 — display:inline-flex 가 [hidden] 을 덮어써 관심만 켜도 착공임박이 함께 보이던 문제(V1.77) */
 .pbadge[hidden]{display:none!important}
 .pbadge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--bd,#9aa3af)}
-.pbadge.p-관심{--bd:var(--pri)}
-.pbadge.p-착공임박{--bd:var(--hanil)}
-/* 착공임박은 불 모양(🔥)이 표시 역할을 하므로 앞 점을 빼고 글자만 남긴다 — 점·불이 겹쳐 보이지 않고 배지도 9px 좁아져 긴 이름에서 줄바꿈이 줄어든다(V1.84) */
-.pbadge.p-착공임박::before{display:none}
+.pbadge.p-관심{--bd:var(--hot);background:var(--hot-soft);border-color:var(--hot-line);color:var(--hot-ink)}
+.pbadge.p-착공임박{--bd:var(--hot);background:var(--hot-soft);border-color:var(--hot-line);color:var(--hot-ink)}
+/* V2.7.16 — 착공임박=🔥·관심=⭐ 아이콘이 표시 역할을 하므로 앞 점을 빼고 글자만 남긴다(긴 이름에서 줄바꿈이 줄어든다) */
+.pbadge.p-관심::before,.pbadge.p-착공임박::before{display:none}
+/* ⏰ 기간 경과(우선표시) — 관심·착공임박이 기간 경과여도 회색으로 흐리지 않고 빨강 강조하며, 오래된 급한 현장임을 함께 보여 준다(V2.7.16) */
+.agebadge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:800;letter-spacing:.01em;color:var(--hot-ink);background:var(--hot-soft);border:1px solid var(--hot-line);border-radius:5px;padding:1px 6px;line-height:1.4;vertical-align:1px;white-space:nowrap}
+.agebadge[hidden]{display:none!important}
 .pwrap{display:inline-flex;gap:4px;flex-wrap:wrap}
 .pwrap[hidden]{display:none}
 .pbtn{font-size:12.5px;font-weight:800;border:1px solid var(--line);border-radius:var(--r-sm);padding:5px 9px;min-height:34px;background:var(--panel);color:var(--muted)}
-.pbtn.on.관심{border-color:var(--pri);background:var(--pri-soft);color:var(--pri)}
-.pbtn.on.착공임박{border-color:var(--hanil);background:var(--hanil-soft);color:var(--hanil-ink)}
+.pbtn.on.관심{border-color:var(--hot);background:var(--hot-soft);color:var(--hot-ink)}
+.pbtn.on.착공임박{border-color:var(--hot);background:var(--hot-soft);color:var(--hot-ink)}
 /* 사업계획승인(노랑)·관리처분인가(보라): 채도 낮춘 왼쪽 선 + 작은 배지 */
 .site.g-gosi{border-left-color:var(--gosi-line);background:var(--panel);border-color:var(--line);box-shadow:var(--shadow)}
 .site.g-gosi .site-nm{font-weight:800}
@@ -353,6 +362,7 @@ section[hidden]{display:none!important}
 .chip.on.acc{border-color:var(--accent);background:var(--accent);color:var(--accent-fg)}
 .chip.on.oth{border-color:var(--dim);background:var(--dim);color:#fff}
 .chip.on.mix{border-color:var(--mgmt);background:var(--mgmt);color:#fff}
+.chip.on.p-hot{border-color:#dc2626;background:#dc2626;color:#fff}   /* V2.7.16 우선표시 칩 ON = 빨강 */
 /* V2.33 — 현장상태·관리제외 세그먼트 버튼(부신이 도면 .plan-row 스타일) · V2.34 바깥 트랙 배경색을 편집창(--panel2)과 구분 */
 .seg-row{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--seg-track)}
 .seg-row button{flex:1 1 0;min-width:0;min-height:36px;padding:0 5px;border:0;border-radius:9px;background:transparent;color:var(--seg-ink);font-weight:800;font-size:13px;letter-spacing:-.02em;white-space:nowrap;transition:background .15s ease,color .15s ease,box-shadow .15s ease}
@@ -639,11 +649,13 @@ section[hidden]{display:none!important}
 .maplegend i.lgov{background:var(--steel);color:#fff;font-size:8px;font-weight:900;line-height:11px;text-align:center;border:1px solid #fff;box-shadow:0 0 0 1px var(--line);font-style:normal}
 /* 핀 범례 점: 실제 핀 색(JS 인라인)과 일치시켜야 하므로 색상은 유지, 크기는 11px로 통일 */
 .pin-gosi{background:#ffd23f}
-.pin-red{background:#e23b2e}
+.pin-confirm{background:#16a34a}
+.pin-hot{background:#dc2626}
 .pin-blue{background:#2563eb}
 .pin-gray{background:#9ca3af}
 .pin-excl{background:#111827}
 .maplegend i.pin-sym{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;color:#fff;font-size:9px;font-weight:900;line-height:1;font-style:normal;vertical-align:-2px}
+.maplegend i.pin-sym.hot-emoji{font-size:8px;letter-spacing:0;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
 /* 📍 내 위치 핀 — 파란 점 + 퍼지는 링 + '내 위치' 라벨 (현장 핀과 구분) */
 .myloc-wrap{background:none;border:0}
 .myloc-pin{position:relative;display:block;width:30px;height:30px}
@@ -706,10 +718,13 @@ html.home-map #map .nv-pin-wrap.nt-moving .ntlbl{display:block;visibility:visibl
 .nv-dot{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.38);box-sizing:content-box;color:#fff;font-size:9.5px;font-weight:900;line-height:1;user-select:none}
 .nv-dot.gosi{color:#1a1e22}
 .nv-dot.pend{border:2.5px solid #dc2626;box-shadow:0 0 0 1.5px rgba(220,38,38,.35)}
+/* V2.7.16 — 🔥착공임박·⭐관심 핀(빨강) · 기간 경과가 지나도 회색 대신 더 강한 빨강 + 흰 테두리·진한 빨강 링으로 최우선 강조 */
+.nv-dot.hot{background:#dc2626}
+.nv-dot.hot-urgent{border:2.5px solid #fff;box-shadow:0 0 0 2.5px #991b1b,0 2px 5px rgba(0,0,0,.45)}
 .nv-pin-wrap .pin-badges{position:absolute;bottom:calc(100% - 2px);left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:1px;z-index:3;pointer-events:none;white-space:nowrap}
 .nv-pin-wrap .pin-badges .govpin,.nv-pin-wrap .pin-badges .firepin,.nv-pin-wrap .pin-badges .lovepin{position:static;transform:none}
 .nv-pin-wrap .dem-sym{display:inline-flex;align-items:center;justify-content:center;width:11px;height:11px;box-sizing:border-box;border-radius:50%;border:1.2px solid #fff;color:#fff;font-size:7.5px;font-weight:900;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.35);pointer-events:none}
-.nv-pin-wrap .dem-sym.cfm{background:#e23b2e}
+.nv-pin-wrap .dem-sym.cfm{background:#16a34a}
 .nv-pin-wrap .dem-sym.un{background:#2563eb}
 .nv-pin-wrap .pin-new-tip{visibility:hidden;position:absolute;left:calc(100% + 1px);top:50%;transform:translateY(-50%);background:var(--danger);color:#fff;font-size:8.5px;font-weight:900;padding:1px 3.5px;border-radius:999px;border:1px solid #fff;line-height:1.15;box-shadow:0 1px 2px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;z-index:4}
 #map.zoom-new .nv-pin-wrap .pin-new-tip{visibility:visible}
@@ -736,10 +751,10 @@ html.home-map #map .nv-pin-wrap.nt-moving .ntlbl{display:block;visibility:visibl
 .govpin{display:flex;align-items:center;justify-content:center;width:11px;height:11px;box-sizing:border-box;border-radius:50%;background:var(--steel);color:#fff;font-size:6.5px;font-weight:900;line-height:1;letter-spacing:0;border:1.2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.35);pointer-events:none}
 /* 🔥 착공임박 '불' 배지 — '관' 배지와 짝이 되게 같은 원형 칩으로 만들되, 주황 테두리+흰 링에 불(🔥)을 넣어 색만 다르게 읽히게 한다(V1.85) */
 .firepin-wrap{background:none;border:0}
-.firepin{display:flex;align-items:center;justify-content:center;width:9px;height:9px;box-sizing:border-box;border-radius:50%;background:#fff8f1;font-size:6px;line-height:1;letter-spacing:0;border:1px solid #f97316;box-shadow:0 0 0 1px #fff,0 1px 2px rgba(0,0,0,.35);pointer-events:none;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
-.maplegend i.lfire{background:#fff8f1;border:1.5px solid #f97316;font-size:8px;line-height:8px;text-align:center;font-style:normal;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
-.lovepin{display:flex;align-items:center;justify-content:center;width:9px;height:9px;box-sizing:border-box;border-radius:50%;background:#fefce8;font-size:6px;line-height:1;letter-spacing:0;border:1px solid #eab308;box-shadow:0 0 0 1px #fff,0 1px 2px rgba(0,0,0,.35);pointer-events:none;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
-.maplegend i.lheart{background:#fefce8;border:1.5px solid #eab308;font-size:8px;line-height:8px;text-align:center;font-style:normal;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.firepin{display:flex;align-items:center;justify-content:center;width:9px;height:9px;box-sizing:border-box;border-radius:50%;background:#fff1f2;font-size:6px;line-height:1;letter-spacing:0;border:1px solid #dc2626;box-shadow:0 0 0 1px #fff,0 1px 2px rgba(0,0,0,.35);pointer-events:none;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.maplegend i.lfire{background:#fff1f2;border:1.5px solid #dc2626;font-size:8px;line-height:8px;text-align:center;font-style:normal;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.lovepin{display:flex;align-items:center;justify-content:center;width:9px;height:9px;box-sizing:border-box;border-radius:50%;background:#fff1f2;font-size:6px;line-height:1;letter-spacing:0;border:1px solid #dc2626;box-shadow:0 0 0 1px #fff,0 1px 2px rgba(0,0,0,.35);pointer-events:none;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.maplegend i.lheart{background:#fff1f2;border:1.5px solid #dc2626;font-size:8px;line-height:8px;text-align:center;font-style:normal;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
 .leaflet-popup-content{color:#111827;font-size:12.5px;line-height:1.55;margin:10px 12px}
 .leaflet-popup-content-wrapper{color:#111827}
 .mappop{color:#1f2937;font-size:12.5px;line-height:1.55}
@@ -978,8 +993,8 @@ html.home-map #map{position:absolute;inset:0;width:100%;height:100%;min-height:0
 .ovchip.on{background:linear-gradient(180deg,#2d588a,#1e3a5f);border-color:#1e3a5f;color:#fff}
 .ovchip[hidden]{display:none!important}
 .prio-chip{position:absolute;top:10px;left:10px;z-index:520;min-height:32px;padding:0 11px;font-size:12px}
-.prio-chip .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:18px;padding:0 5px;border-radius:999px;background:#fde68a;color:#7c2d12;font-size:10.5px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
-.prio-chip.on .cnt{background:#fff;color:#1e3a5f}
+.prio-chip .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:18px;padding:0 5px;border-radius:999px;background:var(--hot-soft);color:var(--hot-ink);font-size:10.5px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.prio-chip.on .cnt{background:#dc2626;color:#fff}
 .prio-chip:disabled{cursor:default;background:#eef2f7;border-color:#c9d4e2;color:#7a8aa0;box-shadow:0 1px 3px rgba(15,23,42,.12)}
 .prio-chip:disabled .cnt{background:#dde5ef;color:#64748b}
 .loc-chip{position:absolute;bottom:10px;left:10px;z-index:520;min-height:32px;padding:0 11px;border-color:#a9d9e4;color:#0e7490;background:rgba(255,255,255,.97)}
@@ -1009,8 +1024,9 @@ html.home-map #map{position:absolute;inset:0;width:100%;height:100%;min-height:0
 .legitem i.pin-smile,.legitem i.pin-fac,.legitem i.pin-dem{background:none;width:12px;height:12px;border-radius:0}
 .legitem i.pin-smile svg,.legitem i.pin-fac svg,.legitem i.pin-dem svg{display:block;width:12px;height:12px}
 .legitem i.lmgmt{width:8px;height:8px;background:#7c3aed;border-radius:1px;transform:rotate(45deg);margin:0 2px}
-.legitem i.lheart{background:#fefce8;border:1.5px solid #eab308;font-size:8px;line-height:8px;text-align:center;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;width:11px;height:11px}
-.legitem i.lfire{background:#fff8f1;border:1.5px solid #f97316;font-size:8px;line-height:8px;text-align:center;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;width:11px;height:11px}
+.legitem i.lheart{background:#fff1f2;border:1.5px solid #dc2626;font-size:8px;line-height:8px;text-align:center;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;width:11px;height:11px}
+.legitem i.lfire{background:#fff1f2;border:1.5px solid #dc2626;font-size:8px;line-height:8px;text-align:center;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;width:11px;height:11px}
+.legitem i.pin-sym.hot-emoji{font-size:8px;letter-spacing:0;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
 .legitem i.pin-sym{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;color:#fff;font-size:8px;font-weight:900;line-height:1}
 .legitem i.lgov{background:var(--steel);color:#fff;font-size:7px;font-weight:900;line-height:10px;text-align:center;border:1px solid #fff;box-shadow:0 0 0 1px var(--line);width:11px;height:11px;border-radius:50%}
 .legitem i.ntdot-lg{width:11px;height:11px;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(17,24,39,.22)}
@@ -2141,10 +2157,11 @@ function syncPlantUI(){
   syncReadOnlyUI();
   movePlantPill();
 }
-var APP_VER='V2.7.15';
+var APP_VER='V2.7.16';
 /* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.16',date:'2026-12-25',note:'🎨 핀·배지 색 의미 개선 — 확인(✓) = 차분한 초록(#16a34a, 기존 빨강 → 초록), 착공임박·관심 = 빨강(#dc2626) + 기존 🔥/⭐ 아이콘으로 구분. 관심·착공임박 현장이 기간 경과여도 회색으로 내리지 않고 흰 테두리·진한 빨강 링 + z-index 최상위로 가장 강하게 표시(목록 카드도 회색 대신 빨강 강조 + ⏰ 기간 경과 배지). 범례·목록 카드 배지·상세 팝업·편집창 우선표시 칩·상단 관심·착공임박 칩까지 같은 색·아이콘으로 통일. 미확인(?) 파랑·관리처분인가 보라·해체·철거 갈색·당사계약 스마일·사업계획승인 노랑은 그대로, Code.gs 변경 없음.'},
   {ver:'V2.7.15',date:'2026-12-25',note:'✏️ 이중부정 문구 개선 — 지도 아래 토글 버튼 「관리제외 제외」 → 「관리제외 숨김」, 「계약현장 제외」 → 「계약현장 숨김」. 반대 상태(「관리제외 포함」·「계약현장 포함」)와 버튼 동작·필터는 그대로이고, 버튼 안내 툴팁(누르면 … 숨김) 문구도 함께 맞췄습니다. 데이터 상태값·Code.gs 변경 없음.'},
   {ver:'V2.7.14',date:'2026-12-25',note:'📐 「부천 | 서인천」 버튼 크기를 「🗺️ 지도 | 📋 목록」 탭과 100% 동일하게 통일 — ① 버튼 높이·글자 크기: 기본(390px 등) 30px·12.5px, PC(640px 이상) 34px·13.5px, 좁은 화면(380px 이하) 28px·12px로 지도·목록 탭(.tab)과 같은 값 ② 430px 이하에서 버튼을 26px·11.5px로 줄이던 예외 규칙을 없애 390px에서도 탭과 같은 30px·12.5px 유지 ③ 슬라이드 바깥 틀(.plantslide)도 탭 줄(.tabs)과 같은 gap 4px·padding 3px·모서리 11px·마진(기본 6px·PC 8px·380px 이하 5px)로 맞추고, 탭에 없던 1px 테두리를 없애 높이까지 똑같이 맞춤 ④ 슬라이드 강조 알약(plantPill) 위치·높이도 새 치수에 맞춰 그대로 따라가게 확인. Code.gs 변경 없음.'},
   {ver:'V2.7.13',date:'2026-12-25',note:'🧹 목록 탭 버튼의 「● NEW OO」 배지 제거 — 「🗺️ 지도 | 📋 목록」 탭 줄에서 「📋 목록」 버튼 안에 붙어 있던 NEW 총계 배지(tabNewBadge)와 전용 CSS(.tab .newmini)를 지웠습니다. 부천·서인천 모두 탭 버튼은 「📋 목록」 글자만 보이고, 목록 안 개별 현장 카드의 NEW 배지·착공임박 배지와 첫 화면 「권역별 현장」 제목 옆 NEW 배지는 그대로입니다. 지도 | 목록 2칸 전체 폭·매뉴얼 버튼 0건·제목 3연타 버전 창(#verModal) 유지.'},
@@ -3574,7 +3591,7 @@ function subText(){
   /* ◆ 관리처분인가 모아보기 — ? 미방문 · ! 방문 건수 힌트(V2.38) */
   if(cur.mode==='mgmt'){
     var mu=0,mv=0,mex=0;cur.sites.forEach(function(x){if(isStruck(x)){mex++;return}if(isVisited(x))mv++;else mu++});
-    return nf(mu+mv)+'곳'+(rnn?' · NEW '+rnn:'')+' · ? 미방문 '+nf(mu)+' · ! 방문 '+nf(mv)+(mex?' · 관리제외 '+nf(mex):'');
+    return nf(mu+mv)+'곳'+(rnn?' · NEW '+rnn:'')+' · ? 미방문 '+nf(mu)+' · ✓ 방문 '+nf(mv)+(mex?' · 관리제외 '+nf(mex):'');
   }
   var t=(isAll?(cur.name==='전체 검색'?'전 권역에서 "'+F.q+'" 검색':nf(cur.sites.length)+'곳')
     :((occ?occ+' — ':(cur.manual?'수기 입력 — ':''))+'신축 '+nf(cur.sites.length)+'곳'))+(rnn?' · NEW '+rnn:'');
@@ -3774,7 +3791,8 @@ function card(s){
   var bd=el('span','badge',s.st);bgr.appendChild(bd);
   var nb=el('span','newbadge','NEW');bgr.appendChild(nb);
   var wb=el('span','weekbadge','⏰ 1주 경과');bgr.appendChild(wb);
-  var pwrap=el('span','pwrap'),pbk=el('span','pbadge p-착공임박','🔥 착공임박'),pbg=el('span','pbadge p-관심','관심');
+  var ab=el('span','agebadge','⏰ 기간 경과');bgr.appendChild(ab);
+  var pwrap=el('span','pwrap'),pbk=el('span','pbadge p-착공임박','🔥 착공임박'),pbg=el('span','pbadge p-관심','⭐ 관심');
   pwrap.appendChild(pbk);pwrap.appendChild(pbg);bgr.appendChild(pwrap);
   var xb=el('span','xbadge');bgr.appendChild(xb);
   var phb=el('span','phmin');bgr.appendChild(phb);
@@ -3837,12 +3855,14 @@ function card(s){
     c.className=cardClass(s,!!c.querySelector('.editor'));
     c.style.setProperty('--bd',dotFor(s.st));
     bd.textContent=s.st;
-    if(mvb){var mv=isVisited(s);mvb.textContent=mv?'!':'?';mvb.className='mgmtvb '+(mv?'cfm':'un');mvb.title=mv?'관리처분인가 · 방문 확인':'관리처분인가 · 미방문';mvb.setAttribute('aria-label',mv?'관리처분인가 방문 확인':'관리처분인가 미방문')}
+    if(mvb){var mv=isVisited(s);mvb.textContent=mv?'✓':'?';mvb.className='mgmtvb '+(mv?'cfm':'un');mvb.title=mv?'관리처분인가 · 방문 확인':'관리처분인가 · 미방문';mvb.setAttribute('aria-label',mv?'관리처분인가 방문 확인':'관리처분인가 미방문')}
     paintReasons(c,s);
     xb.hidden=!isPendingExclude(s);if(!xb.hidden)xb.textContent=pendLabel(s);
     var isN=isNew(s);nb.hidden=!isN;
+    var _prioNow=hasPrio(s,'착공임박')||hasPrio(s,'관심'),_agedPrio=_prioNow&&!isStruck(s)&&isSiteAged(s);   /* V2.7.16 — 관심·착공임박 + 기간 경과는 회색 대신 빨강 강조 + ⏰ 기간 경과 배지 */
     var _ro=roNow();eb.hidden=_ro;cb.hidden=_ro;ok2.hidden=!isN||_ro;   /* V2.7.3 — 읽기 전용이면 편집·사진·확인 숨김 */
-    wb.hidden=!isWeekAlert(s);
+    wb.hidden=!(isWeekAlert(s)&&!_agedPrio);
+    ab.hidden=!_agedPrio;
     var pn=(s.photos||[]).length;phb.hidden=!pn;if(pn)phb.textContent='📷'+(pn>1?' '+pn:'');
     pbg.hidden=!hasPrio(s,'관심');pbk.hidden=!hasPrio(s,'착공임박');pwrap.hidden=pbg.hidden&&pbk.hidden;
     arV.textContent=(Number(s.ar)||0)?nf(s.ar)+'㎡':'-';
@@ -3893,6 +3913,7 @@ function openEditorByPk(pk){
 function cardClass(s,editing){
   return 'site'+(isStruck(s)&&!(cur&&cur.mode==='excl')?' c-struck':'')+(s.tier1?' c-tier1':'')
     +(hasPrio(s,'착공임박')?' p-착공임박':hasPrio(s,'관심')?' p-관심':'')
+    +(((hasPrio(s,'착공임박')||hasPrio(s,'관심'))&&!isStruck(s)&&isSiteAged(s))?' p-aged':'')
     +(s.gb==='사업계획승인'?' g-gosi':'')+(s.gb==='관리처분인가'?' g-mgmt':'')
     +(s.ct==='한일'?' c-한일':s.ct==='타사'?' c-타사':s.ct==='한일+타사'?' c-mixed':'')
     +(isPendingExclude(s)?' pending-excl':'')+(editing?' editing':'');
@@ -4297,9 +4318,9 @@ function editor(s,paint){
   /* 9) 우선표시 */
   var prc=el('div','chips');
   /* 🔥착공임박·⭐관심은 배타 선택 — 하나를 켜면 다른 하나는 자동으로 꺼진다(V2.16) */
-  function syncPrio(){[].forEach.call(prc.children,function(x){x.className='chip'+(hasPrio(s,x.getAttribute('data-prio'))?' on':'')})}
+  function syncPrio(){[].forEach.call(prc.children,function(x){x.className='chip'+(hasPrio(s,x.getAttribute('data-prio'))?' on p-hot':'')})}
   [['착공임박','🔥 착공임박'],['관심','⭐ 관심']].forEach(function(o){
-    var b=el('button','chip'+(hasPrio(s,o[0])?' on':''),o[1]);b.type='button';b.setAttribute('data-prio',o[0]);
+    var b=el('button','chip'+(hasPrio(s,o[0])?' on p-hot':''),o[1]);b.type='button';b.setAttribute('data-prio',o[0]);
     b.onclick=function(){
       /* 관심·착공임박을 눌러도 편집창은 닫지 않는다 — 칩·카드 강조만 바로 바뀌고, 완료할 때 리스트 순서를 다시 맞춘다(V2.3) */
       save('prio',togglePrio(s,o[0]),{fail:function(){syncPrio()}});   /* save가 s.prio를 먼저 바꾸고 시트에 저장한다 */
@@ -4974,11 +4995,11 @@ function renderLegend(){
       +'<span class="legitem"><i class="pin-smile">'+legendSmiley()+'</i>당사계약</span>'
       +'<span class="legitem"><i class="lmgmt"></i>관리처분인가</span>'
       +'<span class="legitem"><i class="pin-dem">'+legendDemSvg()+'</i>해체·철거</span>'
-      +'<span class="legitem"><i class="pin-red pin-sym">!</i>확인</span>'
+      +'<span class="legitem"><i class="pin-confirm pin-sym">✓</i>확인</span>'
       +'<span class="legitem"><i class="pin-blue pin-sym">?</i>미확인</span>'
       +'<span class="legitem"><i class="pin-gray"></i>기간 경과</span>'
-      +'<span class="legitem"><i class="lheart">⭐</i>관심</span>'
-      +'<span class="legitem"><i class="lfire">🔥</i>착공임박</span>'
+      +'<span class="legitem"><i class="pin-hot pin-sym hot-emoji">⭐</i>관심</span>'
+      +'<span class="legitem"><i class="pin-hot pin-sym hot-emoji">🔥</i>착공임박</span>'
       +'<span class="legitem"><i class="pin-gosi"></i>사업계획승인</span>'
       +'<span class="legitem"><i class="pin-excl"></i>관리제외</span>'
       +'<span class="legitem"><i class="pin-fac">'+legendFacSvg()+'</i>레미콘 공장 ('+activeFacPlants().length+')</span>';
@@ -7187,19 +7208,21 @@ function smileySVG(pend){
 function isSiteAged(s){
   var d=ymd(s.chk);if(!d)return false;
   var n=diffDays(d);
-  if(hasPrio(s,'착공임박'))return n>=7;   /* 🔥착공임박 — 확인 후 7일이면 회색(V2.17) */
-  if(hasPrio(s,'관심'))return n>=14;      /* ⭐관심 — 확인 후 14일이면 회색(V2.17) */
+  if(hasPrio(s,'착공임박'))return n>=7;   /* 🔥착공임박 — 확인 후 7일이면 기간 경과(V2.17). V2.7.16부터 회색 대신 빨강 유지 */
+  if(hasPrio(s,'관심'))return n>=14;      /* ⭐관심 — 확인 후 14일이면 기간 경과(V2.17). V2.7.16부터 회색 대신 빨강 유지 */
   return n>21;                            /* 일반 현장은 21일 초과(V2.17) */
 }
 function pinColor(s){
   if(isExpiredExclude(s))return '';
   if(isStruck(s))return '#111827';
   if(isDemolish(s))return '#92400e';
+  /* V2.7.16 — 🔥착공임박·⭐관심은 기간 경과가 지나도 회색으로 내리지 않고 빨강 최우선 (일반 현장 기간 경과만 회색) */
+  if(hasPrio(s,'착공임박')||hasPrio(s,'관심'))return '#dc2626';
   if(isSiteAged(s))return '#9ca3af';
   if(s.gb==='관리처분인가')return '#7c3aed';
   if(s.gb==='사업계획승인')return '#ffd23f';
-  if(s.owner)return '#e23b2e';
-  if(s.chk||s.prio||(s.photos&&s.photos.length))return '#e23b2e';
+  /* V2.7.16 — 확인(✓) = 차분한 초록 (기존 빨강 → 초록) */
+  if(s.owner||s.chk||(s.photos&&s.photos.length))return '#16a34a';
   return '#2563eb';
 }
 function applyNewTips(){
@@ -7251,20 +7274,22 @@ function drawMarkers(keepView){
     var latlng=fixedPinLL(s);
     var pend=isPendingExclude(s);
     var isConfirmed=isVisited(s);
-    var sym=isConfirmed?'<svg width="8" height="9" viewBox="0 0 8 10" style="display:block"><rect x="3" y="0.8" width="2" height="5" rx="1" fill="currentColor"/><circle cx="4" cy="8.3" r="1.2" fill="currentColor"/></svg>':'?';
+    var sym=isConfirmed?'<svg width="9" height="9" viewBox="0 0 12 12" style="display:block"><path d="M2.3 6.6l2.5 2.6 4.9-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'?';
     var isAged=isSiteAged(s);
     var isMgmt=(s.gb==='관리처분인가'&&!isStruck(s));
     var isDem=(isDemolish(s)&&!isStruck(s));
     var isGosi=(s.gb==='사업계획승인'&&!isStruck(s)&&!isAged);
     var isCt=!isStruck(s)&&(s.ct==='한일'||s.ct==='한일+타사');   /* 계약 현장 — 노란 스마일 핀 */
-    var showSym=!isStruck(s)&&!isDem&&!isAged;
+    var prioHot=!isStruck(s)&&(hasPrio(s,'착공임박')||hasPrio(s,'관심'));   /* V2.7.16 — 🔥착공임박·⭐관심 = 빨강 최우선 */
+    var hotUrgent=prioHot&&isAged;                                         /* 우선표시 + 기간 경과 = 흰 테두리·진한 빨강 링으로 가장 강하게 */
+    var showSym=!isStruck(s)&&!isDem&&(!isAged||prioHot);
     var core=isCt
       ? smileySVG(pend)
       : isMgmt
       ? '<span class="mgmtpin" style="'+(pend?'border-color:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.35)':'')+'">'+(showSym?'<span>'+sym+'</span>':'')+'</span>'
       : isDem
         ? demolishSVG(pend)
-        : '<span class="nv-dot'+(pend?' pend':'')+(isGosi?' gosi':'')+'" style="background:'+c+'">'+(showSym?sym:'')+'</span>';
+        : '<span class="nv-dot'+(pend?' pend':'')+(isGosi?' gosi':'')+(prioHot?' hot':'')+(hotUrgent?' hot-urgent':'')+'" style="background:'+c+'">'+(showSym?sym:'')+'</span>';
     var gov=(isGovSite(s)&&!isStruck(s))?'<span class="govpin">관</span>':'';
     var fire=(hasPrio(s,'착공임박')&&!isStruck(s))?'<span class="firepin">🔥</span>':'';
     var love=(hasPrio(s,'관심')&&!isStruck(s))?'<span class="lovepin">⭐</span>':'';
@@ -7273,7 +7298,7 @@ function drawMarkers(keepView){
     var tip=pend?('<span class="pin-excl-tip">'+esc(pendLabel(s))+'</span>')
       :(isNew(s)?'<span class="pin-new-tip">NEW</span>':'');
     var html='<div class="nv-pin-wrap">'+(badgesH?'<div class="pin-badges">'+badgesH+'</div>':'')+core+tip+'</div>';
-    var zi=isCt?780:(isMgmt?800:(isDem?750:(isStruck(s)?50:300)));
+    var zi=prioHot?900:(isCt?780:(isMgmt?800:(isDem?750:(isStruck(s)?50:300))));
     var mk=new naver.maps.Marker({
       position:new naver.maps.LatLng(latlng[0],latlng[1]),
       map:LMAP,
@@ -7294,8 +7319,9 @@ function drawMarkers(keepView){
       }).join('')+'</div>'
         +(phs.length>2?('<div class="mapphotos-more">외 '+nf(phs.length-2)+'장 · 전체 사진은 현장 상세/편집</div>'):'');
     }
-    var mgBadge=(s.gb==='관리처분인가')?(' <span class="mgmtvb '+(isConfirmed?'cfm':'un')+'" title="'+(isConfirmed?'관리처분인가 · 방문 확인':'관리처분인가 · 미방문')+'">'+(isConfirmed?'!':'?')+'</span>'):'';
-    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+mgBadge+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+(ownTxt?('<div class="mappop-own">최종 확인자: <b>'+esc(ownTxt)+'</b></div>'):'')+(memoTxt?('<div class="mappop-memo">📝 '+esc(memoTxt)+'</div>'):'')+'<div class="mappop-act"><button type="button" class="naver" data-naver="'+esc(String(s.id))+'">📍 네이버 지도</button><button type="button" class="distbtn" data-dist="'+esc(String(s.id))+'">🚚 거리 재기</button><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
+    var mgBadge=(s.gb==='관리처분인가')?(' <span class="mgmtvb '+(isConfirmed?'cfm':'un')+'" title="'+(isConfirmed?'관리처분인가 · 방문 확인':'관리처분인가 · 미방문')+'">'+(isConfirmed?'✓':'?')+'</span>'):'';
+    var prioBadge=prioHot?((hasPrio(s,'착공임박')?' <span class="pbadge p-착공임박">🔥 착공임박</span>':' <span class="pbadge p-관심">⭐ 관심</span>')+(hotUrgent?' <span class="agebadge">⏰ 기간 경과</span>':'')):'';
+    var pop='<div class="mappop"><b>'+esc(s.nm||s.ad)+(isNew(s)?' <span class="newbadge">NEW</span>':'')+mgBadge+prioBadge+'</b>'+esc(s.ad)+phH+(isDemolish(s)?('<br><b style="color:#92400e">🟤 해체·철거 · '+esc(String(s.gb))+'</b>'):'')+'<br>상태 '+esc(s.st)+(s.ar?(' · 연면적 '+nf(s.ar)+'㎡'):'')+((isPendingExclude(s))?('<br><b style="color:#dc2626">'+pendLabel(s)+'</b> ('+exReasons(s).join('·')+')'):'')+((isStruck(s))?('<br><b style="color:#111827">관리제외 ('+exReasons(s).join('·')+') · '+nf(exclDaysLeft(s))+'일 뒤 삭제</b>'):'')+'<br>'+el2+(ownTxt?('<div class="mappop-own">최종 확인자: <b>'+esc(ownTxt)+'</b></div>'):'')+(memoTxt?('<div class="mappop-memo">📝 '+esc(memoTxt)+'</div>'):'')+'<div class="mappop-act"><button type="button" class="naver" data-naver="'+esc(String(s.id))+'">📍 네이버 지도</button><button type="button" class="distbtn" data-dist="'+esc(String(s.id))+'">🚚 거리 재기</button><button type="button" data-pk="'+s.id+'">현장 상세/편집</button></div></div>';
     mk._openPop=function(){
       openInfoWin(mk,pop,function(root){
         var b=root.querySelector('button[data-pk]');
