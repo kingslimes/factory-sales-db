@@ -539,6 +539,37 @@ section[hidden]{display:none!important}
 .trbox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .trbox .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .trbox select,.trbox input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:var(--r-sm);padding:9px}
+/* ---------- V2.7.17 — 관리자 모드: 상단 슬라이드 탭(허용 명단 | 영업사원 | 비밀번호) ---------- */
+#admin{align-items:center;padding:14px 12px;overflow:hidden}
+.admbox{width:100%;max-width:400px;height:84vh;max-height:84vh;display:flex;flex-direction:column;padding:0;border-radius:20px;overflow:hidden;margin:0}
+.adm-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 12px 10px 18px;border-bottom:1px solid var(--line2);background:linear-gradient(180deg,var(--accent-soft),var(--panel))}
+.admbox .adm-head h2{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:0;padding:0;border:0;color:var(--ink)}
+.admbox .adm-head h2::after{display:none}
+.adm-sub{margin-top:1px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
+.adm-x{flex:none;width:32px;height:32px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:13px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center}
+.adm-x:active{background:var(--panel2)}
+.admslide{flex:none;position:relative;display:flex;gap:4px;margin:10px 14px 0;padding:3px;border-radius:11px;background:var(--seg-track)}
+.admslide .adm-pill{position:absolute;top:3px;bottom:3px;left:0;width:0;z-index:0;pointer-events:none;border-radius:8px;background:linear-gradient(180deg,#2d588a 0%,#1e3a5f 62%,#17304f 100%);box-shadow:0 1px 3px rgba(16,36,59,.32), inset 0 1px 0 rgba(255,255,255,.2);transition:transform .24s cubic-bezier(.22,.72,.24,1), width .24s cubic-bezier(.22,.72,.24,1)}
+.admslide .adm-seg{position:relative;z-index:1;flex:1 1 0;min-width:0;min-height:32px;padding:0 6px;border:0;border-radius:8px;background:transparent;color:var(--seg-ink);font-size:13px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;cursor:pointer}
+.admslide .adm-seg.on{color:#fff}
+.admslide .adm-seg:active{opacity:.86}
+.adm-key{flex:none;padding:9px 14px 8px;border-bottom:1px solid var(--line2);background:var(--panel)}
+.adm-key-l{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin:0 0 5px;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
+.adm-key-l span{font-size:10.5px;font-weight:700;color:var(--dim)}
+.adm-key input{display:block;width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:9px 10px;font-size:15px}
+.adm-key input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
+.adm-key .lockfoot{margin:6px 0 0;min-height:0;font-weight:700;color:var(--muted)}
+.adm-key .lockfoot:empty{display:none}
+.adm-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 14px 12px;scrollbar-width:none}
+.adm-body::-webkit-scrollbar{display:none}
+.adm-pane{display:none}
+.adm-pane.on{display:block;animation:admPaneIn .22s cubic-bezier(.2,.7,.3,1) both}
+@keyframes admPaneIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.adm-pane>*:first-child{margin-top:0;padding-top:12px;border-top:0}
+.adm-foot{flex:none;display:flex;gap:8px;padding:9px 14px 11px;border-top:1px solid var(--line2);background:var(--panel)}
+.adm-foot .btn{flex:1;min-height:40px;font-weight:800}
+@media (min-width:520px){.admbox{height:min(720px,84vh);max-height:82vh;border-radius:22px}}
+@media (prefers-reduced-motion:reduce){.adm-pane.on{animation:none}.admslide .adm-pill{transition:none}}
 .eggline{display:flex;justify-content:flex-end;margin:10px 2px 2px}
 .eggtap{background:none;border:0;padding:9px 4px;font:inherit;font-size:11px;line-height:1;color:var(--dim);opacity:.65;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
 .eggtap:focus-visible{opacity:.9;outline:1px dotted var(--dim);outline-offset:3px}
@@ -1654,52 +1685,75 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
   </div>
 </div>
 
+<!-- V2.7.17 — 관리자 모드: 업무보드처럼 상단 슬라이드 탭(허용 명단 | 영업사원 | 비밀번호)으로 정리. 기존 입력칸·버튼·목록 ID는 그대로 -->
 <div class="modal" id="admin" hidden>
-  <div class="mbox">
-    <div class="editbar"><button class="btn" id="adBack" type="button">← 뒤로</button><span></span></div>
-    <h2>⚙️ 관리자 모드</h2>
-    <div class="ad-sec">
-      <div class="e-lbl">내 비밀번호 변경 (지금 로그인한 사람)</div>
-      <input id="myCur" type="password" placeholder="현재 비밀번호" autocomplete="current-password">
-      <input id="myNew" type="password" placeholder="새 비밀번호 (4자 이상)" autocomplete="new-password">
-      <p class="lockfoot" id="myMsg"></p>
-      <div class="list-head"><button class="btn acc" id="mySave" type="button">내 비밀번호 변경</button></div>
+  <div class="mbox admbox">
+    <div class="adm-head">
+      <div>
+        <h2 id="admTitle">⚙️ 관리자 모드</h2>
+        <div class="adm-sub">허용 명단 · 영업사원 · 비밀번호</div>
+      </div>
+      <button class="adm-x" id="adClose" type="button" aria-label="닫기" title="닫기">✕</button>
     </div>
-    <div class="ad-sec">
-      <div class="e-lbl">관리자 비밀번호 변경</div>
-      <input id="adCur" type="password" placeholder="현재 관리자 비밀번호" autocomplete="off">
-      <input id="adAdm" type="password" placeholder="새 관리자 비밀번호 (4자 이상)" autocomplete="new-password">
+    <div class="admslide" id="admSlide" role="tablist" aria-label="관리자 메뉴">
+      <span class="adm-pill" id="admPill" aria-hidden="true"></span>
+      <button class="adm-seg on" type="button" role="tab" id="admTabUsers" aria-selected="true" aria-controls="admPaneUsers" data-adm-tab="users">허용 명단</button>
+      <button class="adm-seg" type="button" role="tab" id="admTabReps" aria-selected="false" aria-controls="admPaneReps" data-adm-tab="reps">영업사원</button>
+      <button class="adm-seg" type="button" role="tab" id="admTabSec" aria-selected="false" aria-controls="admPaneSec" data-adm-tab="sec">비밀번호</button>
+    </div>
+    <div class="adm-key">
+      <label class="adm-key-l" for="adCur">관리자 비밀번호 <span>명단 추가·제외·저장·인수인계·변경에 필요</span></label>
+      <input id="adCur" type="password" placeholder="관리자 비밀번호" autocomplete="off">
       <p class="lockfoot" id="adMsg"></p>
-      <div class="list-head"><button class="btn acc" id="adSave" type="button">관리자 비밀번호 변경</button></div>
     </div>
-    <div class="list-head"><button class="btn" id="adClose" type="button">닫기</button></div>
-    <div class="ad-reps">
-      <div class="e-lbl">영업사원 명단 관리 (쉼표 또는 줄바꿈으로 구분)</div>
-      <textarea id="adReps" rows="3" placeholder="유경종, 이준규, 현창섭 …"></textarea>
-      <p class="lockfoot" id="adRepsMsg"></p>
-      <div class="list-head"><button class="btn acc" id="adRepsSave" type="button">명단 저장</button></div>
+    <div class="adm-body" id="admBody">
+      <section class="adm-pane on" id="admPaneUsers" role="tabpanel" aria-labelledby="admTabUsers">
+        <div class="ad-sec">
+          <div class="e-lbl">허용 명단에 사내메일 추가 (한일 사내메일 @hanil.com만 · 등록해야 로그인·인증메일이 됩니다)</div>
+          <div class="row2">
+            <input id="nuName" type="text" placeholder="이름">
+            <input id="nuMail" type="text" placeholder="사내메일 또는 아이디" autocapitalize="off" spellcheck="false">
+          </div>
+          <p class="lockfoot" id="nuMsg"></p>
+          <div class="list-head"><button class="btn acc" id="nuAdd" type="button">명단에 추가</button></div>
+        </div>
+        <div class="ad-users" id="adUsers"></div>
+      </section>
+      <section class="adm-pane" id="admPaneReps" role="tabpanel" aria-labelledby="admTabReps" hidden>
+        <div class="ad-reps">
+          <div class="e-lbl">영업사원 명단 관리 (쉼표 또는 줄바꿈으로 구분)</div>
+          <textarea id="adReps" rows="3" placeholder="유경종, 이준규, 현창섭 …"></textarea>
+          <p class="lockfoot" id="adRepsMsg"></p>
+          <div class="list-head"><button class="btn acc" id="adRepsSave" type="button">명단 저장</button></div>
+        </div>
+        <div class="trbox">
+          <div class="e-lbl">영업사원 전입 / 전출 (현장 인수인계)</div>
+          <div class="row2">
+            <select id="trFrom" title="전출자"><option value="">전출자 선택</option></select>
+            <input id="trTo" list="repList" placeholder="전입자 이름">
+          </div>
+          <p class="lockfoot">전출자 이름이 적힌 모든 현장(담당자)과 권역 담당자를 전입자로 바꾸고, 명단에서 전출자를 뺍니다.</p>
+          <button class="btn acc" id="trGo" type="button" style="width:100%">현장 일괄 인수인계 및 명단 교체</button>
+          <p class="lockfoot" id="trMsg"></p>
+        </div>
+      </section>
+      <section class="adm-pane" id="admPaneSec" role="tabpanel" aria-labelledby="admTabSec" hidden>
+        <div class="ad-sec">
+          <div class="e-lbl">내 비밀번호 변경 (지금 로그인한 사람)</div>
+          <input id="myCur" type="password" placeholder="현재 비밀번호" autocomplete="current-password">
+          <input id="myNew" type="password" placeholder="새 비밀번호 (4자 이상)" autocomplete="new-password">
+          <p class="lockfoot" id="myMsg"></p>
+          <div class="list-head"><button class="btn acc" id="mySave" type="button">내 비밀번호 변경</button></div>
+        </div>
+        <div class="ad-sec">
+          <div class="e-lbl">관리자 비밀번호 변경 (위의 관리자 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다)</div>
+          <input id="adAdm" type="password" placeholder="새 관리자 비밀번호 (4자 이상)" autocomplete="new-password">
+          <div class="list-head"><button class="btn acc" id="adSave" type="button">관리자 비밀번호 변경</button></div>
+        </div>
+        <div class="list-head"><button class="btn" id="adLogout" type="button">이 기기에서 로그아웃</button></div>
+      </section>
     </div>
-    <div class="trbox">
-      <div class="e-lbl">영업사원 전입 / 전출 (현장 인수인계)</div>
-      <div class="row2">
-        <select id="trFrom" title="전출자"><option value="">전출자 선택</option></select>
-        <input id="trTo" list="repList" placeholder="전입자 이름">
-      </div>
-      <p class="lockfoot">전출자 이름이 적힌 모든 현장(담당자)과 권역 담당자를 전입자로 바꾸고, 명단에서 전출자를 뺍니다.</p>
-      <button class="btn acc" id="trGo" type="button" style="width:100%">현장 일괄 인수인계 및 명단 교체</button>
-      <p class="lockfoot" id="trMsg"></p>
-    </div>
-    <div class="ad-sec">
-      <div class="e-lbl">허용 명단에 사내메일 추가 (한일 사내메일 @hanil.com만 · 등록해야 로그인·인증메일이 됩니다)</div>
-      <div class="row2">
-        <input id="nuName" type="text" placeholder="이름">
-        <input id="nuMail" type="text" placeholder="사내메일 또는 아이디" autocapitalize="off" spellcheck="false">
-      </div>
-      <p class="lockfoot" id="nuMsg"></p>
-      <div class="list-head"><button class="btn acc" id="nuAdd" type="button">명단에 추가</button></div>
-    </div>
-    <div class="ad-users" id="adUsers"></div>
-    <div class="list-head"><button class="btn" id="adLogout" type="button">이 기기에서 로그아웃</button></div>
+    <div class="adm-foot"><button class="btn" id="adBack" type="button">← 뒤로</button></div>
   </div>
 </div>
 <datalist id="repList"></datalist>
@@ -2157,10 +2211,11 @@ function syncPlantUI(){
   syncReadOnlyUI();
   movePlantPill();
 }
-var APP_VER='V2.7.16';
+var APP_VER='V2.7.17';
 /* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.17',date:'2026-12-26',note:'⚙️ 관리자 모드 상단 슬라이드 탭 정리 — 관리자 창(#admin)을 업무보드 관리자 창처럼 상단 슬라이드 탭 「허용 명단 | 영업사원 | 비밀번호」 3개로 나눠 한 번에 한 패널만 보여 주도록 정리했습니다(탭 알약이 부드럽게 슬라이드). ① 허용 명단: 사내메일 추가 + 등록된 사용자 명단 ② 영업사원: 영업사원 명단 관리 + 전입/전출 인수인계 ③ 비밀번호: 내 비밀번호 변경 + 관리자 비밀번호 변경 + 이 기기에서 로그아웃. 관리자 비밀번호 입력칸과 안내 메시지(#adCur·#adMsg)는 탭 아래에 늘 보이게 두어 어느 탭에서든 추가·제외·저장·초기화·인수인계가 바로 됩니다. 창을 열 때마다 첫 탭(허용 명단)으로 초기화하고, 닫기는 오른쪽 위 ✕·뒤로는 아래 「← 뒤로」. 기존 입력칸·버튼·목록 ID와 핸들러는 하나도 바꾸지 않았습니다. Code.gs 변경 없음.'},
   {ver:'V2.7.16',date:'2026-12-25',note:'🎨 핀·배지 색 의미 개선 — 확인(✓) = 차분한 초록(#16a34a, 기존 빨강 → 초록), 착공임박·관심 = 빨강(#dc2626) + 기존 🔥/⭐ 아이콘으로 구분. 관심·착공임박 현장이 기간 경과여도 회색으로 내리지 않고 흰 테두리·진한 빨강 링 + z-index 최상위로 가장 강하게 표시(목록 카드도 회색 대신 빨강 강조 + ⏰ 기간 경과 배지). 범례·목록 카드 배지·상세 팝업·편집창 우선표시 칩·상단 관심·착공임박 칩까지 같은 색·아이콘으로 통일. 미확인(?) 파랑·관리처분인가 보라·해체·철거 갈색·당사계약 스마일·사업계획승인 노랑은 그대로, Code.gs 변경 없음.'},
   {ver:'V2.7.15',date:'2026-12-25',note:'✏️ 이중부정 문구 개선 — 지도 아래 토글 버튼 「관리제외 제외」 → 「관리제외 숨김」, 「계약현장 제외」 → 「계약현장 숨김」. 반대 상태(「관리제외 포함」·「계약현장 포함」)와 버튼 동작·필터는 그대로이고, 버튼 안내 툴팁(누르면 … 숨김) 문구도 함께 맞췄습니다. 데이터 상태값·Code.gs 변경 없음.'},
   {ver:'V2.7.14',date:'2026-12-25',note:'📐 「부천 | 서인천」 버튼 크기를 「🗺️ 지도 | 📋 목록」 탭과 100% 동일하게 통일 — ① 버튼 높이·글자 크기: 기본(390px 등) 30px·12.5px, PC(640px 이상) 34px·13.5px, 좁은 화면(380px 이하) 28px·12px로 지도·목록 탭(.tab)과 같은 값 ② 430px 이하에서 버튼을 26px·11.5px로 줄이던 예외 규칙을 없애 390px에서도 탭과 같은 30px·12.5px 유지 ③ 슬라이드 바깥 틀(.plantslide)도 탭 줄(.tabs)과 같은 gap 4px·padding 3px·모서리 11px·마진(기본 6px·PC 8px·380px 이하 5px)로 맞추고, 탭에 없던 1px 테두리를 없애 높이까지 똑같이 맞춤 ④ 슬라이드 강조 알약(plantPill) 위치·높이도 새 치수에 맞춰 그대로 따라가게 확인. Code.gs 변경 없음.'},
@@ -4879,6 +4934,44 @@ $('trGo').onclick=function(){
     if(DATA)load();
   },function(m){$('trGo').disabled=false;$('trMsg').textContent=(String(m).indexOf('ADMIN_AUTH_FAILED')>=0)?'관리자 비밀번호가 맞지 않습니다.':'인수인계하지 못했습니다.'});
 };
+
+/* ---------- V2.7.17 — 관리자 모드 상단 슬라이드 탭 (허용 명단 | 영업사원 | 비밀번호) ----------
+   탭 알약(.adm-pill)은 「부천 | 서인천」 .plantslide 와 같은 방식으로 선택된 버튼의 위치·너비를 따라간다. */
+var ADM_TABS=['users','reps','sec'];
+var ADM_TAB='users';
+function moveAdmPill(){
+  var box=$('admSlide'),pill=$('admPill');if(!box||!pill)return;
+  var b=box.querySelector('.adm-seg.on');if(!b){pill.style.width='0';return}
+  var br=box.getBoundingClientRect(),r=b.getBoundingClientRect();
+  if(!r.width){pill.style.width='0';return}
+  pill.style.width=r.width+'px';
+  pill.style.transform='translateX('+(r.left-br.left-box.clientLeft)+'px)';
+}
+function setAdmTab(name){
+  if(ADM_TABS.indexOf(name)<0)return;
+  ADM_TAB=name;
+  [].forEach.call(document.querySelectorAll('#admSlide .adm-seg'),function(b){
+    var on=b.getAttribute('data-adm-tab')===name;
+    b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');
+  });
+  ['admPaneUsers','admPaneReps','admPaneSec'].forEach(function(id){
+    var p=$(id);if(!p)return;
+    var on=p.id==='admPane'+name.charAt(0).toUpperCase()+name.slice(1);
+    p.classList.toggle('on',on);p.hidden=!on;
+  });
+  var body=$('admBody');if(body)body.scrollTop=0;
+  moveAdmPill();
+}
+(function(){
+  var box=$('admSlide');
+  if(box)box.addEventListener('click',function(ev){
+    var b=ev.target.closest?ev.target.closest('.adm-seg'):null;
+    if(b)setAdmTab(b.getAttribute('data-adm-tab'));
+  });
+  var ab=$('adminBtn');
+  if(ab)ab.addEventListener('click',function(){setAdmTab('users');setTimeout(moveAdmPill,80)});
+  window.addEventListener('resize',function(){if($('admin')&&!$('admin').hidden)moveAdmPill()});
+})();
 
 /* ---------- 🗺️ 권역현장 ---------- */
 var LMAP=null,LMARKS=[],MAPMODE='sites',LMCG=null,LEGON=false;
