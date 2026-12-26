@@ -553,13 +553,15 @@ section[hidden]{display:none!important}
 .admslide .adm-seg{position:relative;z-index:1;flex:1 1 0;min-width:0;min-height:32px;padding:0 6px;border:0;border-radius:8px;background:transparent;color:var(--seg-ink);font-size:13px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;cursor:pointer}
 .admslide .adm-seg.on{color:#fff}
 .admslide .adm-seg:active{opacity:.86}
-.adm-key{flex:none;padding:9px 14px 8px;border-bottom:1px solid var(--line2);background:var(--panel)}
-.adm-key-l{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin:0 0 5px;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
-.adm-key-l span{font-size:10.5px;font-weight:700;color:var(--dim)}
-.adm-key input{display:block;width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:9px 10px;font-size:15px}
-.adm-key input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
-.adm-key .lockfoot{margin:6px 0 0;min-height:0;font-weight:700;color:var(--muted)}
-.adm-key .lockfoot:empty{display:none}
+/* V2.7.18 — 고정 관리자 비밀번호 칸 제거. 결과·오류 안내(#adMsg)가 있을 때만 줄이 나타난다 */
+.adm-key{flex:none;padding:8px 14px 7px;border-bottom:1px solid var(--line2);background:var(--panel)}
+.adm-key[hidden]{display:none!important}
+.adm-key .lockfoot{margin:0;min-height:0;font-weight:700;color:var(--muted)}
+/* V2.7.18 — 관리자 비밀번호 확인 팝업(#admPwModal) · 명단 제외 팝업(#rmUserModal) 공통 비밀번호 칸 */
+.admpw-in{display:block;width:100%;margin:0 0 2px;border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:11px 10px;font-size:16px;font-weight:600}
+.admpw-in:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
+.admpw-err{margin:0 0 10px;min-height:16px;font-size:12px;line-height:1.4;font-weight:700;color:var(--danger)}
+.excl-msg+.admpw-in{margin-top:2px}
 .adm-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 14px 12px;scrollbar-width:none}
 .adm-body::-webkit-scrollbar{display:none}
 .adm-pane{display:none}
@@ -1035,12 +1037,16 @@ html.home-map #map{position:absolute;inset:0;width:100%;height:100%;min-height:0
 .ov-br .ovchip{min-height:30px;padding:0 10px;font-size:11px}
 
 /* 지도틀 아래 얇은 요약(범례) 바 */
-/* V2.7.17 — 범례를 가로 스크롤 한 줄(390px에서 뒤쪽 항목이 잘림)에서 자동 줄바꿈으로 바꿔 모든 항목이 보이게 한다 */
+/* V2.7.18 — 범례를 다시 한 줄 가로 스크롤로(V2.7.17 줄바꿈 되돌림 → 지도 높이 회복). 오른쪽 끝 페이드로 스크롤 힌트, 스크롤바는 숨김 */
 .legendbar{
-  flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:30px;margin:6px 0 8px;padding:4px 10px;
+  flex:none;display:flex;align-items:center;gap:8px;height:30px;margin:6px 0 8px;padding:0 10px;
   background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow-sm);
-  white-space:nowrap;overflow:visible;
+  overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 16px),rgba(0,0,0,.25) 100%);
+  mask-image:linear-gradient(to right,#000 calc(100% - 16px),rgba(0,0,0,.25) 100%);
 }
+.legendbar::-webkit-scrollbar{display:none}
 .bnd-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--navy-line);background:var(--panel);color:var(--navy-strong);font-size:10.5px;font-weight:800;line-height:1;white-space:nowrap;letter-spacing:-.01em}
 .bnd-toggle svg{display:block;width:14px;height:10px;flex:none}
 .bnd-toggle.on{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -1058,10 +1064,8 @@ html.home-map #map{position:absolute;inset:0;width:100%;height:100%;min-height:0
 .legitem i.pin-sym{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;color:#fff;font-size:8px;font-weight:900;line-height:1}
 .legitem i.lgov{background:var(--steel);color:#fff;font-size:7px;font-weight:900;line-height:10px;text-align:center;border:1px solid #fff;box-shadow:0 0 0 1px var(--line);width:11px;height:11px;border-radius:50%}
 .legitem i.ntdot-lg{width:11px;height:11px;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(17,24,39,.22)}
-/* V2.7.17 — 범례 점을 V2.7.16 실제 핀과 같게: 관심·착공임박 = 빨강 점 + ⭐/🔥 배지(핀의 lovepin·firepin), 우선표시+기간 경과 = 진한 빨강 이중 링(pin .hot-urgent) */
-.legitem .legpin{position:relative;display:inline-block;flex:none;width:12px;height:12px;margin:0 4px 0 0}
-.legitem .legpin>i{display:block;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#dc2626;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(15,23,42,.14),0 1px 2px rgba(0,0,0,.25)}
-.legitem .legpin>b{position:absolute;right:-7px;top:-7px;display:flex;align-items:center;justify-content:center;width:9px;height:9px;border-radius:50%;background:#fff1f2;border:1px solid #dc2626;box-shadow:0 0 0 1px #fff;font-size:6px;font-weight:400;line-height:1;font-style:normal;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
+/* V2.7.18 — 범례 관심·착공임박은 빨강 점 없이 배지(⭐/🔥)만 표시(핀의 lovepin·firepin 색 그대로: 연분홍 바탕·빨강 테두리). 우선표시+기간 경과 = 진한 빨강 이중 링(pin .hot-urgent)은 그대로 */
+.legitem .legbadge{display:inline-flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:#fff1f2;border:1.5px solid #dc2626;box-shadow:0 0 0 1px #fff,0 1px 2px rgba(0,0,0,.22);font-size:9px;font-weight:400;line-height:1;font-style:normal;letter-spacing:0;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
 .legitem i.pin-urgent{width:12px;height:12px;box-sizing:border-box;background:#dc2626;border:2px solid #fff;box-shadow:0 0 0 2px #991b1b,0 1px 2px rgba(0,0,0,.3)}
 
 /* 신도시 블록 라벨 — 확대(zoom>=14)에서만 표시하고 겹치는 라벨은 syncLabels 가 숨긴다 */
@@ -1112,7 +1116,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
   .loc-chip{bottom:12px;left:12px;min-height:36px;padding:0 13px;font-size:13px}
   .ov-br{bottom:12px;right:12px;gap:6px}
   .ov-br .ovchip{min-height:34px;padding:0 13px;font-size:12.5px}
-  .legendbar{min-height:34px;margin:8px 0 10px;padding:4px 14px;gap:4px 10px}
+  .legendbar{height:34px;margin:8px 0 10px;padding:0 14px;gap:12px}
   .legitem,.sumchip{font-size:11.5px}
 }
 /* V2.5.1 — 모바일 344~430 너비에서 지도 프레임을 좌우로 8px씩 넓혀 개인·단종 현장을 zoom 11로 맞춘다 */
@@ -1703,11 +1707,9 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
       <button class="adm-seg" type="button" role="tab" id="admTabReps" aria-selected="false" aria-controls="admPaneReps" data-adm-tab="reps">영업사원</button>
       <button class="adm-seg" type="button" role="tab" id="admTabSec" aria-selected="false" aria-controls="admPaneSec" data-adm-tab="sec">비밀번호</button>
     </div>
-    <div class="adm-key">
-      <label class="adm-key-l" for="adCur">관리자 비밀번호 <span>명단 추가·제외·저장·인수인계·변경에 필요</span></label>
-      <input id="adCur" type="password" placeholder="관리자 비밀번호" autocomplete="off">
-      <p class="lockfoot" id="adMsg"></p>
-    </div>
+    <!-- V2.7.18 — 고정 관리자 비밀번호 입력칸 제거. 버튼을 누를 때만 #admPwModal 팝업으로 묻는다. #adCur 은 기존 핸들러 호환용 숨은 칸 -->
+    <input id="adCur" type="hidden" value="" autocomplete="off">
+    <div class="adm-key" id="admKeyBar" hidden><p class="lockfoot" id="adMsg"></p></div>
     <div class="adm-body" id="admBody">
       <section class="adm-pane on" id="admPaneUsers" role="tabpanel" aria-labelledby="admTabUsers">
         <div class="ad-sec">
@@ -1748,7 +1750,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
           <div class="list-head"><button class="btn acc" id="mySave" type="button">내 비밀번호 변경</button></div>
         </div>
         <div class="ad-sec">
-          <div class="e-lbl">관리자 비밀번호 변경 (위의 관리자 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다)</div>
+          <div class="e-lbl">관리자 비밀번호 변경 (버튼을 누르면 현재 관리자 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다)</div>
           <input id="adAdm" type="password" placeholder="새 관리자 비밀번호 (4자 이상)" autocomplete="new-password">
           <div class="list-head"><button class="btn acc" id="adSave" type="button">관리자 비밀번호 변경</button></div>
         </div>
@@ -1757,6 +1759,19 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
     </div>
     <div class="adm-foot"><button class="btn" id="adBack" type="button">← 뒤로</button></div>
   </div>
+</div>
+<!-- 🔐 V2.7.18 — 관리자 비밀번호 확인 팝업: 관리자 비밀번호가 필요한 버튼을 눌렀을 때만 뜬다 -->
+<div class="modal rm-modal" id="admPwModal" hidden>
+  <form class="mbox exmbox admpw-box" id="admPwForm" role="dialog" aria-modal="true" aria-labelledby="admPwTitle" autocomplete="off">
+    <h2 id="admPwTitle">관리자 비밀번호 확인</h2>
+    <p class="excl-msg" id="admPwDesc"></p>
+    <input id="admPwInput" class="admpw-in" type="password" placeholder="관리자 비밀번호" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="lockfoot admpw-err" id="admPwErr"></p>
+    <div class="excl-foot">
+      <button class="btn" id="admPwCancel" type="button">취소</button>
+      <button class="btn acc" id="admPwOk" type="submit">확인</button>
+    </div>
+  </form>
 </div>
 <datalist id="repList"></datalist>
 <div class="toast" id="toast" hidden></div>
@@ -1808,12 +1823,14 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
   </div>
 </div>
 
-<!-- ⚙️ 관리자: 허용 명단 제외 확인 팝업(V2.36) -->
+<!-- ⚙️ 관리자: 허용 명단 제외 확인 팝업(V2.36) · V2.7.18부터 관리자 비밀번호 칸을 이 팝업 안에 합쳤다(한 번에 끝) -->
 <div class="modal rm-modal" id="rmUserModal" hidden>
   <div class="mbox exmbox" role="dialog" aria-modal="true" aria-labelledby="rmUserTitle">
     <h2 id="rmUserTitle">허용 명단에서 제외</h2>
     <p class="excl-msg" id="rmUserMsg"></p>
     <p class="excl-sub">이 사내메일로는 로그인·인증메일을 받을 수 없게 되고, 그 사람의 30일 기기 토큰도 함께 폐기됩니다.</p>
+    <input id="rmUserPw" class="admpw-in" type="password" placeholder="관리자 비밀번호" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="lockfoot admpw-err" id="rmUserPwErr"></p>
     <div class="excl-foot">
       <button class="btn" id="rmUserCancel" type="button">취소</button>
       <button class="btn danger" id="rmUserOk" type="button">명단에서 제외</button>
@@ -2213,10 +2230,11 @@ function syncPlantUI(){
   syncReadOnlyUI();
   movePlantPill();
 }
-var APP_VER='V2.7.17';
+var APP_VER='V2.7.18';
 /* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.18',date:'2026-12-26',note:'🔐 관리자 모드 비밀번호 입력칸 정리 — 관리자 창 위에 늘 붙어 있던 관리자 비밀번호 입력칸을 없앴습니다. 이제 관리자 비밀번호가 필요한 버튼을 눌렀을 때만 「관리자 비밀번호 확인」 팝업(#admPwModal)이 떠서 비밀번호를 묻습니다: 명단에 추가 · 1212로 초기화 · 명단에서 제외(제외 확인 팝업 안에 비밀번호 칸을 합쳐 한 번에) · 명단 저장 · 현장 일괄 인수인계 및 명단 교체 · 관리자 비밀번호 변경. 확인한 비밀번호는 실행 직후 지우고 서버 호출 규격·오류 처리는 그대로입니다. 결과·오류 안내(#adMsg)는 내용이 있을 때만 탭 아래에 나타납니다. 🗺️ 지도 범례는 V2.7.17의 줄바꿈을 되돌려 다시 한 줄 가로 스크롤(오른쪽 끝 페이드 힌트 · 스크롤바 숨김)로 지도 높이를 회복했고, 관심·착공임박은 빨강 점 없이 ⭐·🔥 배지만 표시합니다. 확인=초록 ✓ · 미확인=파랑 ? · 기간 경과=회색 · 관심·착공임박 경과=진한 빨강 이중 링은 그대로. Code.gs 변경 없음.'},
   {ver:'V2.7.17',date:'2026-12-26',note:'⚙️ 관리자 모드 상단 슬라이드 탭 정리 — 관리자 창(#admin)을 업무보드 관리자 창처럼 상단 슬라이드 탭 「허용 명단 | 영업사원 | 비밀번호」 3개로 나눠 한 번에 한 패널만 보여 주도록 정리했습니다(탭 알약이 부드럽게 슬라이드). ① 허용 명단: 사내메일 추가 + 등록된 사용자 명단 ② 영업사원: 영업사원 명단 관리 + 전입/전출 인수인계 ③ 비밀번호: 내 비밀번호 변경 + 관리자 비밀번호 변경 + 이 기기에서 로그아웃. 관리자 비밀번호 입력칸과 안내 메시지(#adCur·#adMsg)는 탭 아래에 늘 보이게 두어 어느 탭에서든 추가·제외·저장·초기화·인수인계가 바로 됩니다. 창을 열 때마다 첫 탭(허용 명단)으로 초기화하고, 닫기는 오른쪽 위 ✕·뒤로는 아래 「← 뒤로」. 기존 입력칸·버튼·목록 ID와 핸들러는 하나도 바꾸지 않았습니다. 🎨 지도 범례도 V2.7.16 실제 핀과 100% 일치하게 정리 — 확인=초록 ✓ · 미확인=파랑 ? · 관심=빨강 점+⭐ 배지 · 착공임박=빨강 점+🔥 배지 · 기간 경과=회색 점 · 관심·착공임박 경과=진한 빨강 이중 링(흰 테두리+진한 빨강 링). 범례 바를 가로 스크롤 한 줄에서 자동 줄바꿈으로 바꿔 390px 모바일에서도 모든 항목이 잘림 없이 보입니다. Code.gs 변경 없음.'},
   {ver:'V2.7.16',date:'2026-12-25',note:'🎨 핀·배지 색 의미 개선 — 확인(✓) = 차분한 초록(#16a34a, 기존 빨강 → 초록), 착공임박·관심 = 빨강(#dc2626) + 기존 🔥/⭐ 아이콘으로 구분. 관심·착공임박 현장이 기간 경과여도 회색으로 내리지 않고 흰 테두리·진한 빨강 링 + z-index 최상위로 가장 강하게 표시(목록 카드도 회색 대신 빨강 강조 + ⏰ 기간 경과 배지). 범례·목록 카드 배지·상세 팝업·편집창 우선표시 칩·상단 관심·착공임박 칩까지 같은 색·아이콘으로 통일. 미확인(?) 파랑·관리처분인가 보라·해체·철거 갈색·당사계약 스마일·사업계획승인 노랑은 그대로, Code.gs 변경 없음.'},
   {ver:'V2.7.15',date:'2026-12-25',note:'✏️ 이중부정 문구 개선 — 지도 아래 토글 버튼 「관리제외 제외」 → 「관리제외 숨김」, 「계약현장 제외」 → 「계약현장 숨김」. 반대 상태(「관리제외 포함」·「계약현장 포함」)와 버튼 동작·필터는 그대로이고, 버튼 안내 툴팁(누르면 … 숨김) 문구도 함께 맞췄습니다. 데이터 상태값·Code.gs 변경 없음.'},
@@ -2881,7 +2899,7 @@ function showForbidden(){
   try{cacheClear()}catch(e){}
   try{viewClear()}catch(e){}
   DATA=null;cur=null;REPS=[];REPS_BUCHEON=[];PENDING_DATA=null;DIRTY_SITES={};
-  ['admin','verModal','exclModal','rmUserModal','lightbox','pmModal'].forEach(function(id){var n=$(id);if(n)n.hidden=true});
+  ['admin','verModal','exclModal','rmUserModal','admPwModal','lightbox','pmModal'].forEach(function(id){var n=$(id);if(n)n.hidden=true});
   ['vHome','vRegion','vNt','vScore'].forEach(function(id){var n=$(id);if(n)n.hidden=true});
   ['prioTop','regions','moreRows','ntRows','boxRows'].forEach(function(id){var n=$(id);if(n)n.textContent=''});
   var ta=$('topAt');if(ta)ta.textContent='';
@@ -4754,9 +4772,44 @@ $('adminBtn').onclick=function(){
   $('adReps').value=REPS.join(', ');$('adRepsMsg').textContent='';
   if($('adRepsSave'))$('adRepsSave').disabled=roNow();
   if($('trGo'))$('trGo').disabled=roNow();
+  closeAdmPw();$('rmUserModal').hidden=true;RM_USER=null;
   loadAdUsers();
-  try{$('adCur').focus()}catch(e){}
 };
+/* ---------- V2.7.18 — 관리자 비밀번호 확인 팝업(#admPwModal) ----------
+   고정 비밀번호 칸을 없애고, 관리자 비밀번호가 필요한 버튼을 눌렀을 때만 withAdminPw(label, cb)로 묻는다.
+   확인한 비밀번호는 숨은 #adCur 에 잠시 넣어 기존 핸들러(호출 규격·에러 처리 그대로)를 실행하고 바로 지운다. */
+var ADM_PW_CB=null;
+function withAdminPw(label,cb){
+  ADM_PW_CB=cb||null;
+  $('admPwDesc').textContent='"'+label+'" 작업을 실행하려면 관리자 비밀번호를 입력해 주세요.';
+  $('admPwErr').textContent='';$('admPwInput').value='';
+  $('admPwOk').disabled=false;
+  $('admPwModal').hidden=false;
+  try{$('admPwInput').focus()}catch(e){}
+}
+function closeAdmPw(){
+  var m=$('admPwModal');if(!m||m.hidden)return;
+  m.hidden=true;ADM_PW_CB=null;$('admPwInput').value='';$('admPwErr').textContent='';
+}
+function submitAdmPw(){
+  var m=$('admPwModal');if(!m||m.hidden)return;
+  var pw=($('admPwInput').value||'').trim();
+  if(!pw){$('admPwErr').textContent='관리자 비밀번호를 입력하세요.';try{$('admPwInput').focus()}catch(e){};return}
+  var cb=ADM_PW_CB;ADM_PW_CB=null;m.hidden=true;$('admPwInput').value='';
+  $('adCur').value=pw;
+  try{if(cb)cb(pw)}finally{setTimeout(function(){if($('adCur').value===pw)$('adCur').value=''},0)}
+}
+$('admPwForm').addEventListener('submit',function(ev){ev.preventDefault();submitAdmPw()});
+$('admPwCancel').addEventListener('click',closeAdmPw);
+$('admPwModal').addEventListener('click',function(ev){if(ev.target===this)closeAdmPw()});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&$('admPwModal')&&!$('admPwModal').hidden)closeAdmPw()});
+/* 결과·오류 안내(#adMsg)가 비어 있으면 그 줄(#admKeyBar)을 접는다 */
+(function(){
+  var msg=$('adMsg'),bar=$('admKeyBar');if(!msg||!bar)return;
+  function sync(){bar.hidden=!(msg.textContent||'').trim()}
+  try{new MutationObserver(sync).observe(msg,{childList:true,characterData:true,subtree:true})}catch(e){}
+  sync();
+})();
 /* 등록된 허용 명단(2026-12-21 부천레미콘공장 21명) — 이 사내메일만 인증번호를 받고 들어올 수 있다 */
 function loadAdUsers(){
   var box=$('adUsers');if(!box)return;
@@ -4791,18 +4844,19 @@ $('adLogout').onclick=function(){
 $('adClose').onclick=goBack;
 $('adBack').onclick=goBack;
 $('adSave').onclick=function(){
-  var cur=$('adCur').value,nad=$('adAdm').value.trim();
-  if(!cur){$('adMsg').textContent='현재 관리자 비밀번호를 입력하세요.';return}
+  var nad=$('adAdm').value.trim();
   if(!nad){$('adMsg').textContent='새 관리자 비밀번호를 입력하세요.';return}
-  $('adSave').disabled=true;$('adMsg').textContent='변경 중…';
-  gsRun('changeAdminPass',[cur,nad],function(res){
-    $('adSave').disabled=false;
-    if(res&&res.ok){$('adMsg').textContent='변경했습니다.';$('adCur').value='';$('adAdm').value='';toast('관리자 비밀번호를 변경했습니다');}
-    else{$('adMsg').textContent=(res&&res.error==='ADMIN_AUTH_FAILED')?'관리자 비밀번호가 맞지 않습니다.':'변경하지 못했습니다.';}
-  },function(e){
-    $('adSave').disabled=false;
-    var m=(e&&e.message)||String(e);
-    $('adMsg').textContent=m.indexOf('ADMIN_AUTH_FAILED')>=0?'관리자 비밀번호가 맞지 않습니다.':m;
+  withAdminPw('관리자 비밀번호 변경',function(cur){
+    $('adSave').disabled=true;$('adMsg').textContent='변경 중…';
+    gsRun('changeAdminPass',[cur,nad],function(res){
+      $('adSave').disabled=false;
+      if(res&&res.ok){$('adMsg').textContent='변경했습니다.';$('adAdm').value='';toast('관리자 비밀번호를 변경했습니다');}
+      else{$('adMsg').textContent=(res&&res.error==='ADMIN_AUTH_FAILED')?'관리자 비밀번호가 맞지 않습니다.':'변경하지 못했습니다.';}
+    },function(e){
+      $('adSave').disabled=false;
+      var m=(e&&e.message)||String(e);
+      $('adMsg').textContent=m.indexOf('ADMIN_AUTH_FAILED')>=0?'관리자 비밀번호가 맞지 않습니다.':m;
+    });
   });
 };
 /* 내 비밀번호 변경(로그인한 본인) */
@@ -4823,38 +4877,44 @@ $('mySave').onclick=function(){
 };
 /* 관리자: 허용 명단에 사내메일 추가 */
 $('nuAdd').onclick=function(){
-  var adm=$('adCur').value,nm=$('nuName').value.trim(),em=$('nuMail').value.trim();
-  if(!adm){$('nuMsg').textContent='아래 관리자 비밀번호를 먼저 입력하세요.';return}
+  var nm=$('nuName').value.trim(),em=$('nuMail').value.trim();
   if(!em){$('nuMsg').textContent='사내메일 주소를 입력하세요.';return}
-  $('nuAdd').disabled=true;$('nuMsg').textContent='추가 중…';
-  gsRun('addUser',[adm,nm,em],function(res){
-    $('nuAdd').disabled=false;
-    if(res&&res.ok){$('nuMsg').textContent=(nm||em)+' 님을 명단에 추가했습니다.';$('nuName').value='';$('nuMail').value='';loadAdUsers();}
-    else{$('nuMsg').textContent='추가하지 못했습니다.';}
-  },function(e){
-    $('nuAdd').disabled=false;
-    $('nuMsg').textContent=(e&&e.message)||String(e);
+  withAdminPw('명단에 추가',function(adm){
+    $('nuAdd').disabled=true;$('nuMsg').textContent='추가 중…';
+    gsRun('addUser',[adm,nm,em],function(res){
+      $('nuAdd').disabled=false;
+      if(res&&res.ok){$('nuMsg').textContent=(nm||em)+' 님을 명단에 추가했습니다.';$('nuName').value='';$('nuMail').value='';loadAdUsers();}
+      else{$('nuMsg').textContent='추가하지 못했습니다.';}
+    },function(e){
+      $('nuAdd').disabled=false;
+      $('nuMsg').textContent=(e&&e.message)||String(e);
+    });
   });
 };
-/* 관리자: 명단에서 제외 — 확인 팝업(V2.36)을 띄우고 승인 때만 제외한다(그 사람 기기 토큰도 폐기) */
+/* 관리자: 명단에서 제외 — 확인 팝업(V2.36)에 V2.7.18부터 관리자 비밀번호 칸을 합쳤다(입력 후 「명단에서 제외」 한 번으로 끝) */
 var RM_USER=null;
 function removeUserAsk(u){
-  var adm=$('adCur').value;
-  if(!adm){$('adMsg').textContent='아래 관리자 비밀번호를 먼저 입력하세요.';return}
   RM_USER=u;
   $('rmUserMsg').textContent=u.name+' 님('+u.email+')을 허용 명단에서 뺄까요?';
+  $('rmUserPw').value='';$('rmUserPwErr').textContent='';$('rmUserOk').disabled=false;
   $('rmUserModal').hidden=false;
-  try{$('rmUserCancel').focus()}catch(e){}
+  try{$('rmUserPw').focus()}catch(e){}
 }
 function closeRmUserConfirm(ok){
   var m=$('rmUserModal');if(!m||m.hidden)return;
-  m.hidden=true;
-  var u=RM_USER;RM_USER=null;
-  if(ok&&u)doRemoveUser(u);
+  if(ok){
+    var pw=($('rmUserPw').value||'').trim();
+    if(!pw){$('rmUserPwErr').textContent='관리자 비밀번호를 입력하세요.';try{$('rmUserPw').focus()}catch(e){};return}
+    var u=RM_USER;RM_USER=null;m.hidden=true;$('rmUserPw').value='';
+    $('adCur').value=pw;doRemoveUser(u);
+    setTimeout(function(){if($('adCur').value===pw)$('adCur').value=''},0);
+  }else{
+    m.hidden=true;RM_USER=null;$('rmUserPw').value='';$('rmUserPwErr').textContent='';
+  }
 }
 function doRemoveUser(u){
   var adm=$('adCur').value;
-  if(!adm){$('adMsg').textContent='아래 관리자 비밀번호를 먼저 입력하세요.';return}
+  if(!adm){$('adMsg').textContent='관리자 비밀번호가 필요합니다.';return}
   $('rmUserOk').disabled=true;
   gsRun('removeUser',[adm,u.email],function(res){
     $('rmUserOk').disabled=false;
@@ -4868,32 +4928,33 @@ function doRemoveUser(u){
 }
 $('rmUserCancel').addEventListener('click',function(){closeRmUserConfirm(false)});
 $('rmUserOk').addEventListener('click',function(){closeRmUserConfirm(true)});
+$('rmUserPw').addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();closeRmUserConfirm(true)}});
 $('rmUserModal').addEventListener('click',function(ev){if(ev.target===this)closeRmUserConfirm(false)});
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&$('rmUserModal')&&!$('rmUserModal').hidden)closeRmUserConfirm(false)});
 /* 관리자: 한 사람 비밀번호를 1212로 초기화 */
 function resetUser(u){
-  var adm=$('adCur').value;
-  if(!adm){$('adMsg').textContent='위 관리자 비밀번호를 먼저 입력하세요.';return}
-  gsRun('resetUserPass',[adm,u.email],function(res){
-    if(res&&res.ok){$('adMsg').textContent=u.name+' 님 비밀번호를 1212로 초기화했습니다. 다음 로그인 때 새로 정합니다.';loadAdUsers();}
-    else{$('adMsg').textContent='초기화하지 못했습니다.';}
-  },function(e){
-    var m=(e&&e.message)||String(e);
-    $('adMsg').textContent=m.indexOf('ADMIN_AUTH_FAILED')>=0?'관리자 비밀번호가 맞지 않습니다.':m;
+  withAdminPw(u.name+' 님 비밀번호 1212로 초기화',function(adm){
+    gsRun('resetUserPass',[adm,u.email],function(res){
+      if(res&&res.ok){$('adMsg').textContent=u.name+' 님 비밀번호를 1212로 초기화했습니다. 다음 로그인 때 새로 정합니다.';loadAdUsers();}
+      else{$('adMsg').textContent='초기화하지 못했습니다.';}
+    },function(e){
+      var m=(e&&e.message)||String(e);
+      $('adMsg').textContent=m.indexOf('ADMIN_AUTH_FAILED')>=0?'관리자 비밀번호가 맞지 않습니다.':m;
+    });
   });
 }
 /* 영업사원 명단 관리 (관리자 비밀번호 확인 후 저장) */
 $('adRepsSave').onclick=function(){
   if(roNow())return roTip();
-  var adm=$('adCur').value;
-  if(!adm){$('adRepsMsg').textContent='위의 현재 관리자 비밀번호를 먼저 입력하세요.';return}
-  $('adRepsSave').disabled=true;$('adRepsMsg').textContent='저장 중…';
-  call('saveReps',[adm,$('adReps').value,PLANT],function(res){
-    $('adRepsSave').disabled=false;
-    if(res&&res.reps){if(PLANT==='seoincheon')SEO_REPS=res.reps.slice();else REPS_BUCHEON=res.reps.slice();REPS=res.reps.slice();fillRepList();$('adReps').value=REPS.join(', ')}
-    $('adRepsMsg').textContent='명단을 저장했습니다 ('+REPS.length+'명).';
-    toast('영업사원 명단을 저장했습니다');
-  },function(m){$('adRepsSave').disabled=false;$('adRepsMsg').textContent=(m&&String(m).indexOf('ADMIN_AUTH_FAILED')>=0)?'관리자 비밀번호가 맞지 않습니다.':'저장하지 못했습니다.'});
+  withAdminPw('명단 저장',function(adm){
+    $('adRepsSave').disabled=true;$('adRepsMsg').textContent='저장 중…';
+    call('saveReps',[adm,$('adReps').value,PLANT],function(res){
+      $('adRepsSave').disabled=false;
+      if(res&&res.reps){if(PLANT==='seoincheon')SEO_REPS=res.reps.slice();else REPS_BUCHEON=res.reps.slice();REPS=res.reps.slice();fillRepList();$('adReps').value=REPS.join(', ')}
+      $('adRepsMsg').textContent='명단을 저장했습니다 ('+REPS.length+'명).';
+      toast('영업사원 명단을 저장했습니다');
+    },function(m){$('adRepsSave').disabled=false;$('adRepsMsg').textContent=(m&&String(m).indexOf('ADMIN_AUTH_FAILED')>=0)?'관리자 비밀번호가 맞지 않습니다.':'저장하지 못했습니다.'});
+  });
 };
 
 
@@ -4920,21 +4981,22 @@ function fillTrFrom(){
 }
 $('trGo').onclick=function(){
   if(roNow())return roTip();
-  var adm=$('adCur').value,from=$('trFrom').value,to=$('trTo').value.trim();
-  if(!adm){$('trMsg').textContent='위의 현재 관리자 비밀번호를 먼저 입력하세요.';return}
+  var from=$('trFrom').value,to=$('trTo').value.trim();
   if(!from||!to){$('trMsg').textContent='전출자와 전입자를 모두 정해 주세요.';return}
   if(from===to){$('trMsg').textContent='전출자와 전입자가 같습니다.';return}
   if(!confirm(from+' → '+to+' 로 현장 담당자를 모두 바꾸고 명단을 교체할까요?'))return;
-  $('trGo').disabled=true;$('trMsg').textContent='인수인계 중…';
-  call('transferRep',[adm,from,to,PLANT],function(res){
-    $('trGo').disabled=false;
-    var n=(res&&res.count)||0;
-    if(res&&res.reps){if(PLANT==='seoincheon')SEO_REPS=res.reps.slice();else REPS_BUCHEON=res.reps.slice();REPS=res.reps.slice();fillRepList();fillTrFrom();$('adReps').value=REPS.join(', ')}
-    $('trMsg').textContent='현장 '+n+'건을 '+to+'님으로 인수인계했습니다.';
-    toast('인수인계 완료 · 현장 '+n+'건');
-    $('trTo').value='';
-    if(DATA)load();
-  },function(m){$('trGo').disabled=false;$('trMsg').textContent=(String(m).indexOf('ADMIN_AUTH_FAILED')>=0)?'관리자 비밀번호가 맞지 않습니다.':'인수인계하지 못했습니다.'});
+  withAdminPw('현장 일괄 인수인계 및 명단 교체',function(adm){
+    $('trGo').disabled=true;$('trMsg').textContent='인수인계 중…';
+    call('transferRep',[adm,from,to,PLANT],function(res){
+      $('trGo').disabled=false;
+      var n=(res&&res.count)||0;
+      if(res&&res.reps){if(PLANT==='seoincheon')SEO_REPS=res.reps.slice();else REPS_BUCHEON=res.reps.slice();REPS=res.reps.slice();fillRepList();fillTrFrom();$('adReps').value=REPS.join(', ')}
+      $('trMsg').textContent='현장 '+n+'건을 '+to+'님으로 인수인계했습니다.';
+      toast('인수인계 완료 · 현장 '+n+'건');
+      $('trTo').value='';
+      if(DATA)load();
+    },function(m){$('trGo').disabled=false;$('trMsg').textContent=(String(m).indexOf('ADMIN_AUTH_FAILED')>=0)?'관리자 비밀번호가 맞지 않습니다.':'인수인계하지 못했습니다.'});
+  });
 };
 
 /* ---------- V2.7.17 — 관리자 모드 상단 슬라이드 탭 (허용 명단 | 영업사원 | 비밀번호) ----------
@@ -5093,8 +5155,8 @@ function renderLegend(){
       +'<span class="legitem"><i class="pin-confirm pin-sym">✓</i>확인</span>'
       +'<span class="legitem"><i class="pin-blue pin-sym">?</i>미확인</span>'
       +'<span class="legitem"><i class="pin-gray"></i>기간 경과</span>'
-      +'<span class="legitem"><span class="legpin"><i class="pin-hot"></i><b>⭐</b></span>관심</span>'
-      +'<span class="legitem"><span class="legpin"><i class="pin-hot"></i><b>🔥</b></span>착공임박</span>'
+      +'<span class="legitem"><i class="legbadge">⭐</i>관심</span>'
+      +'<span class="legitem"><i class="legbadge">🔥</i>착공임박</span>'
       +'<span class="legitem"><i class="pin-urgent"></i>관심·착공임박 경과</span>'
       +'<span class="legitem"><i class="pin-gosi"></i>사업계획승인</span>'
       +'<span class="legitem"><i class="pin-excl"></i>관리제외</span>'
