@@ -1035,15 +1035,12 @@ html.home-map #map{position:absolute;inset:0;width:100%;height:100%;min-height:0
 .ov-br .ovchip{min-height:30px;padding:0 10px;font-size:11px}
 
 /* 지도틀 아래 얇은 요약(범례) 바 */
+/* V2.7.17 — 범례를 가로 스크롤 한 줄(390px에서 뒤쪽 항목이 잘림)에서 자동 줄바꿈으로 바꿔 모든 항목이 보이게 한다 */
 .legendbar{
-  flex:none;display:flex;align-items:center;gap:8px;height:30px;margin:6px 0 8px;padding:0 10px;
+  flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:30px;margin:6px 0 8px;padding:4px 10px;
   background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow-sm);
-  overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;
-  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 16px),rgba(0,0,0,.25) 100%);
-  mask-image:linear-gradient(to right,#000 calc(100% - 16px),rgba(0,0,0,.25) 100%);
+  white-space:nowrap;overflow:visible;
 }
-.legendbar::-webkit-scrollbar{display:none}
 .bnd-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--navy-line);background:var(--panel);color:var(--navy-strong);font-size:10.5px;font-weight:800;line-height:1;white-space:nowrap;letter-spacing:-.01em}
 .bnd-toggle svg{display:block;width:14px;height:10px;flex:none}
 .bnd-toggle.on{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -1061,6 +1058,11 @@ html.home-map #map{position:absolute;inset:0;width:100%;height:100%;min-height:0
 .legitem i.pin-sym{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;color:#fff;font-size:8px;font-weight:900;line-height:1}
 .legitem i.lgov{background:var(--steel);color:#fff;font-size:7px;font-weight:900;line-height:10px;text-align:center;border:1px solid #fff;box-shadow:0 0 0 1px var(--line);width:11px;height:11px;border-radius:50%}
 .legitem i.ntdot-lg{width:11px;height:11px;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(17,24,39,.22)}
+/* V2.7.17 — 범례 점을 V2.7.16 실제 핀과 같게: 관심·착공임박 = 빨강 점 + ⭐/🔥 배지(핀의 lovepin·firepin), 우선표시+기간 경과 = 진한 빨강 이중 링(pin .hot-urgent) */
+.legitem .legpin{position:relative;display:inline-block;flex:none;width:12px;height:12px;margin:0 4px 0 0}
+.legitem .legpin>i{display:block;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#dc2626;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(15,23,42,.14),0 1px 2px rgba(0,0,0,.25)}
+.legitem .legpin>b{position:absolute;right:-7px;top:-7px;display:flex;align-items:center;justify-content:center;width:9px;height:9px;border-radius:50%;background:#fff1f2;border:1px solid #dc2626;box-shadow:0 0 0 1px #fff;font-size:6px;font-weight:400;line-height:1;font-style:normal;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.legitem i.pin-urgent{width:12px;height:12px;box-sizing:border-box;background:#dc2626;border:2px solid #fff;box-shadow:0 0 0 2px #991b1b,0 1px 2px rgba(0,0,0,.3)}
 
 /* 신도시 블록 라벨 — 확대(zoom>=14)에서만 표시하고 겹치는 라벨은 syncLabels 가 숨긴다 */
 html.home-map #map .ntlbl{display:none}
@@ -1110,7 +1112,7 @@ html.home-map #map.zoom-lbl .nv-pin-wrap .ntlbl{display:block}
   .loc-chip{bottom:12px;left:12px;min-height:36px;padding:0 13px;font-size:13px}
   .ov-br{bottom:12px;right:12px;gap:6px}
   .ov-br .ovchip{min-height:34px;padding:0 13px;font-size:12.5px}
-  .legendbar{height:34px;margin:8px 0 10px;padding:0 14px;gap:12px}
+  .legendbar{min-height:34px;margin:8px 0 10px;padding:4px 14px;gap:4px 10px}
   .legitem,.sumchip{font-size:11.5px}
 }
 /* V2.5.1 — 모바일 344~430 너비에서 지도 프레임을 좌우로 8px씩 넓혀 개인·단종 현장을 zoom 11로 맞춘다 */
@@ -2215,7 +2217,7 @@ var APP_VER='V2.7.17';
 /* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
-  {ver:'V2.7.17',date:'2026-12-26',note:'⚙️ 관리자 모드 상단 슬라이드 탭 정리 — 관리자 창(#admin)을 업무보드 관리자 창처럼 상단 슬라이드 탭 「허용 명단 | 영업사원 | 비밀번호」 3개로 나눠 한 번에 한 패널만 보여 주도록 정리했습니다(탭 알약이 부드럽게 슬라이드). ① 허용 명단: 사내메일 추가 + 등록된 사용자 명단 ② 영업사원: 영업사원 명단 관리 + 전입/전출 인수인계 ③ 비밀번호: 내 비밀번호 변경 + 관리자 비밀번호 변경 + 이 기기에서 로그아웃. 관리자 비밀번호 입력칸과 안내 메시지(#adCur·#adMsg)는 탭 아래에 늘 보이게 두어 어느 탭에서든 추가·제외·저장·초기화·인수인계가 바로 됩니다. 창을 열 때마다 첫 탭(허용 명단)으로 초기화하고, 닫기는 오른쪽 위 ✕·뒤로는 아래 「← 뒤로」. 기존 입력칸·버튼·목록 ID와 핸들러는 하나도 바꾸지 않았습니다. Code.gs 변경 없음.'},
+  {ver:'V2.7.17',date:'2026-12-26',note:'⚙️ 관리자 모드 상단 슬라이드 탭 정리 — 관리자 창(#admin)을 업무보드 관리자 창처럼 상단 슬라이드 탭 「허용 명단 | 영업사원 | 비밀번호」 3개로 나눠 한 번에 한 패널만 보여 주도록 정리했습니다(탭 알약이 부드럽게 슬라이드). ① 허용 명단: 사내메일 추가 + 등록된 사용자 명단 ② 영업사원: 영업사원 명단 관리 + 전입/전출 인수인계 ③ 비밀번호: 내 비밀번호 변경 + 관리자 비밀번호 변경 + 이 기기에서 로그아웃. 관리자 비밀번호 입력칸과 안내 메시지(#adCur·#adMsg)는 탭 아래에 늘 보이게 두어 어느 탭에서든 추가·제외·저장·초기화·인수인계가 바로 됩니다. 창을 열 때마다 첫 탭(허용 명단)으로 초기화하고, 닫기는 오른쪽 위 ✕·뒤로는 아래 「← 뒤로」. 기존 입력칸·버튼·목록 ID와 핸들러는 하나도 바꾸지 않았습니다. 🎨 지도 범례도 V2.7.16 실제 핀과 100% 일치하게 정리 — 확인=초록 ✓ · 미확인=파랑 ? · 관심=빨강 점+⭐ 배지 · 착공임박=빨강 점+🔥 배지 · 기간 경과=회색 점 · 관심·착공임박 경과=진한 빨강 이중 링(흰 테두리+진한 빨강 링). 범례 바를 가로 스크롤 한 줄에서 자동 줄바꿈으로 바꿔 390px 모바일에서도 모든 항목이 잘림 없이 보입니다. Code.gs 변경 없음.'},
   {ver:'V2.7.16',date:'2026-12-25',note:'🎨 핀·배지 색 의미 개선 — 확인(✓) = 차분한 초록(#16a34a, 기존 빨강 → 초록), 착공임박·관심 = 빨강(#dc2626) + 기존 🔥/⭐ 아이콘으로 구분. 관심·착공임박 현장이 기간 경과여도 회색으로 내리지 않고 흰 테두리·진한 빨강 링 + z-index 최상위로 가장 강하게 표시(목록 카드도 회색 대신 빨강 강조 + ⏰ 기간 경과 배지). 범례·목록 카드 배지·상세 팝업·편집창 우선표시 칩·상단 관심·착공임박 칩까지 같은 색·아이콘으로 통일. 미확인(?) 파랑·관리처분인가 보라·해체·철거 갈색·당사계약 스마일·사업계획승인 노랑은 그대로, Code.gs 변경 없음.'},
   {ver:'V2.7.15',date:'2026-12-25',note:'✏️ 이중부정 문구 개선 — 지도 아래 토글 버튼 「관리제외 제외」 → 「관리제외 숨김」, 「계약현장 제외」 → 「계약현장 숨김」. 반대 상태(「관리제외 포함」·「계약현장 포함」)와 버튼 동작·필터는 그대로이고, 버튼 안내 툴팁(누르면 … 숨김) 문구도 함께 맞췄습니다. 데이터 상태값·Code.gs 변경 없음.'},
   {ver:'V2.7.14',date:'2026-12-25',note:'📐 「부천 | 서인천」 버튼 크기를 「🗺️ 지도 | 📋 목록」 탭과 100% 동일하게 통일 — ① 버튼 높이·글자 크기: 기본(390px 등) 30px·12.5px, PC(640px 이상) 34px·13.5px, 좁은 화면(380px 이하) 28px·12px로 지도·목록 탭(.tab)과 같은 값 ② 430px 이하에서 버튼을 26px·11.5px로 줄이던 예외 규칙을 없애 390px에서도 탭과 같은 30px·12.5px 유지 ③ 슬라이드 바깥 틀(.plantslide)도 탭 줄(.tabs)과 같은 gap 4px·padding 3px·모서리 11px·마진(기본 6px·PC 8px·380px 이하 5px)로 맞추고, 탭에 없던 1px 테두리를 없애 높이까지 똑같이 맞춤 ④ 슬라이드 강조 알약(plantPill) 위치·높이도 새 치수에 맞춰 그대로 따라가게 확인. Code.gs 변경 없음.'},
@@ -5091,8 +5093,9 @@ function renderLegend(){
       +'<span class="legitem"><i class="pin-confirm pin-sym">✓</i>확인</span>'
       +'<span class="legitem"><i class="pin-blue pin-sym">?</i>미확인</span>'
       +'<span class="legitem"><i class="pin-gray"></i>기간 경과</span>'
-      +'<span class="legitem"><i class="pin-hot pin-sym hot-emoji">⭐</i>관심</span>'
-      +'<span class="legitem"><i class="pin-hot pin-sym hot-emoji">🔥</i>착공임박</span>'
+      +'<span class="legitem"><span class="legpin"><i class="pin-hot"></i><b>⭐</b></span>관심</span>'
+      +'<span class="legitem"><span class="legpin"><i class="pin-hot"></i><b>🔥</b></span>착공임박</span>'
+      +'<span class="legitem"><i class="pin-urgent"></i>관심·착공임박 경과</span>'
       +'<span class="legitem"><i class="pin-gosi"></i>사업계획승인</span>'
       +'<span class="legitem"><i class="pin-excl"></i>관리제외</span>'
       +'<span class="legitem"><i class="pin-fac">'+legendFacSvg()+'</i>레미콘 공장 ('+activeFacPlants().length+')</span>';
