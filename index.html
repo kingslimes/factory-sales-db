@@ -2128,11 +2128,21 @@ var PENDING_DATA=null,DIRTY_SITES={};
    새 버전을 낼 때마다 APP_VER을 바꾸고 VER_HISTORY 맨 위에 한 줄 추가한다.
    버전 규칙(2026-12-10 확정) — 사소한 수정·UI 다듬기 +0.01, 기능 추가·변경 +0.1, +1은 사용자 요청 때만. */
 /* ---------- V2.7.0 — 공장 전환(부천 | 서인천) ----------
-   지도|목록 탭 바로 위 슬라이드로 공장을 고른다. 고른 공장은 기기에 기억(hanil_plant_v1)된다.
+   지도|목록 탭 바로 위 슬라이드로 공장을 고른다.
    · 부천: 기존 공장발주 데이터베이스 시트 + 신도시 부천대장·인천계양
-   · 서인천: 서인천공장 영업지도 시트(인천 전권역 9개 구) + 신도시 인천계양만 공유 */
+   · 서인천: 서인천공장 영업지도 시트(인천 전권역 9개 구) + 신도시 인천계양만 공유
+   V2.7.19 — 첫 화면 공장은 로그인한 직원의 소속 공장(서버 defaultPlant)을 따른다.
+   · 서인천공장 영업팀 4명=서인천, 부천공장 영업팀 9명·관리자·판별 불명=부천
+   · 사용자가 슬라이드를 눌러 고른 공장은 이번 앱 세션(sessionStorage hanil_plant_v1)에만 기억해
+     같은 탭에서 새로고침하면 보던 공장을 유지하고, 앱을 새로 열거나 다시 로그인하면 소속 공장으로 연다
+   · 예전에 localStorage 에 남은 마지막 선택값(hanil_plant_v1)은 첫 화면에 쓰지 않고 지운다 */
 var PLANT='bucheon';
-try{var _pl0=localStorage.getItem('hanil_plant_v1');if(_pl0==='seoincheon')PLANT='seoincheon'}catch(e){}
+try{
+  var _pl0=savedPlant();   /* 이번 세션에서 직접 고른 공장 — 새로고침 동안만 유지 */
+  if(_pl0)PLANT=_pl0;
+  else{var _dp0=localStorage.getItem('hanil_default_plant_v1');if(_dp0==='bucheon'||_dp0==='seoincheon')PLANT=_dp0;}   /* 지난번 확인한 내 소속 공장 — 서버 확인 전 첫 그림 */
+  localStorage.removeItem('hanil_plant_v1');   /* 옛 '마지막 선택' 값 정리 — 더 이상 첫 화면을 정하지 않는다 */
+}catch(e){}
 var PLANT_INFO={
   bucheon:{key:'bucheon',label:'한일시멘트 부천공장',short:'부천',addr:'경기 부천시 오정구 석천로 488',tel:'032-671-3818',lat:37.52938,lng:126.770638},
   seoincheon:{key:'seoincheon',label:'한일시멘트 서인천공장',short:'서인천',addr:'인천광역시 서해구 봉수대로 501번길 37 (원창동)',tel:'032-578-7255',lat:37.519652,lng:126.657224}
@@ -2148,9 +2158,15 @@ function applyPerms(r){
   if(!r)return;
   if(typeof r.canEditBucheon==='boolean')CAN_EDIT.bucheon=r.canEditBucheon;
   if(typeof r.canEditSeoincheon==='boolean')CAN_EDIT.seoincheon=r.canEditSeoincheon;
-  if(r.defaultPlant==='bucheon'||r.defaultPlant==='seoincheon')DEFAULT_PLANT=r.defaultPlant;
+  if(r.defaultPlant==='bucheon'||r.defaultPlant==='seoincheon'){
+    DEFAULT_PLANT=r.defaultPlant;
+    try{localStorage.setItem('hanil_default_plant_v1',DEFAULT_PLANT)}catch(e){}   /* V2.7.19 — 다음 첫 그림용 소속 공장 기억 */
+  }
 }
-function savedPlant(){try{var v=localStorage.getItem('hanil_plant_v1');return (v==='bucheon'||v==='seoincheon')?v:''}catch(e){return ''}}
+/* V2.7.19 — 사용자가 이번 세션(같은 탭)에서 직접 누른 공장 — 새로고침 동안만 유효 */
+function savedPlant(){try{var v=sessionStorage.getItem('hanil_plant_v1');return (v==='bucheon'||v==='seoincheon')?v:''}catch(e){return ''}}
+function plantPickSave(p){try{sessionStorage.setItem('hanil_plant_v1',p)}catch(e){}}
+function plantPickClear(){try{sessionStorage.removeItem('hanil_plant_v1')}catch(e){}}
 function canEditPlant(p){p=(p==='seoincheon')?'seoincheon':'bucheon';return CAN_EDIT[p]!==false}
 /* 지금 보고 있는 화면의 편집 가능 여부 — 인천계양(신도시 공용)은 공장이 읽기 전용이어도 편집 가능 */
 function roNow(){
@@ -2178,9 +2194,10 @@ function syncReadOnlyUI(){
   if(view==='region'&&cur&&cur.tab){var ab=$('addBtn');if(ab)ab.hidden=ro;}
   return ro;
 }
-/* 첫 로그인·저장된 공장 선택이 없을 때 서버가 알려 준 기본 공장으로 연다(서인천 4명=서인천, 부천 9명=부천) */
+/* V2.7.19 — 첫 화면 공장 결정. 이번 세션에서 직접 고른 공장(savedPlant)이 없으면
+   서버가 알려 준 소속 공장(defaultPlant)으로 연다(서인천 영업팀 4명=서인천, 부천 9명·관리자·판별 불명=부천). */
 function applyDefaultPlant(){
-  if(savedPlant())return false;
+  if(savedPlant())return false;   /* 이번 세션에서 수동으로 고른 공장은 새로고침해도 유지 */
   if(!DEFAULT_PLANT||PLANT===DEFAULT_PLANT)return false;
   PLANT=DEFAULT_PLANT;applyReps(null);syncPlantUI();return true;
 }
@@ -2230,10 +2247,11 @@ function syncPlantUI(){
   syncReadOnlyUI();
   movePlantPill();
 }
-var APP_VER='V2.7.18';
+var APP_VER='V2.7.19';
 /* 레미콘 영업지도 열람·편집 허용 13명(서버 Code.gs SALESMAP_USERS 와 같은 명단: 부천 9명 + 서인천 영업팀 4명) — 로그인 허용 25명과 분리 */
 var SALESMAP_USERS=['hn2008@hanil.com','twinx777@hanil.com','ldh0117@hanil.com','dltmdrb3@hanil.com','heyday@hanil.com','hoon3110@hanil.com','booo54@hanil.com','hysung@hanil.com','ogik@hanil.com','alla4444@hanil.com','kmh@hanil.com','mjh0609@hanil.com','bbbbb8442@hanil.com'];
 var VER_HISTORY=[
+  {ver:'V2.7.19',date:'2026-12-26',note:'🏭 소속 공장 첫 화면 자동 선택 — 앱을 새로 열거나 로그인하면 로그인한 직원의 소속 공장 화면으로 먼저 열립니다. 서인천공장 영업팀 4명(정성진·곽명환·명지호·천도건)은 「서인천」, 부천공장 영업팀 9명·관리자(이준규·성하윤)·판별 불명은 「부천」입니다(서버 checkSession·loginVerify·getAll 이 이미 내려주는 defaultPlant 사용 · Code.gs 변경 없음). ① 첫 화면 공장은 서버 defaultPlant 로 정해 예전에 localStorage 에 남아 있던 마지막 공장 선택값(hanil_plant_v1)은 무시하고 지웁니다 ② 사용자가 「부천 | 서인천」 슬라이드를 눌러 고른 공장은 이번 앱 세션(sessionStorage hanil_plant_v1)에만 기억해 같은 탭에서 새로고침하면 보던 공장 그대로, 앱을 새로 열면 다시 소속 공장으로 ③ 수동 전환은 언제든 자유롭습니다(강제 잠금 아님) ④ 지난번 확인한 소속 공장(hanil_default_plant_v1)으로 서버 응답 전 첫 그림을 그려 공장이 바뀌는 깜빡임을 줄였습니다. V2.7.18 관리자 3탭·비밀번호 확인 팝업·한 줄 범례는 그대로.'},
   {ver:'V2.7.18',date:'2026-12-26',note:'🔐 관리자 모드 비밀번호 입력칸 정리 — 관리자 창 위에 늘 붙어 있던 관리자 비밀번호 입력칸을 없앴습니다. 이제 관리자 비밀번호가 필요한 버튼을 눌렀을 때만 「관리자 비밀번호 확인」 팝업(#admPwModal)이 떠서 비밀번호를 묻습니다: 명단에 추가 · 1212로 초기화 · 명단에서 제외(제외 확인 팝업 안에 비밀번호 칸을 합쳐 한 번에) · 명단 저장 · 현장 일괄 인수인계 및 명단 교체 · 관리자 비밀번호 변경. 확인한 비밀번호는 실행 직후 지우고 서버 호출 규격·오류 처리는 그대로입니다. 결과·오류 안내(#adMsg)는 내용이 있을 때만 탭 아래에 나타납니다. 🗺️ 지도 범례는 V2.7.17의 줄바꿈을 되돌려 다시 한 줄 가로 스크롤(오른쪽 끝 페이드 힌트 · 스크롤바 숨김)로 지도 높이를 회복했고, 관심·착공임박은 빨강 점 없이 ⭐·🔥 배지만 표시합니다. 확인=초록 ✓ · 미확인=파랑 ? · 기간 경과=회색 · 관심·착공임박 경과=진한 빨강 이중 링은 그대로. Code.gs 변경 없음.'},
   {ver:'V2.7.17',date:'2026-12-26',note:'⚙️ 관리자 모드 상단 슬라이드 탭 정리 — 관리자 창(#admin)을 업무보드 관리자 창처럼 상단 슬라이드 탭 「허용 명단 | 영업사원 | 비밀번호」 3개로 나눠 한 번에 한 패널만 보여 주도록 정리했습니다(탭 알약이 부드럽게 슬라이드). ① 허용 명단: 사내메일 추가 + 등록된 사용자 명단 ② 영업사원: 영업사원 명단 관리 + 전입/전출 인수인계 ③ 비밀번호: 내 비밀번호 변경 + 관리자 비밀번호 변경 + 이 기기에서 로그아웃. 관리자 비밀번호 입력칸과 안내 메시지(#adCur·#adMsg)는 탭 아래에 늘 보이게 두어 어느 탭에서든 추가·제외·저장·초기화·인수인계가 바로 됩니다. 창을 열 때마다 첫 탭(허용 명단)으로 초기화하고, 닫기는 오른쪽 위 ✕·뒤로는 아래 「← 뒤로」. 기존 입력칸·버튼·목록 ID와 핸들러는 하나도 바꾸지 않았습니다. 🎨 지도 범례도 V2.7.16 실제 핀과 100% 일치하게 정리 — 확인=초록 ✓ · 미확인=파랑 ? · 관심=빨강 점+⭐ 배지 · 착공임박=빨강 점+🔥 배지 · 기간 경과=회색 점 · 관심·착공임박 경과=진한 빨강 이중 링(흰 테두리+진한 빨강 링). 범례 바를 가로 스크롤 한 줄에서 자동 줄바꿈으로 바꿔 390px 모바일에서도 모든 항목이 잘림 없이 보입니다. Code.gs 변경 없음.'},
   {ver:'V2.7.16',date:'2026-12-25',note:'🎨 핀·배지 색 의미 개선 — 확인(✓) = 차분한 초록(#16a34a, 기존 빨강 → 초록), 착공임박·관심 = 빨강(#dc2626) + 기존 🔥/⭐ 아이콘으로 구분. 관심·착공임박 현장이 기간 경과여도 회색으로 내리지 않고 흰 테두리·진한 빨강 링 + z-index 최상위로 가장 강하게 표시(목록 카드도 회색 대신 빨강 강조 + ⏰ 기간 경과 배지). 범례·목록 카드 배지·상세 팝업·편집창 우선표시 칩·상단 관심·착공임박 칩까지 같은 색·아이콘으로 통일. 미확인(?) 파랑·관리처분인가 보라·해체·철거 갈색·당사계약 스마일·사업계획승인 노랑은 그대로, Code.gs 변경 없음.'},
@@ -2880,6 +2898,7 @@ function lock(msg,keepToken){
     clearLoginName();
     cacheClear();   /* 보안: 잠금 상태에서는 저장해 둔 현장 데이터(localStorage)도 함께 지운다 */
     viewClear();    /* 마지막에 보던 화면 기록도 지운다 — 로그아웃·만료 뒤에는 첫 화면부터 */
+    plantPickClear();   /* V2.7.19 — 수동으로 고른 공장 기억도 지운다(다음 로그인은 소속 공장으로) */
     DATA=null;cur=null;show('home');$('regions').textContent='';
     syncNewTop();   /* 잠금 화면에서는 NEW 배지를 감춘다(V2.14: 자리는 「권역별 현장」 제목 옆) */
   }
@@ -3169,7 +3188,7 @@ function setPlant(p){
   p=(p==='seoincheon')?'seoincheon':'bucheon';
   if(PLANT===p)return;
   ntMoveAbort();ntMenuHide();closeDist();closeInfoWin();
-  PLANT=p;try{localStorage.setItem('hanil_plant_v1',p)}catch(e){}
+  PLANT=p;plantPickSave(p)   /* V2.7.19 — 이번 세션에만 기억(새로 열면 소속 공장으로, 수동 전환은 자유) */
   applyReps(null);   /* V2.7.1 — 공장을 바꾸면 담당자 명단(REPS)도 즉시 바꾼다 */
   if(PLANT==='seoincheon'){
     if(HMODE==='daejang')HMODE='gyeyang';
@@ -4639,7 +4658,9 @@ function loginVerifyDo(){
       pendClear();stopResendTick();
       /* V2.7.3 — 새 로그인 직후에는 자기 공장(서인천 4명=서인천 · 부천 9명=부천)을 기본으로 연다 */
       applyPerms(res);
-      if(res.defaultPlant){try{localStorage.removeItem('hanil_plant_v1')}catch(e){};if(PLANT!==res.defaultPlant){PLANT=res.defaultPlant;applyReps(null);syncPlantUI();}}
+      /* V2.7.19 — 새 로그인 직후 첫 화면은 언제나 자기 공장(소속 공장)으로 · 이전 세션의 수동 선택은 지운다 */
+      plantPickClear();
+      if(res.defaultPlant){if(PLANT!==res.defaultPlant){PLANT=res.defaultPlant;applyReps(null);syncPlantUI();}}
       if(res.mustChange){
         RESET_MODE=!!res.reset;
         setupPwSave(res.email||'');
